@@ -6,9 +6,29 @@
 
 **Architecture in one paragraph:** the prototype is a mini extension tree (`packages/<ext_key>/`, same layout as `EXT:`). A small Node server reads the same PHP config files the extension will ship (`JavaScriptModules.php`, `Backend/Modules.php`, `Backend/AjaxRoutes.php`, `Icons.php`), builds the import map and `TYPO3.settings` the way core does, serves the core assets of the selected TYPO3 version, renders templates with a strict Fluid subset, and answers AJAX routes from mock files. A per-version adapter covers the differences (labels, settings, shell markup). PHP-rendered markup (backend frame, FormEngine, ViewHelper output) is never re-implemented by hand: a CI job boots a real TYPO3 + EXT:styleguide, records it, and the playground replays the recordings.
 
-**Tech stack:** TypeScript (tool code, built with bun to Node-compatible ESM, Node ≥ 22), `node:http` (no framework, no Vite), `playwright-core` (shots, smoke, crawler), `php-parser` (reads PHP array configs, no PHP needed), GitHub Actions (sync, snapshot, release, npm trusted publishing). PHP only appears in the CI snapshot job.
+**Tech stack:** TypeScript (tool code; `[as-built]` plain Node toolchain instead of bun, see "Toolchain" below), `node:http` (no framework, no Vite), `playwright-core` (shots, smoke, crawler), `php-parser` (reads PHP array configs, no PHP needed), GitHub Actions (sync, snapshot, release, npm trusted publishing). PHP only appears in the CI snapshot job.
 
 **Evidence base:** research brief `~/research/2026-11-typo3-backend-prototyping.md` (abbreviated "brief §n"), spike `~/research/2026-11-typo3-backend-prototyping-spike/`, core clones `~/research/t915/{t13,t14}` = tags v13.4.39 / v14.3.11 (abbreviated `@13`/`@14`, paths relative to `typo3/sysext/`), and a new frame spike in this repo (`spikes/frame/`, run in this planning task, see G8).
+
+## Decisions by Maik (2026-11-16)
+
+Maik took the recommended options of the review ("use the recommended decisions from the plan"). They are binding and are worked into the sections below; the open questions in section 10 and the review's "Decisions for Maik" are answered by this list.
+
+| # | Decision |
+|---|---|
+| **D1** Versioning | Tool semver, both TYPO3 majors (13, 14) in one package/tarball, a single `main` branch, dist-tag `latest` only (1.1). |
+| **D2** FormEngine | Phase 5 moves **after 1.0**. 1.0 = phases 0–4 + 6. |
+| **D3** MVP split | **P1a** = `wizard` recipe, module-only mode, `new`/`serve`/`shot`. **P1b** = `module` recipe, `smoke`, `port-check` (8). |
+| **D4** Publishing gate | The sync bot may auto-publish a TYPO3 patch sync only when everything since the last release tag is bot commits (1.3); tool releases need a manual approval through a GitHub environment. |
+| **D5** Fluid-lite | The corrected whitelist including `f:for`/`f:if` (3.5 + review B1). |
+| **Q4** Repo / npm name | GitHub repo now (done, private). npm name reservation and any publish: not now, only after Maik's explicit OK. |
+| **Q5** Skill distribution | The companion skill ships inside the package only (6.4). |
+
+Earlier decisions stay: name `typo3-backend-playground`, standalone npm package, no PHP at runtime, GPL-2.0-or-later, TS sources shipped, full backend frame in 1.0, snapshot job in the same repo, agent-first.
+
+**Workflow (Maik, 2026-11-16):** one PR per phase with base `main`; a phase PR is merged (merge commit) once the local gates, and CI where it exists, are green on the exact head. Releasing stays manual: no npm publish, tags or releases without Maik's OK. Until the first release, `package.json` keeps `"private": true` so an accidental `npm publish` fails.
+
+**Toolchain `[as-built]`:** plain Node ≥ 22.18 instead of bun (no bun on the dev host; Node runs the TS sources natively through type stripping). `tsc` (TypeScript 7) typechecks and builds `src/` to `dist/` (Node refuses to strip types under `node_modules/`, so the published bin must be JS); `node:test` runs the unit tests directly from `.ts`; Biome lints and formats (`--error-on-warnings`); npm is the package manager (`package-lock.json` committed). Scripts: `npm run check` = typecheck + lint + test, `npm run build`. The `bun …` commands of the original plan were replaced by their Node equivalents.
 
 ---
 
@@ -47,6 +67,7 @@ typo3-backend-playground/
 │   ├── adapters/                 # v13.ts, v14.ts + feature detection (section 3.2)
 │   ├── shell/                    # per-version TS template functions: module layout, docheader, module menu
 │   └── sync/                     # fetch tag, prune, importmap, labels, icons, notices → dist/typo3/vNN
+├── scripts/                      # dev scripts (g10-scan.ts); not shipped
 ├── recipes/                      # HAND-WRITTEN prototype templates (section 6.2)
 ├── catalog/                      # BOT-OWNED recordings from the snapshot job
 │   ├── v13/ …
@@ -58,11 +79,11 @@ typo3-backend-playground/
 │   └── crawl.ts                  # Playwright: login, visit, record, normalize
 ├── skills/typo3-backend-playground/SKILL.md
 ├── AGENTS.md  README.md  CHANGELOG.md  LICENSE.txt
-├── tests/                        # unit (bun test) + e2e (playwright-core)
+├── tests/                        # unit (node:test) + e2e (playwright-core)
 ├── spikes/                       # throwaway evidence (frame spike); never shipped
 ├── .github/workflows/            # ci.yml, sync.yml, snapshot.yml, release.yml, nightly-main.yml
 └── dist/                         # gitignored build output (shipped)
-    ├── cli.js …                  # bundled tool
+    ├── cli/index.js …            # [as-built] tsc output of src/ (not bundled)
     └── typo3/v13|v14/
         ├── manifest.json         # {typo3, sourceSha, sysexts, adapter features}; deterministic, no timestamps
         ├── public/<ext>/…        # = EXT:<ext>/Resources/Public, pruned
@@ -92,7 +113,7 @@ typo3-backend-playground/
 
 ## 2. Sync pipeline (pin → `dist/typo3/vNN`)
 
-One TS entry point, `src/sync/index.ts <major>`, runs both locally (`bun run sync 14`) and in CI. Steps per major:
+One TS entry point, `src/sync/index.ts <major>`, runs both locally (`npm run sync 14`) and in CI. Steps per major:
 
 ### 2.1 Fetch
 
@@ -241,6 +262,13 @@ Anything else renders as a visible red `[unsupported: f:foo]` badge and shows up
 
 `src/project/php-config.ts` parses `return [...]` files with `php-parser` (npm, pure JS) and evaluates **literals only**: strings, ints, bools, null, nested arrays, `Foo::class` → FQCN string, `'a' . 'b'`, and `__DIR__`-free paths. Anything else throws `Unsupported PHP in Configuration/Backend/Modules.php:12 (function call) – keep config files literal`. The same evaluator reads core's `JavaScriptModules.php` at sync time. This is gate **G10**, which also verifies the `php-parser` license at implementation time.
 
+`[as-built]` (phase 0, G10 proven, see section 9):
+- API: `readPhpConfig(file)` / `evaluatePhpConfig(code, file)` → plain JSON-like values. A PHP list becomes an array, a keyed array an object in source order; duplicate keys keep PHP semantics (first position, last value).
+- Allowed statements: `declare(strict_types=1)`, class `use` imports (aliases too), one `return`. `Foo::class` resolves through the `use` imports to the FQCN, so route targets read `Vendor\Ext\Controller\FooController::action` exactly like in TYPO3.
+- Core's `Modules.php` uses class constants and enum values (`AccessLifetime::medium`, `PageViewMode::LayoutView->value` @14, `SortDirection::ASCENDING->value` in `filelist` @13/@14). Their values live in PHP classes, so they evaluate to a symbolic `PhpClassConstant` that serializes as `FQCN::name` / `FQCN::name->value`; `->name` evaluates to the case name. Nothing in the playground needs the real values (they are module-data defaults and sudo-mode options).
+- Rejected with file and line: function calls (including `defined('TYPO3') or die()`), variables, magic constants such as `__DIR__`, global constants, interpolated strings, arithmetic, `self::`/`static::`, spreads, and arrays that mix integer keys with string keys or list integer keys out of order (a JS object would reorder them silently). Parse errors name the file.
+- Parser version: `php-parser` is set to PHP 8.4 syntax (default would be 8.3).
+
 ---
 
 ## 4. Backend frame (decision 5)
@@ -293,7 +321,7 @@ Per major, in parallel:
 2. `vendor/bin/typo3 setup --driver=sqlite --server-type=other …` (`other` per typo3-dev-knowledge; random admin password per run, env only), then `extension:setup`, then `styleguide:generate tca` (`styleguide/Classes/Command/GeneratorCommand.php`).
 3. Install `snapshot/fixture_ext` and every `recipes/*/packages/*` as path repositories (for the contract and port tests).
 4. `php -S 127.0.0.1:8080 -t public snapshot/instance/router.php` in the background.
-5. `bun snapshot/crawl.ts <major>` (Playwright): log in, then visit and record into `catalog/vNN/`:
+5. `node snapshot/crawl.ts <major>` (Playwright): log in, then visit and record into `catalog/vNN/`:
    - `frame/`: `/typo3/main` scaffold HTML, top-frame `TYPO3.settings`, the module-menu model (`data-modules-information` + menu tree), and responses of `page_tree_configuration` / `page_tree_data` (network capture).
    - `module/`: module layout + docheader of `fixture_ext` (one button of every `ButtonBar` type, a dropdown menu, breadcrumb, flash messages of every severity), plus `core:icon` output samples.
    - `components/`: every styleguide Components page, split into one fragment per `<h2>` section of `.styleguide-content` (the templates are structured that way, e.g. `Components/Modal.fluid.html`).
@@ -302,7 +330,7 @@ Per major, in parallel:
 6. **Normalize** (`snapshot/normalize.ts`): strip tokens, `returnUrl` and `?bust=`; rewrite asset URLs to `/_t3/NN/public/…`; replace generated IDs (`formengine-*`, `t3js-*` uniq ids, `md5` hashes) with stable ones derived from table/field; drop timestamps (styleguide data uses fixed values where possible; the rest are normalized), and sort attributes. Then run the crawl **twice** and fail if the two outputs differ (G4).
 7. Upload `catalog/vNN` as an artifact. The calling workflow commits it, `[review]` in the same commit as the pin bump (1.3).
 
-Expected runtime is about 8–15 minutes per version (unproven, G4). The job runs on pin change (from `sync.yml`), weekly, and manually. It does **not** run on every PR (PRs reuse the committed catalog). `[review]` The double crawl (step 6) runs only in the weekly and manual runs. Weekly runs are **verify-only**: they fail on any diff against the committed catalog and never commit, because a fixed pin must not produce new recordings. Manual runs verify too, unless started with the input `commit: true`. A pin-change run crawls once, so the sync path stays at one crawl per version. A PR that changes `snapshot/**` triggers the job in verify-only mode and uploads the catalog diff as an artifact for review; after merge, a manual `commit: true` run on `main` commits the regenerated catalog. `[review]` Make the job runnable locally too (`bun snapshot/run.ts 14` driving a `php:8.2-cli` container via `docker run --rm --name probe-snapshot-14 …`), so a contributor can see a catalog diff without waiting for CI.
+Expected runtime is about 8–15 minutes per version (unproven, G4). The job runs on pin change (from `sync.yml`), weekly, and manually. It does **not** run on every PR (PRs reuse the committed catalog). `[review]` The double crawl (step 6) runs only in the weekly and manual runs. Weekly runs are **verify-only**: they fail on any diff against the committed catalog and never commit, because a fixed pin must not produce new recordings. Manual runs verify too, unless started with the input `commit: true`. A pin-change run crawls once, so the sync path stays at one crawl per version. A PR that changes `snapshot/**` triggers the job in verify-only mode and uploads the catalog diff as an artifact for review; after merge, a manual `commit: true` run on `main` commits the regenerated catalog. `[review]` Make the job runnable locally too (`node snapshot/run.ts 14` driving a `php:8.2-cli` container via `docker run --rm --name probe-snapshot-14 …`), so a contributor can see a catalog diff without waiting for CI.
 
 ### 5.2 Fragment format
 
@@ -353,7 +381,7 @@ The custom element recipe uses the same wrapper: the field row frame is recorded
 | `catalog [query] [--typo3 14] [--show id]` | Search `index.json`; `--show` prints HTML + TCA + meta | 0 |
 | `smoke [--typo3 …]` | Section 2.4 (CI, also useful after upgrading the tool) | ≠0 on failure |
 
-`[review]` `shot`/`smoke` need a Chromium, and `playwright-core` doesn't download one. They use an installed Chrome/Chromium (`channel: 'chrome'` or `PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH`) and otherwise exit with the exact install command (`bunx playwright-core install chromium`). The README and `AGENTS.md` quick start list that step, because agents otherwise fail on the first `shot`.
+`[review]` `shot`/`smoke` need a Chromium, and `playwright-core` doesn't download one. They use an installed Chrome/Chromium (`channel: 'chrome'` or `PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH`) and otherwise exit with the exact install command (`npx playwright-core install chromium`). The README and `AGENTS.md` quick start list that step, because agents otherwise fail on the first `shot`.
 
 `port-check` rules (error = blocks the port, warn = probably wrong, info = FYI):
 
@@ -400,41 +428,44 @@ The skill ships in the package; installing it is a copy step documented in the R
 
 | Layer | What | Where | Blocks |
 |---|---|---|---|
-| Unit (`bun test`) | php-config evaluator (core `JavaScriptModules.php`/`Modules.php` @13/@14 as fixtures), import-map merge order, label domain mapper (all 23 v14 core domains from brief §3), xlf parser, Fluid-lite (golden files), mock contract, port-check rules | `tests/unit` | PR |
+| Unit (`npm test`, node:test) | php-config evaluator (core `JavaScriptModules.php`/`Modules.php` @13/@14 as fixtures), import-map merge order, label domain mapper (all 23 v14 core domains from brief §3), xlf parser, Fluid-lite (golden files), mock contract, port-check rules | `tests/unit` | PR |
 | Contract | `src/shell/v13|v14` templates vs `catalog/vNN/module|frame` recordings (normalized DOM equality); icon markup vs recorded `core:icon` | `tests/contract` | PR + sync |
 | Smoke | section 2.4, per bundled major | `tbp smoke` | publish |
 | Recipe e2e | `new` each recipe into a temp dir → `serve` → Playwright clicks the main flow (wizard: open, Next ×2, finish, notification visible) on 13 and 14 → `shot` PNGs uploaded as CI artifacts (no pixel diffing: too flaky across font rendering; DOM assertions + clean console instead) | `tests/e2e` | PR |
 | Port test (G5/G9) | snapshot job: recipe extensions installed in real TYPO3 13/14 → module opens, no JS errors, normalized `.module-body` DOM equals the playground render of the same template/data | `snapshot.yml` | sync + weekly |
 | Nightly main | sync + smoke against TYPO3 `main` (15-dev), not published, failure = red badge | `nightly-main.yml` | nothing (early warning) |
 
-Repo rule (from conventions): new tests must fail without the code they cover, and CI runs `bun run check` (typecheck + lint + unit) fresh on the final tree.
+Repo rule (from conventions): new tests must fail without the code they cover, and CI runs `npm run check` (typecheck + lint + unit) fresh on the final tree.
 
 ---
 
 ## 8. Phased roadmap
 
-Nothing is pushed or published without Maik's OK. "Publish" below means *after* that OK.
+Nothing is published without Maik's OK. "Publish" below means *after* that OK. `[as-built]` Phase PRs (base `main`) are merged once their gates are green on the exact head (see "Workflow" at the top).
 
-### Phase 0: groundwork (no product code)
-- Create the repo skeleton: `package.json`, `tsconfig`, bun scripts, `LICENSE.txt`, README stub, `.gitignore` (`dist/`, `.cache/`).
-- Prove **G10** (php-config evaluator on core `JavaScriptModules.php` @13/@14 + `Modules.php` + `AjaxRoutes.php`, license check of `php-parser`).
-- **Acceptance:** `bun test` green with G10 fixtures; evaluator output for core `JavaScriptModules.php` equals the spike's regex output for both tags.
+### Phase 0: groundwork (no product code) — `[as-built]` done
+- Repo skeleton: `package.json` (bins `typo3-backend-playground` + `tbp`, `files`, `private: true`), `tsconfig.json` + `tsconfig.build.json`, Biome, npm scripts (`check`, `typecheck`, `lint`, `test`, `build`, `g10`), `LICENSE.txt` (core's GPL text), README stub, `CHANGELOG.md`, `.gitignore` (`dist/`, `.cache/`), `AGENTS.md` stub (repo rules; the user-facing guide replaces it in phase 1a). The CLI is a `--help`/`--version` stub.
+- **G10** proven: `src/project/php-config.ts` (3.6) + `scripts/g10-scan.ts` (section 9).
+- **Acceptance:** `npm test` green with G10 fixtures; evaluator output for core `JavaScriptModules.php` equals the spike's regex output for both tags. `[as-built]` Equal for `core` @13/@14 and `backend` @14. For `backend` @13 the evaluator finds one entry more: the regex misses `@typo3/t3editor/`, whose `[` is followed by a comment line instead of `'path'`. The test pins that difference. The regex also reports the nested `'path'` line of each prefix entry as a key of its own, which the test drops.
 - **Depends on:** nothing.
 
-### Phase 1: MVP, the modal + wizard use case
+### Phase 1a: MVP, the modal + wizard use case (D3)
 - `src/sync` for local use (2.1–2.3, no notices yet) → `dist/typo3/v13|v14`.
-- Server (3.1), adapters v13/v14 with **hand-written** settings (the spike's set), module page renderer, hand-written module layout + docheader templates per version, Fluid-lite (3.5), mocks (3.3).
-- Recipes `wizard` and `module` (page tree off), CLI `new`, `serve`, `shot`, `smoke`, a basic `port-check` (imports, routes ↔ mocks, labels).
+- Server (3.1) in **module-only mode**, adapters v13/v14 with **hand-written** settings (the spike's set), module page renderer, hand-written module layout per version, Fluid-lite (3.5) with the D5 whitelist, mocks (3.3).
+- Recipe `wizard`, CLI `new`, `serve`, `shot`.
 - Draft `AGENTS.md`.
 - **Acceptance:**
   1. `tbp new demo --recipe wizard --ext acme/demo && cd demo && tbp shot web_demo --click '#open-wizard' --wait '.modal' --typo3 13,14` gives two PNGs with the wizard open and a clean console on both.
-  2. Smoke green for both versions.
-  3. **Manual G5-lite:** `packages/demo` copied into a DDEV TYPO3 13.4 and 14.3 (Maik's existing setup or a throwaway) → `extension:setup` → the module opens and the wizard runs the same, with no edits to the copied files except the PHP stubs.
-  4. `port-check` clean.
-- **Depends on:** G1 (manual part already proven in the brief), G9 (manual check in step 3: if a template needs edits to render in real Fluid, Fluid-lite gets fixed or narrowed before phase 2), G10.
+  2. **Manual G5-lite:** `packages/demo` copied into a DDEV TYPO3 13.4 and 14.3 (Maik's existing setup or a throwaway) → `extension:setup` → the module opens and the wizard runs the same, with no edits to the copied files except the PHP stubs.
+- **Depends on:** G1 (manual part already proven in the brief), G9 (manual check in step 2: if a template needs edits to render in real Fluid, Fluid-lite gets fixed or narrowed before phase 2), G10 (proven).
+
+### Phase 1b: module recipe, smoke, port-check (D3)
+- Hand-written docheader templates per version; recipe `module` (page tree off); CLI `smoke` (2.4 steps 1, 2, 4) and a basic `port-check` (imports, routes ↔ mocks, labels, the Fluid argument rules of 3.5).
+- **Acceptance:** smoke green for both versions; `port-check` clean on both recipes; `tbp shot` of the `module` recipe on 13 and 14 with a clean console.
+- **Depends on:** P1a.
 
 ### Phase 2: CI, sync bot, release pipeline
-- `ci.yml` (check, unit, smoke, recipe e2e); `sync.yml` (daily: new tag → pin → build → smoke → commit → release patch); `release.yml` (manual: bump + publish with provenance via npm trusted publishing, same mechanism as `typo3-typescript-sources`); notices (2.5); `nightly-main.yml`.
+- `ci.yml` (check, unit, smoke, recipe e2e); `sync.yml` (daily: new tag → pin → build → smoke → commit → release patch); `release.yml` (manual: bump + publish with provenance via npm trusted publishing, same mechanism as `typo3-typescript-sources`); notices (2.5); `nightly-main.yml`. `[as-built]` Publish steps run only from a manual `workflow_dispatch` behind the GitHub environment `npm-publish` (D4), so merging the workflows can't publish anything.
 - Recipe `ajax-action`.
 - **Acceptance:** a dry run where the sync workflow, fed a manual `tag` input of the previous patch (e.g. v14.3.10), produces the expected one-line pin diff and a green smoke; a deliberately broken shim (test branch) blocks publish; the first `0.1.0` is published **after Maik's OK**; `npm view typo3-backend-playground typo3` shows both pins.
 - **Depends on:** G1 (automated), G2, G7, R1.
@@ -449,15 +480,15 @@ Nothing is pushed or published without Maik's OK. "Publish" below means *after* 
 - **Acceptance:** `shot web_demo --frame --typo3 13,14` shows topbar, menu with the prototype module active, page tree with styleguide pages and the module in the iframe, with a clean console on both; clicking a tree node reloads the module with `id=`; the browser reload on the deep link restores the same state; the menu contract test is green.
 - **Depends on:** G8 (core proven; remaining items listed in section 9), phase 3 recordings. **Fallback if recordings slip:** ship the frame with hand-written per-version scaffold templates (the spike shows they work) and mark the topbar/toolbar as simplified in `AGENTS.md`.
 
-### Phase 5: FormEngine (custom element + edit-form mockups)
+### Phase 6: agent polish → 1.0.0
+- Full `port-check` rule set; companion skill (ships in the package only, Q5); recipe `lit-element`; automated port test (G5) in `snapshot.yml`; README (slim) + CHANGELOG.
+- **Acceptance:** a **fresh agent run** (no context but the skill) takes the `wizard` and `module` recipes (D2: no FormEngine recipe before 1.0) from `new` to an installed extension in real TYPO3 13 and 14 without human edits to template/JS files; the automated port test is green; 1.0.0 is published after Maik's OK.
+- **Depends on:** G5.
+
+### Phase 5 (after 1.0, D2): FormEngine (custom element + edit-form mockups)
 - Recipe `formengine-element`; edit-form compose (5.3); FormEngine JS initialization on composed forms.
 - **Acceptance:** the custom element recipe shows its field in a recorded field row with working JS, and the submit panel shows the posted value on 13 and 14; compose renders a 6-field TCA (input, textarea, check, select single, datetime, link) with nearest-match notices; with G3 green, FormEngine validation marks a required empty field and its tab.
-- **Depends on:** G3. **Fallback:** static markup only, plus the custom element's own JS; `AGENTS.md` says FormEngine JS isn't initialized.
-
-### Phase 6: agent polish → 1.0.0
-- Full `port-check` rule set; companion skill; recipe `lit-element`; automated port test (G5) in `snapshot.yml`; README (slim) + CHANGELOG.
-- **Acceptance:** a **fresh agent run** (no context but the skill) takes the wizard and the custom-element recipes from `new` to an installed extension in real TYPO3 13 and 14 without human edits to template/JS files; the automated port test is green; 1.0.0 is published after Maik's OK.
-- **Depends on:** G5.
+- **Depends on:** G3, 1.0. **Fallback:** static markup only, plus the custom element's own JS; `AGENTS.md` says FormEngine JS isn't initialized.
 
 ---
 
@@ -467,16 +498,16 @@ Proven = evidence exists today. No phase starts work that depends on an unproven
 
 | Gate | Must prove | Status | Minimal proof | Fallback | Needed by |
 |---|---|---|---|---|---|
-| **G1** sync + smoke | the build from a pinned tag produces a working `dist/typo3/vNN` for 13 and 14; smoke passes headless | **manually proven** (brief spike: import-all + wizard/modal/notification/icons on 13.4.39 and 14.3.11); automation open | `bun run sync 13 && bun run sync 14 && tbp smoke` locally, then in CI | pin the last good tag per major; publish blocked | P1 (manual), P2 (CI) |
+| **G1** sync + smoke | the build from a pinned tag produces a working `dist/typo3/vNN` for 13 and 14; smoke passes headless | **manually proven** (brief spike: import-all + wizard/modal/notification/icons on 13.4.39 and 14.3.11); automation open | `npm run sync 13 && npm run sync 14 && tbp smoke` locally, then in CI | pin the last good tag per major; publish blocked | P1 (manual), P2 (CI) |
 | **G2** shim stable across minors | smoke green on 13.4.0, 13.4.20, 14.0.0, 14.2.0 (`~labels/` boundary) and `main` | open | `sync.yml` with manual `tag` input, smoke only | per-feature adapter switches (already the design); worst case a minor-specific branch inside the adapter | P2 |
-| **G3** FormEngine runtime | `form-engine.js` initialized on recorded edit-form markup: validation, tabs, field change events, without PHP; list the minimum stub routes | open (imports only, brief §2) | a composed form with one required input + one tab; trigger validation | static markup + the custom element's own JS only | P5 |
+| **G3** FormEngine runtime | `form-engine.js` initialized on recorded edit-form markup: validation, tabs, field change events, without PHP; list the minimum stub routes | open (imports only, brief §2) | a composed form with one required input + one tab; trigger validation | static markup + the custom element's own JS only | P5 (after 1.0) |
 | **G4** snapshot pipeline | TYPO3 + styleguide + Playwright on GitHub Actions in ≤ 15 min per version; two runs diff-clean | open (never run; no PHP on this host) | the job for 14 only, run twice | hand-curated fragments for the ~15 most common fields and the frame, committed once per minor | P3 |
-| **G5** port | a fresh agent ports recipes 1+4 into real TYPO3 13/14 without template/JS edits | open | P1 manual (wizard), P6 automated | improve `PORTING.md`/`port-check`; generators for repeated gaps | P1 (lite), P6 |
+| **G5** port | a fresh agent ports recipes 1+2 (`wizard`, `module`; `[as-built]` was 1+4, D2 moves recipe 4 after 1.0) into real TYPO3 13/14 without template/JS edits | open | P1a manual (wizard), P6 automated | improve `PORTING.md`/`port-check`; generators for repeated gaps | P1a (lite), P6 |
 | **G6** shell parity | module layout, docheader and icon templates equal real output per version | open | contract test against `fixture_ext` recordings | use recorded docheader HTML per button combination instead of templates | P3 |
 | **G7** legal | Contrib license list complete and allowed; Open Sans OFL (@14: verified via `theme_camino/…/open-sans-LICENSE`); Source Sans license @13; GPL notice for prototypes. Trademark: **settled by Maik** (name accepted) | partly verified | sync fails on unknown license; read SourceSans license | drop the fonts → system font stack | P2 |
 | **G8** frame live (new) | core frame JS works with playground markup + JSON | **proven** for menu → router → iframe, page tree with mock JSON, wizard from iframe in top frame, 13.4.39 + 14.3.11, clean console (`spikes/frame/`). **Open:** the recorded real scaffold (topbar/toolbar markup) with the same JS; deep-link reload + back/forward; switching between modules with and without a navigation component. `[review]` **Re-run by the reviewer at 1400×800:** on @14 the page tree is **not mounted on initial load** of the start module `web_spike` (whose `navigationComponentId` is the page tree); it only appears after a menu click. @13 mounts it on load. The `modulegroup-web` group icon also renders as the `?` placeholder on @14 although the identifier is in `icons.json`. Both are probably spike gaps (initial `typo3-module-load` handling, icon AJAX mock), but the deep-link acceptance of phase 4 depends on the first one, so it's an open G8 item, not "proven". | add a recorded scaffold to the spike in P3; Playwright test for deep link/back **and initial navigation mount on @14** | hand-written scaffold (the spike version) + simplified toolbar | P4 |
-| **G9** Fluid-lite parity (new) | recipe templates render the same in Fluid-lite and real Fluid (normalized DOM) | open | P1: manual in DDEV; P3+: automated in the snapshot job | narrow the subset to layout/section/translate/icon and write sample data literally in templates | P1 |
-| **G10** PHP config evaluator (new) | `php-parser` reads core `JavaScriptModules.php` @13/@14 and recipe `Modules.php`/`AjaxRoutes.php`/TCA; license OK | open | unit test in P0 | the spike's regex parser + a "canonical form" port-check rule | P0 |
+| **G9** Fluid-lite parity (new) | recipe templates render the same in Fluid-lite and real Fluid (normalized DOM) | open | P1a: manual in DDEV; P3+: automated in the snapshot job | narrow the subset to layout/section/translate/icon and write sample data literally in templates | P1a |
+| **G10** PHP config evaluator (new) | `php-parser` reads core `JavaScriptModules.php` @13/@14 and recipe `Modules.php`/`AjaxRoutes.php`/TCA; license OK | **proven** (phase 0). `npm run g10 -- <checkout>…` evaluates every core `JavaScriptModules.php`, `Backend/Modules.php` and `Backend/AjaxRoutes.php`: 26 + 24 + 8 files @13, 25 + 23 + 8 files @14, zero failures. Unit tests pin parity with the spike regex (phase 0 acceptance) and the literal rules (3.6). **`php-parser` 3.7.0** (glayzzle): BSD-3-Clause (allowed, ships its `LICENSE` in the package), zero runtime dependencies, maintained (6 releases in 2026, last 3.7.0 on 2026-06-10, last push 2026-10-30, 35 open issues). PHP syntax: everything from 8.0 to 8.4 that was tested parses with `version: '8.4'` (named args, match, nullsafe, attributes, promotion, enums, first-class callables, readonly classes, DNF types, typed class constants, property hooks, asymmetric visibility, `new` without parentheses); the 8.5 pipe operator does not (`tests/unit/php-parser-coverage.test.ts` records it). Config files don't need 8.5 syntax; if one uses it, the evaluator reports a parse error with the file name. TCA (phase 5) is still unproven. | unit test in P0 | the spike's regex parser + a "canonical form" port-check rule (not needed) | P0 |
 | **R1** size | tarball ≤ 6 MB, unpacked ≤ 30 MB | estimated (section 1.1) | `npm pack --dry-run` in P2 | `[review]` TS sources for all sysexts stay in (Maik's decision: TS sources ship in the package). If the budget is exceeded, first prune compiled assets (prune list, 2.2) and the catalog (e.g. FormEngine fragments for rarely used types), then raise the budget with a measured number. The old fallback (core+backend sources only, rest behind a sync flag) contradicted that decision. | P2 |
 
 Verified while planning (no longer open): `nodeRegistry` keys `nodeName`/`priority`/`class` (brief UNVERIFIED item); styleguide version alignment with core; `addInlineLanguageLabelFile` not deprecated in 14.3; `.html` templates still resolve in v14 (Fluid 5 fallback chain). Still unverified and not needed by any phase: why `backend.css` changed a lot between 13.4.5 and 13.4.10 (we always ship the latest patch, so it doesn't matter); quality of the archived `typo3-webcomponents` skill (only as inspiration for the skill outline).
@@ -506,6 +537,8 @@ Verified while planning (no longer open): `nodeRegistry` keys `nodeName`/`priori
 | Pixel-perfect visual regression | font/antialiasing noise across runners |
 
 ### Open questions for Maik
+`[as-built]` All answered on 2026-11-16, see "Decisions by Maik" at the top: Q1 → D4, Q2 → D1, Q3 → D5, Q4 and Q5 as listed there.
+
 1. **Publishing gate:** may the sync bot publish TYPO3-patch releases automatically after green smoke + snapshot (as `typo3-typescript-sources` does), or should every publish wait for a GitHub environment approval by you? *Default if no answer: auto for bot patch syncs, manual approval for tool releases.*
 2. **Versioning model:** OK with tool semver + both majors in one tarball (section 1.1) instead of the brief's per-major dist-tags? It's the one structural choice that's expensive to reverse after 1.0.
 3. **Fluid-lite scope:** is the whitelist subset with loops/conditions (3.5) acceptable, or do you prefer the fallback (labels/icons/layout only, sample data written literally) to keep the parser even smaller?
@@ -540,10 +573,11 @@ Fresh-eyes review (coder, 2026-11-16) against Maik's binding decisions, the brie
 - Font path corrected to `Fonts/OpenSans/…` @14 (fixed in 2.5).
 - The adapter "no new code paths for 15.x" claim was narrowed: shell templates stay per major (fixed in 3.2).
 - `sources/<ext>/` is keyed by the TS directory name (`rte-ckeditor`, `indexed-search`, `sys-note`), not the ext key; name it `sources/<ts-dir>/` when implementing.
-- If `bun build` bundles runtime deps into `dist/cli.js`, their license headers have to survive (BSD-3 `php-parser`); simpler to keep them as `dependencies`.
+- `[as-built]` `tsc` does not bundle, so `php-parser` stays a runtime `dependency` with its own license file. Original note: if a bundler bundles runtime deps into `dist/cli.js`, their license headers have to survive (BSD-3 `php-parser`); simpler to keep them as `dependencies`.
 - The catalog browser page (`/_catalog`) duplicates `tbp catalog --show` for agents. Defer it until a human asks.
 
 ### Decisions for Maik
+`[as-built]` Answered on 2026-11-16 with the recommended options (D1 accepted, D2 after 1.0, D3 P1a/P1b, D4 bot-only-commits rule + manual approval for tool releases, D5 corrected whitelist, Q4 repo now / npm later, Q5 package only); see "Decisions by Maik" at the top. S5 and S6 are applied in section 8, S7 in section 9 (G10).
 - **D1 Versioning model (plan Q2):** I recommend accepting tool semver + both majors in one tarball. Branch-per-major can't ship tool fixes between TYPO3 tags.
 - **D2 FormEngine scope (S6):** move phase 5 after 1.0 (recommended) or keep it as a 1.0 requirement?
 - **D3 MVP split (S5):** P1a wizard-only first (recommended)?
@@ -551,4 +585,4 @@ Fresh-eyes review (coder, 2026-11-16) against Maik's binding decisions, the brie
 - **D5 Fluid-lite scope (plan Q3):** the corrected whitelist with `f:for`/`f:if` (recommended: the `module` recipe's table needs a loop) or the smaller fallback?
 - Plan Q4 (repo/npm name reservation) and Q5 (skill distribution) stay open as written.
 
-Verdict: needs Maik decision
+Verdict: needs Maik decision. `[as-built]` Decided on 2026-11-16 (see the top of this plan).
