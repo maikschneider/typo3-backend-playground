@@ -1,12 +1,83 @@
 # AGENTS.md
 
-Rules for agents working **on this repository**. The user-facing agent guide (quick start, recipes, porting) replaces this stub in phase 1a (PLAN.md 6.3).
+## What this is
+
+`typo3-backend-playground` (`tbp`) lets you prototype TYPO3 13.4 and 14.3 backend modules with the real compiled core CSS and JavaScript, without PHP. A prototype project holds the extension in `packages/<ext_key>/`, laid out exactly as it will ship, plus sample data and AJAX mocks in `playground/`. When the prototype is done, `packages/<ext_key>/` is copied into a TYPO3 project unchanged; only the PHP stubs in `Classes/` get real logic.
+
+## Quick start
+
+```sh
+tbp new demo --recipe wizard --ext acme/demo   # recipes: wizard
+cd demo
+tbp serve                                      # http://127.0.0.1:8080/<13|14>/typo3/module/<path>, reloads on save
+tbp shot web_demo --click '#open-wizard' --wait '.modal-multi-step-wizard' --typo3 13,14
+```
+
+`shot` writes `shots/<module-id>-v13.png` and `-v14.png` and exits non-zero on a console error (failed requests included) or a missing `--wait` selector. It needs a Chromium: a cached Playwright Chromium is found automatically, otherwise run `npx playwright-core install chromium` once.
+
+## Folders
+
+| Path | Ported? | Contents |
+|---|---|---|
+| `packages/<ext_key>/` | yes, unchanged | `composer.json`, `Configuration/` (`Backend/Modules.php`, `Backend/AjaxRoutes.php`, `JavaScriptModules.php`, `Icons.php`, `Services.yaml`), `Resources/Private/Templates/`, `Resources/Private/Language/*.xlf`, `Resources/Public/JavaScript/*.js`, PHP stubs in `Classes/` |
+| `playground/pages/<module-id>.json` | no | what the controller would do: `template`, `variables` (`assign()`), `labelFiles` (`addInlineLanguageLabelFile()`) |
+| `playground/mocks/<route-id>.json` / `.mjs` | no | AJAX responses, one per route in `AjaxRoutes.php` |
+| `playground.json` | no | project settings (TYPO3 majors) |
+| `PORTING.md` | no | how to install the extension in TYPO3 |
+
+Never edit the package's `dist/` (core assets).
+
+## Rules
+
+- PHP config files (`Modules.php`, `AjaxRoutes.php`, `JavaScriptModules.php`, `Icons.php`) must be plain `return [...]` arrays of literals and `::class` constants; the playground reads them without PHP.
+- Import only bare specifiers (`@typo3/backend/modal.js`, `@acme/demo/wizard.js`). Every own prefix is registered in `Configuration/JavaScriptModules.php`.
+- Never write `top.`, `parent.` or `window.TYPO3 =`, and never hard-code `/_t3/`, `/_ext/` or `/typo3/` URLs. AJAX URLs come from `TYPO3.settings.ajaxUrls.<route id>`.
+- Every route in `AjaxRoutes.php` needs a mock and every mock needs a route. A route without a mock answers 501. A mock is a JSON body, an envelope `{status, headers, body, delay}`, or an `.mjs` module exporting `(request) => envelope`.
+- Labels live in xlf. Templates use full `LLL:EXT:` keys (or `extensionName`); JS reads `TYPO3.lang['<key>']` from the files listed in `labelFiles`, which works on 13 and 14. `~labels/<ext>.<domain>` imports are 14-only.
+- Keep the PHP stubs in sync with the page JSON and the mocks: they are what gets ported.
+- Look up core APIs in the TypeScript sources, `dist/typo3/v13/sources/` and `dist/typo3/v14/sources/` inside the package. The compiled JS is minified.
+
+## Fluid-lite
+
+Templates are rendered by a strict Fluid subset so they port unchanged:
+
+- `<f:layout name="Module" />`, `f:section`, `f:render` (sections and partials)
+- `{var}`, `{var.sub}`, `{var -> f:format.raw()}`, `f:for`, `f:if` with `{var}`, `!{var}` or `{var} == 'literal'` (`f:then`/`f:else`)
+- `f:translate` (full `LLL:EXT:` key or `key` + `extensionName`), `core:icon`, `f:uri.resource`, `f:be.pageRenderer`, `f:asset.module`, `f:be.infobox`, `f:be.link`, `be:link.editRecord` (declare `xmlns:be`)
+
+An argument the targeted TYPO3 version doesn't register throws, as in real Fluid (example: `f:translate domain` doesn't exist in 13). Any other ViewHelper renders as a red `[unsupported]` badge. Name templates `*.html`: 13 only finds `.html`, 14 finds both.
+
+## Version matrix
+
+| | TYPO3 13.4 | TYPO3 14.3 |
+|---|---|---|
+| Module parent `web` | Web | alias of `content` (Content) |
+| Docheader | buttons bar only | breadcrumb + reload button added by core |
+| Theme / font | `data-theme="auto"`, Source Sans | `data-theme="fresh"`, Open Sans |
+| JS labels | `TYPO3.lang` via `labelFiles` | same, plus `~labels/` |
+| `f:translate domain` | throws | works |
+
+## Wizard gotchas
+
+- Pass slide content to `MultiStepWizard.addSlide()` as DOM nodes; a string is inserted as text.
+- Set `MultiStepWizard.setup.forceSelection = false` (the property, not `set('forceSelection', …)`), or call `unlockNextStep()` per slide; otherwise "Next" stays disabled.
+- Don't import `@typo3/backend/java-script-module-import-event-handler.js`. The backend frame loads it, and so does the playground; without it the wizard's progress tracker is missing.
+
+## Done means
+
+- `tbp shot <module-id> --typo3 13,14` exits 0 for every state you changed (use `--click`/`--wait` to reach modals).
+- You looked at both PNGs.
+- The PHP stubs, page JSON and mocks agree.
+
+## Working on this repository
 
 - Source of truth: `PLAN.md`. Keep it as-built: mark deviations with `[as-built]`.
-- Toolchain: Node ≥ 22.18, npm, `tsc`, `node:test`, Biome. No bun, no PHP. TS sources run directly (`node file.ts`); imports use `.ts` extensions.
+- Toolchain: Node ≥ 22.18, npm, `tsc`, `node:test`, Biome, `playwright-core`. No bun, no PHP. TS sources run directly (`node file.ts`); imports use `.ts` extensions.
+- `npm run sync 13 14` before anything that serves pages (`dist/typo3/` is not committed). `npm run test:e2e` clicks the wizard recipe on both majors.
 - Before every commit: `npm run check` (typecheck + lint + unit) green on the final tree. New tests must fail without the code they cover.
 - Conventional Commits. One PR per phase, base `main`.
 - Never publish to npm, push tags or create releases. `package.json` stays `"private": true` until Maik approves the first release.
 - Bot-owned paths (from phase 2/3): `typo3-versions.json`, `catalog/**`. Never hand-edit them.
-- `tests/fixtures/**` are verbatim core files (GPL) from the tag in their path. `tests/oracle/**` is copied spike code. Both are excluded from linting; don't reformat them.
-- PHP config files are read by `src/project/php-config.ts`, which accepts literals only (PLAN.md 3.6).
+- `tests/fixtures/**` are verbatim core files (GPL) from the tag in their path; `tests/data/**` is derived from a tag (see its README). `tests/oracle/**` is copied spike code. Fixtures and oracle are excluded from linting; don't reformat them. `tests/golden/**` are Fluid-lite goldens.
+- Shell markup (`src/shell/v13.ts`, `v14.ts`) mirrors core templates of the pinned tags; quote the template you mirror in the doc comment.
+- `recipes/_project/guide.md` is the `AGENTS.md` that `tbp new` writes into every project; keep it in sync with the user-facing sections above.
