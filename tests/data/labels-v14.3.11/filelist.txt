@@ -1,0 +1,4 @@
+Resources/Private/Language/locallang.xlf
+Resources/Private/Language/locallang_mod_file_list.xlf
+Resources/Private/Language/locallang_transfer_handler.xlf
+Resources/Private/Language/module.xlf
