@@ -1,0 +1,11 @@
+{
+  "template": "Wizard/Index",
+  "title": "Wizard demo",
+  "labelFiles": ["EXT:wizard_demo/Resources/Private/Language/locallang.xlf"],
+  "variables": {
+    "recentRuns": [
+      { "title": "Spring campaign", "steps": 3, "notify": true },
+      { "title": "Newsletter import", "steps": 3, "notify": false }
+    ]
+  }
+}

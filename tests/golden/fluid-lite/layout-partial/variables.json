@@ -1,0 +1,10 @@
+{
+  "variables": {
+    "title": "Records <draft>",
+    "records": [
+      { "uid": 1, "title": "First", "hidden": false },
+      { "uid": 2, "title": "Second & last", "hidden": true }
+    ],
+    "settings": { "mode": "compact" }
+  }
+}

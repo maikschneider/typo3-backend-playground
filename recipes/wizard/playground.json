@@ -1,0 +1,6 @@
+{
+  "name": "wizard-demo",
+  "typo3": [13, 14],
+  "extensions": ["packages/wizard_demo"],
+  "startModule": "web_wizarddemo"
+}

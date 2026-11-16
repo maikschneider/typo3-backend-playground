@@ -1,0 +1,11 @@
+<html
+    xmlns:f="http://typo3.org/ns/TYPO3/CMS/Fluid/ViewHelpers"
+    xmlns:be="http://typo3.org/ns/TYPO3/CMS/Backend/ViewHelpers"
+    data-namespace-typo3-fluid="true"
+>
+<tr class="{f:if(condition: odd, then: 'odd', else: 'even')}">
+    <td><be:link.editRecord uid="{record.uid}" table="pages" class="btn btn-sm btn-default"><core:icon identifier="actions-open" /> {record.title}</be:link.editRecord></td>
+    <td><f:if condition="{record.hidden}"><f:then><core:icon identifier="actions-eye-slash" title="hidden" /></f:then><f:else>visible</f:else></f:if></td>
+    <td>{title}</td>
+</tr>
+</html>

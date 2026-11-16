@@ -1,7 +1,18 @@
 {
   "$schema": "./node_modules/@biomejs/biome/configuration_schema.json",
   "vcs": { "enabled": true, "clientKind": "git", "useIgnoreFile": true },
-  "files": { "includes": ["**", "!spikes", "!tests/fixtures", "!tests/oracle", "!**/*.md"] },
+  "files": {
+    "includes": [
+      "**",
+      "!spikes",
+      "!tests/fixtures",
+      "!tests/golden",
+      "!tests/oracle",
+      "!**/*.md",
+      "!**/*.html",
+      "!**/*.svg"
+    ]
+  },
   "formatter": { "indentStyle": "space", "indentWidth": 2, "lineWidth": 120 },
   "javascript": { "formatter": { "quoteStyle": "single" } },
   "linter": { "rules": { "preset": "recommended" } }

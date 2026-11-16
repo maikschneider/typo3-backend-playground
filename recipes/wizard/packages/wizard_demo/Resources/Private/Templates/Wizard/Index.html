@@ -1,0 +1,45 @@
+<html
+    xmlns:f="http://typo3.org/ns/TYPO3/CMS/Fluid/ViewHelpers"
+    data-namespace-typo3-fluid="true"
+>
+
+<f:layout name="Module" />
+
+<f:section name="Content">
+    <f:be.pageRenderer includeJavaScriptModules="{0: '@acme/wizard-demo/wizard.js'}" />
+
+    <h1><f:translate key="LLL:EXT:wizard_demo/Resources/Private/Language/locallang.xlf:heading" /></h1>
+    <p class="lead"><f:translate key="LLL:EXT:wizard_demo/Resources/Private/Language/locallang.xlf:intro" /></p>
+
+    <div class="mb-4">
+        <button type="button" class="btn btn-primary" id="open-wizard">
+            <core:icon identifier="actions-plus" />
+            <f:translate key="LLL:EXT:wizard_demo/Resources/Private/Language/locallang.xlf:button.start" />
+        </button>
+        <button type="button" class="btn btn-default" id="reset-settings">
+            <core:icon identifier="actions-refresh" />
+            <f:translate key="LLL:EXT:wizard_demo/Resources/Private/Language/locallang.xlf:button.reset" />
+        </button>
+    </div>
+
+    <h2><f:translate key="LLL:EXT:wizard_demo/Resources/Private/Language/locallang.xlf:recent.heading" /></h2>
+    <f:if condition="{recentRuns}">
+        <f:then>
+            <ul class="list-group" id="recent-runs">
+                <f:for each="{recentRuns}" as="run" iteration="iterator">
+                    <li class="list-group-item">
+                        {iterator.cycle}. {run.title}
+                        <f:if condition="{run.notify}">
+                            <span class="badge badge-success"><f:translate key="LLL:EXT:wizard_demo/Resources/Private/Language/locallang.xlf:recent.notified" /></span>
+                        </f:if>
+                    </li>
+                </f:for>
+            </ul>
+        </f:then>
+        <f:else>
+            <p><f:translate key="LLL:EXT:wizard_demo/Resources/Private/Language/locallang.xlf:recent.empty" /></p>
+        </f:else>
+    </f:if>
+</f:section>
+
+</html>

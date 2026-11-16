@@ -1,5 +1,13 @@
 #!/usr/bin/env node
 import { readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
+import { parseArgs } from 'node:util';
+import { parseMajors } from '../paths.ts';
+import { Project } from '../project/project.ts';
+import { startServer } from '../server/server.ts';
+import { NoBrowserError } from './browser.ts';
+import { createProject, listRecipes, parseExtensionArgument } from './new.ts';
+import { parseViewport, reportShot, shot } from './shot.ts';
 
 const { version } = JSON.parse(readFileSync(new URL('../../package.json', import.meta.url), 'utf8')) as {
   version: string;
@@ -7,20 +15,124 @@ const { version } = JSON.parse(readFileSync(new URL('../../package.json', import
 
 const usage = `typo3-backend-playground ${version}
 
-Usage: typo3-backend-playground <command>   (alias: tbp)
+Usage: typo3-backend-playground <command> [options]   (alias: tbp)
 
-Commands arrive phase by phase (see PLAN.md section 8). Nothing is implemented yet.
+Commands:
+  new <dir> --recipe <name> --ext <vendor/ext_key> [--typo3 13,14]
+      Create a prototype project from a recipe (${listRecipes().join(', ')}).
+  serve [--port 8080] [--host 127.0.0.1]
+      Serve the project in the current directory; reloads the browser on file changes.
+  shot <module-id|path> [--typo3 13,14] [--click <selector>]... [--wait <selector>]
+       [--viewport 1400x900] [--out shots]
+      One screenshot per TYPO3 version. Exits non-zero on console errors or a missing --wait selector.
 
 Options:
   --version   Print the version
   --help      Print this help`;
 
-const [command] = process.argv.slice(2);
-if (command === '--version') {
-  console.log(version);
-} else if (command === undefined || command === '--help') {
-  console.log(usage);
-} else {
+async function main(argv: string[]): Promise<number> {
+  const [command, ...rest] = argv;
+  if (command === '--version') {
+    console.log(version);
+    return 0;
+  }
+  if (command === undefined || command === '--help' || command === 'help') {
+    console.log(usage);
+    return 0;
+  }
+
+  if (command === 'new') {
+    const { values, positionals } = parseArgs({
+      args: rest,
+      allowPositionals: true,
+      options: { recipe: { type: 'string' }, ext: { type: 'string' }, typo3: { type: 'string' } },
+    });
+    const [target] = positionals;
+    if (!target || !values.recipe || !values.ext) {
+      console.error('Usage: tbp new <dir> --recipe <name> --ext <vendor/ext_key> [--typo3 13,14]');
+      return 2;
+    }
+    const startModule = createProject({
+      target: resolve(target),
+      recipe: values.recipe,
+      extension: parseExtensionArgument(values.ext),
+      typo3: values.typo3 ? parseMajors(values.typo3) : undefined,
+    });
+    console.log(`Created ${target} from the "${values.recipe}" recipe.
+
+  cd ${target}
+  tbp serve                         # http://127.0.0.1:8080
+  tbp shot ${startModule} --typo3 13,14
+
+packages/ is the extension, playground/ is sample data that is never ported (see PORTING.md).`);
+    return 0;
+  }
+
+  if (command === 'serve') {
+    const { values } = parseArgs({
+      args: rest,
+      options: { port: { type: 'string', default: '8080' }, host: { type: 'string', default: '127.0.0.1' } },
+    });
+    const project = Project.find(process.cwd());
+    const server = await startServer(project, {
+      port: Number(values.port),
+      host: values.host,
+      dev: true,
+      log: (message) => console.log(message),
+    });
+    const modules = await project.modules();
+    console.log(`Serving ${project.root} at ${server.url}`);
+    for (const major of project.config().typo3) {
+      for (const module of modules) console.log(`  TYPO3 ${major}: ${server.url}/${major}/typo3${module.path}`);
+    }
+    await new Promise<void>((done) => {
+      process.once('SIGINT', done);
+      process.once('SIGTERM', done);
+    });
+    await server.close();
+    return 0;
+  }
+
+  if (command === 'shot') {
+    const { values, positionals } = parseArgs({
+      args: rest,
+      allowPositionals: true,
+      options: {
+        typo3: { type: 'string' },
+        click: { type: 'string', multiple: true, default: [] },
+        wait: { type: 'string' },
+        viewport: { type: 'string', default: '1400x900' },
+        out: { type: 'string', default: 'shots' },
+      },
+    });
+    const [target] = positionals;
+    if (!target) {
+      console.error('Usage: tbp shot <module-id|path> [--typo3 13,14] [--click <selector>]... [--wait <selector>]');
+      return 2;
+    }
+    const project = Project.find(process.cwd());
+    const results = await shot(project, {
+      target,
+      majors: values.typo3 ? parseMajors(values.typo3) : project.config().typo3,
+      clicks: values.click,
+      wait: values.wait ?? null,
+      viewport: parseViewport(values.viewport),
+      out: resolve(values.out),
+      settleMs: 600,
+    });
+    return reportShot(results, process.cwd()) ? 0 : 1;
+  }
+
   console.error(`Unknown command: ${command}\n\n${usage}`);
-  process.exitCode = 1;
+  return 1;
 }
+
+main(process.argv.slice(2)).then(
+  (code) => {
+    process.exitCode = code;
+  },
+  (error: unknown) => {
+    console.error(error instanceof NoBrowserError ? error.message : `Error: ${(error as Error).message}`);
+    process.exitCode = error instanceof NoBrowserError ? 3 : 1;
+  },
+);
