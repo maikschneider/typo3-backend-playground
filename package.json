@@ -1,0 +1,45 @@
+{
+  "name": "typo3-backend-playground",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Prototype TYPO3 13/14 backend UIs with the real core CSS/JS, no PHP at runtime.",
+  "license": "GPL-2.0-or-later",
+  "author": "Maik Schneider",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/maikschneider/typo3-backend-playground.git"
+  },
+  "type": "module",
+  "engines": {
+    "node": ">=22.18"
+  },
+  "bin": {
+    "typo3-backend-playground": "dist/cli/index.js",
+    "tbp": "dist/cli/index.js"
+  },
+  "files": [
+    "dist",
+    "recipes",
+    "catalog",
+    "skills",
+    "AGENTS.md",
+    "CHANGELOG.md"
+  ],
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "typecheck": "tsc --noEmit",
+    "lint": "biome check --error-on-warnings .",
+    "test": "node --test \"tests/**/*.test.ts\"",
+    "check": "npm run typecheck && npm run lint && npm test",
+    "g10": "node scripts/g10-scan.ts",
+    "prepack": "npm run build"
+  },
+  "dependencies": {
+    "php-parser": "^3.7.0"
+  },
+  "devDependencies": {
+    "@biomejs/biome": "^2.6.8",
+    "@types/node": "^26.6.6",
+    "typescript": "^7.0.2"
+  }
+}
