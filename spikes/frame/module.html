@@ -1,0 +1,32 @@
+<!doctype html><html data-color-scheme="light"><head><meta charset="utf-8"><title>module</title>
+<link rel="stylesheet" id="css">
+<script>
+const ver = new URLSearchParams(location.search).get('v')||'t14';
+document.getElementById('css').href = `/${ver}/typo3/sysext/backend/Resources/Public/Css/backend.css`;
+window.__errors=[]; window.addEventListener('error',e=>__errors.push(String(e.message))); window.addEventListener('unhandledrejection',e=>__errors.push('rej:'+String(e.reason)));
+</script></head>
+<body>
+<div class="module" data-module-id="spike" data-module-name="web_spike"><div class="module-body t3js-module-body"><h1 id="h">Module page</h1>
+<button class="btn btn-primary" id="open">Open wizard</button></div></div>
+<script type="module">
+const ver = new URLSearchParams(location.search).get('v')||'t14';
+document.getElementById('h').textContent = 'Module: ' + new URLSearchParams(location.search).get('m');
+const im = await (await fetch('/importmap/'+ver)).json();
+// inside the iframe, the module has its own TYPO3 object like a real module page
+window.TYPO3 = { settings: { ajaxUrls: { icons: '/ajax/icons?v='+ver+'&x=1' }, cache: { iconCacheIdentifier: 'frame'+ver } }, lang: top.TYPO3.lang };
+const s = document.createElement('script'); s.type='importmap'; s.textContent = JSON.stringify(im); document.head.append(s);
+await new Promise(r=>setTimeout(r,0));
+const Wizard = (await import('@typo3/backend/multi-step-wizard.js')).default;
+const Modal = (await import('@typo3/backend/modal.js')).default;
+document.getElementById('open').addEventListener('click', async () => {
+  Wizard.setup.forceSelection = false;
+  const p = document.createElement('p'); p.textContent = 'slide one';
+  Wizard.addSlide('one','Step one',p,1,'One');
+  const p2 = document.createElement('p'); p2.textContent = 'slide two';
+  Wizard.addSlide('two','Step two',p2,1,'Two');
+  await Wizard.addFinalProcessingSlide(()=>Wizard.dismiss());
+  await Wizard.show();
+  window.__wizard = true;
+});
+window.__ready = true;
+</script></body></html>

@@ -1,0 +1,49 @@
+<!doctype html><html data-color-scheme="light"><head><meta charset="utf-8"><title>frame spike</title>
+<link rel="stylesheet" id="css">
+<script>
+const ver = new URLSearchParams(location.search).get('v')||'t14';
+document.getElementById('css').href = `/${ver}/typo3/sysext/backend/Resources/Public/Css/backend.css`;
+window.__errors=[]; window.addEventListener('error',e=>__errors.push(String(e.message))); window.addEventListener('unhandledrejection',e=>__errors.push('rej:'+String(e.reason && (e.reason.stack||e.reason))));
+const oe = console.error; console.error = (...a) => { __errors.push('console:'+a.map(x=>{try{return typeof x==='string'?x:JSON.stringify(x)}catch{return String(x)}}).join(' ')); oe(...a); };
+</script></head>
+<body>
+<div id="app"></div>
+<script type="module">
+const ver = new URLSearchParams(location.search).get('v')||'t14';
+const im = await (await fetch('/importmap/'+ver)).json();
+const lang = await (await fetch('/lang/'+ver)).json();
+window.TYPO3 = { settings: { ajaxUrls: {
+  icons: '/ajax/icons?v='+ver+'&x=1', usersettings_process: '/mock/noop',
+  page_tree_configuration: '/mock/page_tree_configuration', page_tree_data: '/mock/page_tree_data',
+  page_tree_rootline: '/mock/page_tree_rootline', page_tree_filter: '/mock/page_tree_data',
+  modulemenu: '/mock/noop', topbar: '/mock/noop', record_process: '/mock/noop',
+  }, cache: { iconCacheIdentifier: 'frame'+ver }, Persistent: {uc:{}}, DateConfiguration: {} }, lang };
+const s = document.createElement('script'); s.type='importmap'; s.textContent = JSON.stringify(im); document.head.append(s);
+await new Promise(r=>setTimeout(r,0));
+const mods = {
+  web: { name:'web', aliases:[], component:'', navigationComponentId:'', parent:'', link:'' },
+  web_spike: { name:'web_spike', aliases:[], component:'@typo3/backend/module/iframe', navigationComponentId:'@typo3/backend/tree/page-tree-element', parent:'web', link:'/spike/module.html?v='+ver+'&m=spike' },
+  tools_other: { name:'tools_other', aliases:[], component:'@typo3/backend/module/iframe', navigationComponentId:'', parent:'web', link:'/spike/module.html?v='+ver+'&m=other' },
+};
+const esc = s => s.replace(/&/g,'&amp;').replace(/"/g,'&quot;');
+const btn = (id,title,icon) => `<a href="${mods[id].link}" data-moduleroute-identifier="${id}" role="menuitem" title="${title}" class="modulemenu-action" tabindex="-1" data-modulemenu-identifier="${id}" data-modulemenu-collapsible="false"><span class="modulemenu-icon" aria-hidden="true"><typo3-backend-icon identifier="${icon}" size="medium"></typo3-backend-icon></span><span class="modulemenu-name">${title}</span><span class="modulemenu-indicator" aria-hidden="true"></span></a>`;
+const menu = `<nav class="modulemenu" data-role="modulemenu" id="modulemenu" data-modulemenu aria-label="Modules" data-modules-information="${esc(JSON.stringify(mods))}">
+<ul role="menubar" aria-orientation="vertical" class="modulemenu-group-container"><li role="presentation" data-modulemenu-level="1" class="modulemenu-group modulemenu-group-expanded">
+<button type="button" role="menuitem" title="Web" class="modulemenu-action" tabindex="0" data-modulemenu-identifier="web" data-modulemenu-collapsible="true" aria-controls="modulemenu-group-web" aria-haspopup="menu" aria-expanded="true"><span class="modulemenu-icon"><typo3-backend-icon identifier="modulegroup-web" size="medium"></typo3-backend-icon></span><span class="modulemenu-name">Web</span><span class="modulemenu-indicator"></span></button>
+<ul id="modulemenu-group-web" role="menu" class="modulemenu-group-container collapse show"><li role="presentation" data-modulemenu-level="2">${btn('web_spike','Spike module','module-page')}</li><li role="presentation" data-modulemenu-level="2">${btn('tools_other','Other module','module-list')}</li></ul></li></ul></nav>`;
+const router = `<typo3-backend-module-router module="web_spike" endpoint="/spike/module.html?v=${ver}&m=spike" state-tracker="/spike/state" sitename="Spike" entry-point="/spike/"></typo3-backend-module-router>`;
+const topbar = `<div class="scaffold-topbar t3js-scaffold-topbar"><div class="topbar t3js-topbar"><div class="topbar-site-container"><a class="topbar-site" href="#"><span class="topbar-site-title"><span class="topbar-site-name">Playground</span><span class="topbar-site-version">${ver}</span></span></a></div></div></div><div class="scaffold-toolbar t3js-scaffold-toolbar"><div class="toolbar"><ul class="toolbar-list"></ul></div></div>`;
+const shell = ver==='t14' ? `<div class="scaffold scaffold-sidebar-expanded t3js-scaffold"><div class="scaffold-state t3js-scaffold-state"></div><div class="scaffold-header t3js-scaffold-header">${topbar}</div>
+<div class="scaffold-sidebar t3js-scaffold-sidebar"><div class="sidebar-container"><div class="sidebar-component" data-identifier="module-menu">${menu}</div></div></div>
+<div class="scaffold-content t3js-scaffold-content"><typo3-backend-content-navigation identifier="backend" navigation-title="Navigation" navigation-label-collapse="Hide" navigation-label-expand="Show" navigation-min-width="300" navigation-hidden><div slot="navigation"></div><div slot="content">${router}</div></typo3-backend-content-navigation></div><div class="scaffold-overlay"></div></div><typo3-backend-context-menu></typo3-backend-context-menu>`
+: `<div class="scaffold scaffold-modulemenu-expanded scaffold-content-navigation-expanded t3js-scaffold"><div class="scaffold-header t3js-scaffold-header">${topbar}</div>
+<div class="scaffold-modulemenu t3js-scaffold-modulemenu">${menu}</div>
+<div class="scaffold-content t3js-scaffold-content"><div class="scaffold-content-navigation t3js-scaffold-content-navigation"></div><typo3-backend-navigation-switcher parent=".t3js-scaffold" navigation=".t3js-scaffold-content-navigation" minimum-width="300" persistence-identifier="navigation.width"></typo3-backend-navigation-switcher><div class="scaffold-content-module t3js-scaffold-content-module">${router}</div><div class="scaffold-content-overlay t3js-scaffold-content-overlay"></div></div></div><typo3-backend-context-menu></typo3-backend-context-menu>`;
+document.getElementById('app').innerHTML = shell;
+const list = ver==='t14'
+ ? ['java-script-module-import-event-handler','module/router','viewport/content-navigation','storage/module-state-storage','toolbar','notification','modal','context-menu','global-event-handler','action-dispatcher','module-menu']
+ : ['java-script-module-import-event-handler','module/router','module-menu','storage/module-state-storage','toolbar','notification','modal','viewport/resizable-navigation','context-menu','global-event-handler','action-dispatcher'];
+await import('bootstrap');
+for (const m of list) { try { await import('@typo3/backend/'+m+'.js'); } catch(e) { __errors.push('import '+m+': '+e); } }
+window.__ready = true;
+</script></body></html>
