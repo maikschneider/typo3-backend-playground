@@ -29,7 +29,7 @@ So the plan is:
 | Git | a single `main` branch. Tool code is hand-written; generated core assets are **not committed** (they're built from pinned tags at build/publish time); the recorded catalog is committed, but only the bot writes it. |
 | TYPO3 pins | `typo3-versions.json` (bot-owned), e.g. `{"13": "v13.4.39", "14": "v14.3.11"}`. Each entry is the latest patch tag of a supported major. |
 | npm version | the tool's own semver. **Patch** = TYPO3 patch sync or a tool fix. **Minor** = tool feature or a newly supported TYPO3 major (15). **Major** = a TYPO3 major dropped (13 EOL) or a breaking CLI/project-format change. `0.x` until 1.0 (phase 6). |
-| TYPO3 ↔ tool mapping | `package.json#typo3` = `{"13": "13.4.39", "14": "14.3.11"}`, written at build time; also printed by `serve`/`shot`, and listed in every GitHub release note. Need an older patch? Install the tool version whose release note lists it. |
+| TYPO3 ↔ tool mapping | `package.json#typo3` = `{"13": "13.4.39", "14": "14.3.11"}`, `[review]` set by the release job in its own checkout right before `npm publish` (`npm pkg set`), never committed, so the tracked `package.json` stays human-owned; also printed by `serve`/`shot`, and listed in every GitHub release note. Need an older patch? Install the tool version whose release note lists it. |
 | dist-tags | `latest` only. TYPO3 `main` (15-dev) isn't published: a nightly CI smoke against `main` gives early warning (section 7). Once 15.0.0 is tagged, `"15"` goes into `typo3-versions.json` → minor release. |
 | Size | estimate measured on the clones: compiled assets (`core`+`backend`, without per-icon SVGs) are 1.35 MB gz @13 / 1.31 MB gz @14, and all TS sources are 0.51 / 0.64 MB gz. That gives **≈ 4–5 MB tarball, ≈ 25 MB unpacked** including catalog. Gate R1 confirms it. |
 
@@ -78,6 +78,10 @@ typo3-backend-playground/
 - **Ownership split by path.** The bot only writes `typo3-versions.json` and `catalog/**`, and humans never hand-edit those (regenerate them instead; `AGENTS.md` and the PR template say so). Humans own everything else, so the two never touch the same file.
 - **No generated core assets in git.** `dist/typo3/**` is rebuilt from the pin, so a TYPO3 release produces a one-line diff plus catalog changes.
 - **The bot pushes with `git pull --rebase`** inside a `concurrency: sync` group. Because the paths are disjoint, the rebase can't conflict. If it fails anyway, the job fails loudly and never force-pushes.
+- `[review]` **The release commit is the exception.** A release bumps `version` in `package.json` and adds a `CHANGELOG.md` entry, both human-owned. That's a line-level change at the top of each file, so the rebase only conflicts if a human PR edits the same lines, and then the job fails loudly as above. Keep it that way instead of claiming "disjoint paths" for releases.
+- `[review]` **A bot patch release must not ship unreleased tool code.** `main` can hold merged features that aren't released yet; publishing it as a "TYPO3 patch sync" would ship them under a patch version. Rule: the bot publishes only if `git log <last release tag>..HEAD` contains bot commits only. Otherwise it commits the pin (and catalog) and stops; the next manual release carries the sync.
+- `[review]` **Pin and catalog land in one commit** (from phase 3). The release job checks `catalog/vNN/index.json` → `typo3` equals the pin for every major and refuses to publish on a mismatch.
+- `[review]` Commits pushed with `GITHUB_TOKEN` don't trigger other workflows, so `ci.yml` won't run on bot commits. Smoke and contract tests therefore run inside `sync.yml` before its commit, and the release step is a `workflow_call` from the same run, not a push trigger.
 - **Catalog diffs are reviewable.** Committing recordings shows exactly what changed in core markup between patches, which is also a useful signal for Maik's other extensions.
 
 ### 1.4 Licensing in the package
@@ -96,10 +100,13 @@ Partial clone, so nothing larger than needed is downloaded:
 
 ```
 git clone --depth 1 --filter=blob:none --sparse --branch v14.3.11 https://github.com/TYPO3/typo3.git .cache/typo3-v14.3.11
-git sparse-checkout set Build/Sources/TypeScript Build/package.json LICENSE.txt \
+git sparse-checkout set Build/Sources/TypeScript \
   typo3/sysext/{core,backend,filelist}/{Resources/Public,Resources/Private/Language,Configuration} \
-  typo3/sysext/backend/Classes/Controller/BackendController.php
+  typo3/sysext/backend/Classes/Controller \
+  typo3/sysext/theme_camino/Resources/Public/Fonts
 ```
+
+`[review]` Cone mode (the default) accepts directories only: the original list with `Build/package.json` and `BackendController.php` aborts with `fatal: 'Build/package.json' is not a directory` (reproduced with git 2.47 against the @14 clone). Cone mode includes the files of every parent directory anyway, so `Build/package.json` and the root `LICENSE.txt` still come along; `theme_camino/…/Fonts` is added for the OFL text (2.5). The sync script runs each git step without pipes and fails on a non-zero exit: in the reproduction a `| tail` hid the fatal error behind exit 0.
 
 Cached under `.cache/` (gitignored), keyed by tag. One source supplies assets, TS sources, labels and the Contrib versions. The brief's option B is narrowed by the sparse set; split-repo zipballs were rejected because TS sources only exist in the monorepo.
 
@@ -135,7 +142,7 @@ The release job runs smoke for **every** major in `typo3-versions.json`, and any
 ### 2.5 Third-party notices (gate G7)
 
 - Contrib libraries: names and versions come from `Build/package.json` of the same tag, and licenses from `npm view <name>@<version> license` in CI. An unknown or non-allow-listed license (allow-list: MIT, BSD-2/3-Clause, Apache-2.0, ISC, OFL-1.1) **fails the sync**, so a new dependency forces a look.
-- Fonts: @14 ships `backend/Resources/Public/Fonts/open-sans-latin-wdth-{normal,italic}.woff2`; the same family's OFL-1.1 text is in `theme_camino/Resources/Public/Fonts/open-sans-LICENSE` @14 (verified). @13 ships `Fonts/SourceSans/`, whose license still has to be verified (G7). The OFL text is included in the notices.
+- Fonts: @14 ships `backend/Resources/Public/Fonts/OpenSans/open-sans-latin-wdth-{normal,italic}.woff2` `[review]` (path corrected; `git ls-files` @14); the same family's OFL-1.1 text is in `theme_camino/Resources/Public/Fonts/open-sans-LICENSE` @14 (verified; now in the sparse set, 2.1). Neither `backend` version ships a license file next to its fonts. @13 ships `Fonts/SourceSans/SourceSans3VF-{Roman,Italic}.otf.woff2`, whose license still has to be verified (G7). The OFL text is included in the notices.
 - Icons: TYPO3.Icons is MIT (brief §7, `@typo3/icons` npm).
 
 ---
@@ -161,7 +168,7 @@ The server watches the project and reloads the browser on change (an SSE endpoin
 
 ### 3.2 Shim per version = adapter
 
-A module page gets, in this order: `backend.css`, the import map (core + prototype), `TYPO3` settings, then module scripts. The adapter decides the per-version parts. **Adapters key on detected features from `manifest.json`, not on the major number**, so a 15.x or a 14.0 build picks the right behavior without new code paths:
+A module page gets, in this order: `backend.css`, the import map (core + prototype), `TYPO3` settings, then module scripts. The adapter decides the per-version parts. **Adapters key on detected features from `manifest.json`, not on the major number**, so a 14.0 build or a feature that moves between minors picks the right behavior without new code paths. `[review]` That covers labels/settings/imports only: shell markup (`src/shell/vNN`) is per major by design, so a new major (15) still needs its own shell templates, contract-tested against its recordings.
 
 | Concern | v13 adapter | v14 adapter | Source of truth |
 |---|---|---|---|
@@ -222,11 +229,11 @@ There are two engines, each with one job:
 | `<f:layout name="Module" />`, `<f:section>`, `<f:render section|partial arguments>` | `Module` layout = per-version shell; own layouts/partials resolved from the ext tree |
 | `{var}`, `{var.path}`, `{var -> f:format.raw()}` | escaped by default, like Fluid |
 | `<f:for each as key iteration>`, `<f:if condition>` + `f:then`/`f:else` | condition = truthiness, `!`, `==`/`!=` against literals only |
-| `<f:translate key|id domain extensionName arguments>` and inline `{f:translate(...)}` | `LLL:EXT:` keys, `domain` (v14), extension-relative keys |
+| `<f:translate key|id domain extensionName arguments>` and inline `{f:translate(...)}` | `LLL:EXT:` keys, `domain` (v14), short keys **only with `extensionName`** `[review]`: recipe controllers are non-Extbase, and there real Fluid throws on a short key without `extensionName` (`fluid/Classes/ViewHelpers/TranslateViewHelper.php:97` @13). Fluid-lite throws the same. `domain` is not a registered argument @13 (undeclared argument = exception), so port-check errors on it when `typo3` includes 13. |
 | `<core:icon identifier size overlay state>` | per-version markup |
 | `<f:uri.resource path="EXT:…">` | → `/_ext/…` |
-| `<f:be.pageRenderer includeJavaScriptModules="{0:'@acme/…'}" addInlineLanguageLabelFile=…>`, `<f:asset.module identifier>` | → `<script type="module">` / `TYPO3.lang` |
-| `<f:be.infobox>`, `<f:be.link.editRecord>`, `<f:link.action>` (href `#`) | the ones recipes need; markup recorded in the catalog |
+| `<f:be.pageRenderer includeJavaScriptModules="{0:'@acme/…'}" addJsInlineLabels="{myKey: 'LLL:EXT:…'}">`, `<f:asset.module identifier>` | → `<script type="module">` / `TYPO3.lang` `[review]` The ViewHelper has **no** `addInlineLanguageLabelFile` argument in 13 or 14 (`fluid/Classes/ViewHelpers/Be/PageRendererViewHelper.php:47–52`, identical arguments @13/@14); Fluid-lite must reject it, like real Fluid does. `addJsInlineLabels` in a non-Extbase context keeps the array **keys** as `TYPO3.lang` keys and resolves the `LLL:` values (l.95–100), so `{0:'LLL:…'}` yields `TYPO3.lang[0]`. Whole label files stay in `playground/pages/<module>.json#labelFiles`, which maps to `$pageRenderer->addInlineLanguageLabelFile()` in the controller. |
+| `<f:be.infobox>`, `<be:link.editRecord>`, `<f:be.link route>` (href `#`) | the ones recipes need; markup recorded in the catalog. `[review]` `editRecord` lives in the `be:` namespace (`backend/Classes/ViewHelpers/Link/EditRecordViewHelper.php`), not under `f:be.`; `be` is not a global namespace in either version, so templates declare `xmlns:be` (as core templates do) and Fluid-lite requires it. `f:link.action` was replaced: it throws outside an Extbase request (`fluid/Classes/ViewHelpers/Link/ActionViewHelper.php:96` @13/@14), and recipe controllers are non-Extbase. |
 
 Anything else renders as a visible red `[unsupported: f:foo]` badge and shows up as a `port-check` **info** line (it's still valid Fluid in real TYPO3). That keeps the parser small, and no ViewHelper semantics are silently invented. Parity with real Fluid is gate **G9**, proven by rendering the recipe templates in the snapshot TYPO3 and diffing normalized DOM.
 
@@ -293,9 +300,9 @@ Per major, in parallel:
    - `formengine/`: `record_edit` for styleguide records `tx_styleguide_elements_basic|_select|_group|_rte|_t3editor|_slugs|flex|inline_*`, one fragment per field (`.form-section` row) and per container (tab, palette, inline).
    - `port/`: each recipe module rendered by real TYPO3 (G5/G9 input).
 6. **Normalize** (`snapshot/normalize.ts`): strip tokens, `returnUrl` and `?bust=`; rewrite asset URLs to `/_t3/NN/public/…`; replace generated IDs (`formengine-*`, `t3js-*` uniq ids, `md5` hashes) with stable ones derived from table/field; drop timestamps (styleguide data uses fixed values where possible; the rest are normalized), and sort attributes. Then run the crawl **twice** and fail if the two outputs differ (G4).
-7. Upload `catalog/vNN` as an artifact. The calling workflow commits it.
+7. Upload `catalog/vNN` as an artifact. The calling workflow commits it, `[review]` in the same commit as the pin bump (1.3).
 
-Expected runtime is about 8–15 minutes per version (unproven, G4). The job runs on pin change (from `sync.yml`), weekly, and manually. It does **not** run on every PR (PRs reuse the committed catalog).
+Expected runtime is about 8–15 minutes per version (unproven, G4). The job runs on pin change (from `sync.yml`), weekly, and manually. It does **not** run on every PR (PRs reuse the committed catalog). `[review]` The double crawl (step 6) runs only in the weekly and manual runs. Weekly runs are **verify-only**: they fail on any diff against the committed catalog and never commit, because a fixed pin must not produce new recordings. Manual runs verify too, unless started with the input `commit: true`. A pin-change run crawls once, so the sync path stays at one crawl per version. A PR that changes `snapshot/**` triggers the job in verify-only mode and uploads the catalog diff as an artifact for review; after merge, a manual `commit: true` run on `main` commits the regenerated catalog. `[review]` Make the job runnable locally too (`bun snapshot/run.ts 14` driving a `php:8.2-cli` container via `docker run --rm --name probe-snapshot-14 …`), so a contributor can see a catalog diff without waiting for CI.
 
 ### 5.2 Fragment format
 
@@ -346,9 +353,11 @@ The custom element recipe uses the same wrapper: the field row frame is recorded
 | `catalog [query] [--typo3 14] [--show id]` | Search `index.json`; `--show` prints HTML + TCA + meta | 0 |
 | `smoke [--typo3 …]` | Section 2.4 (CI, also useful after upgrading the tool) | ≠0 on failure |
 
+`[review]` `shot`/`smoke` need a Chromium, and `playwright-core` doesn't download one. They use an installed Chrome/Chromium (`channel: 'chrome'` or `PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH`) and otherwise exit with the exact install command (`bunx playwright-core install chromium`). The README and `AGENTS.md` quick start list that step, because agents otherwise fail on the first `shot`.
+
 `port-check` rules (error = blocks the port, warn = probably wrong, info = FYI):
 
-- **error:** an `@vendor/…` import that isn't covered by `JavaScriptModules.php`; a declared AJAX route without a mock, or a mock without a route; a label key used in a template/JS/`Modules.php` that's missing in the xlf; an inline `<script>` in templates; a hard-coded `/_t3/`, `/_ext/` or `/typo3/` URL; `top.`, `parent.` or `window.TYPO3 =` in prototype JS; an explicit import of `java-script-module-import-event-handler.js` (core's frame loads it); a non-literal PHP config.
+- **error:** an `@vendor/…` import that isn't covered by `JavaScriptModules.php`; a declared AJAX route without a mock, or a mock without a route; a label key used in a template/JS/`Modules.php` that's missing in the xlf; an inline `<script>` in templates; a hard-coded `/_t3/`, `/_ext/` or `/typo3/` URL; `top.`, `parent.` or `window.TYPO3 =` in prototype JS; an explicit import of `java-script-module-import-event-handler.js` (core's frame loads it); a non-literal PHP config; `[review]` a ViewHelper argument that isn't registered in one of the targeted versions (e.g. `f:translate domain` with 13 in `typo3`, `f:be.pageRenderer addInlineLanguageLabelFile`), or a short `f:translate` key without `extensionName` (both throw in real Fluid, 3.5).
 - **warn:** a `TYPO3.lang[...]` key from a file not listed in `labelFiles`; `~labels/` used while `typo3` includes 13 (`~labels/` is 14.2+ only); wizard slide content passed as a string (brief §2 gotcha); a template not named `.html`.
 - **info:** a Fluid-lite unsupported ViewHelper; the `.fluid.html` rename hint for 14-only extensions.
 
@@ -465,10 +474,10 @@ Proven = evidence exists today. No phase starts work that depends on an unproven
 | **G5** port | a fresh agent ports recipes 1+4 into real TYPO3 13/14 without template/JS edits | open | P1 manual (wizard), P6 automated | improve `PORTING.md`/`port-check`; generators for repeated gaps | P1 (lite), P6 |
 | **G6** shell parity | module layout, docheader and icon templates equal real output per version | open | contract test against `fixture_ext` recordings | use recorded docheader HTML per button combination instead of templates | P3 |
 | **G7** legal | Contrib license list complete and allowed; Open Sans OFL (@14: verified via `theme_camino/…/open-sans-LICENSE`); Source Sans license @13; GPL notice for prototypes. Trademark: **settled by Maik** (name accepted) | partly verified | sync fails on unknown license; read SourceSans license | drop the fonts → system font stack | P2 |
-| **G8** frame live (new) | core frame JS works with playground markup + JSON | **proven** for menu → router → iframe, page tree with mock JSON, wizard from iframe in top frame, 13.4.39 + 14.3.11, clean console (`spikes/frame/`). **Open:** the recorded real scaffold (topbar/toolbar markup) with the same JS; deep-link reload + back/forward; switching between modules with and without a navigation component | add a recorded scaffold to the spike in P3; Playwright test for deep link/back | hand-written scaffold (the spike version) + simplified toolbar | P4 |
+| **G8** frame live (new) | core frame JS works with playground markup + JSON | **proven** for menu → router → iframe, page tree with mock JSON, wizard from iframe in top frame, 13.4.39 + 14.3.11, clean console (`spikes/frame/`). **Open:** the recorded real scaffold (topbar/toolbar markup) with the same JS; deep-link reload + back/forward; switching between modules with and without a navigation component. `[review]` **Re-run by the reviewer at 1400×800:** on @14 the page tree is **not mounted on initial load** of the start module `web_spike` (whose `navigationComponentId` is the page tree); it only appears after a menu click. @13 mounts it on load. The `modulegroup-web` group icon also renders as the `?` placeholder on @14 although the identifier is in `icons.json`. Both are probably spike gaps (initial `typo3-module-load` handling, icon AJAX mock), but the deep-link acceptance of phase 4 depends on the first one, so it's an open G8 item, not "proven". | add a recorded scaffold to the spike in P3; Playwright test for deep link/back **and initial navigation mount on @14** | hand-written scaffold (the spike version) + simplified toolbar | P4 |
 | **G9** Fluid-lite parity (new) | recipe templates render the same in Fluid-lite and real Fluid (normalized DOM) | open | P1: manual in DDEV; P3+: automated in the snapshot job | narrow the subset to layout/section/translate/icon and write sample data literally in templates | P1 |
 | **G10** PHP config evaluator (new) | `php-parser` reads core `JavaScriptModules.php` @13/@14 and recipe `Modules.php`/`AjaxRoutes.php`/TCA; license OK | open | unit test in P0 | the spike's regex parser + a "canonical form" port-check rule | P0 |
-| **R1** size | tarball ≤ 6 MB, unpacked ≤ 30 MB | estimated (section 1.1) | `npm pack --dry-run` in P2 | ship TS sources for core+backend only; other sysexts' sources behind a `--with-sources` sync flag | P2 |
+| **R1** size | tarball ≤ 6 MB, unpacked ≤ 30 MB | estimated (section 1.1) | `npm pack --dry-run` in P2 | `[review]` TS sources for all sysexts stay in (Maik's decision: TS sources ship in the package). If the budget is exceeded, first prune compiled assets (prune list, 2.2) and the catalog (e.g. FormEngine fragments for rarely used types), then raise the budget with a measured number. The old fallback (core+backend sources only, rest behind a sync flag) contradicted that decision. | P2 |
 
 Verified while planning (no longer open): `nodeRegistry` keys `nodeName`/`priority`/`class` (brief UNVERIFIED item); styleguide version alignment with core; `addInlineLanguageLabelFile` not deprecated in 14.3; `.html` templates still resolve in v14 (Fluid 5 fallback chain). Still unverified and not needed by any phase: why `backend.css` changed a lot between 13.4.5 and 13.4.10 (we always ship the latest patch, so it doesn't matter); quality of the archived `typo3-webcomponents` skill (only as inspiration for the skill outline).
 
@@ -502,3 +511,44 @@ Verified while planning (no longer open): `nodeRegistry` keys `nodeName`/`priori
 3. **Fluid-lite scope:** is the whitelist subset with loops/conditions (3.5) acceptable, or do you prefer the fallback (labels/icons/layout only, sample data written literally) to keep the parser even smaller?
 4. **Repo and name reservation:** when should the GitHub repo `maikschneider/typo3-backend-playground` be created and the npm name reserved (both free per the brief's 2026-11-16 check)? Reserving means publishing a placeholder `0.0.0`, which needs your OK.
 5. **Skill distribution:** ship the companion skill only inside the package, or also add it to your agent skill set / a public skills repo?
+
+---
+
+## Review
+
+Fresh-eyes review (coder, 2026-11-16) against Maik's binding decisions, the brief, the core clones @13/@14 and a re-run of `spikes/frame/`. Fixes applied in place are tagged `[review]` above.
+
+**Spot-checked claims (source):** `BackendController` top-frame label files (@13 l.144–149, @14 l.156–161) ✅; `addInlineLanguageLabelFile` not deprecated @14 (`PageRenderer.php:821`) ✅; Fluid 5 `.html` fallback (Feature-108166) ✅; styleguide exact core pin (13.4.39 / 14.3.11) ✅; `setup --driver/--server-type` @13+@14 ✅; `data-modules-information` (`ModuleMenuSidebarComponent.php:59` + `ModuleMenu.fluid.html:12` @14) ✅; bootstrap Contrib core @13 / backend @14 ✅; `~labels/` imports in `file-storage-tree-container.js` @14 ✅; backend module pages use `includeAllImports()` (`ModuleTemplate.php:165` @14), so `tags` in `JavaScriptModules.php` don't matter for module pages ✅. Frame spike re-run: wizard from the iframe renders in the top frame @14 ✅; the page tree on initial load @14 failed ❌ (see S3).
+
+**Binding decisions:** name, standalone npm, 13+14, GPL-2.0-or-later, TS sources shipped, frame in 1.0, snapshot job in the same repo, agent-first layer: all met. The only deviation was the R1 fallback (dropping TS sources), now fixed.
+
+### Blocker (all fixed in place)
+- **B1 Fluid-lite whitelisted ViewHelper syntax that throws in real Fluid**, which breaks the "ports unchanged" core promise. `f:be.pageRenderer` has no `addInlineLanguageLabelFile` argument in 13 or 14; `f:link.action` throws outside Extbase, and the recipes are non-Extbase; `editRecord` is `be:link.editRecord` (needs `xmlns:be`), not `f:be.link.editRecord`; `f:translate domain` is undeclared @13; a short `f:translate` key needs `extensionName` outside Extbase. Fixed in 3.5 + port-check errors (6.1). Rule for implementation: every Fluid-lite ViewHelper argument list is copied from the `registerArgument()` calls of **both** versions, and anything else throws.
+- **B2 The sync fetch command fails.** `git sparse-checkout set` with file paths aborts in cone mode (reproduced, git 2.47). Fixed in 2.1, with `theme_camino` fonts added for the OFL text.
+- **B3 R1 fallback contradicted "TS sources shipped".** Fixed: prune assets and catalog first, then raise the budget.
+
+### Should
+- **S1 Release mechanics (fixed in 1.1/1.3):** the bot's release commit touches human-owned `package.json`/`CHANGELOG.md`; a bot patch release could ship unreleased features from `main` (now: bot publishes only if everything since the last tag is bot commits); `package.json#typo3` is set at publish time, never committed; `GITHUB_TOKEN` pushes don't trigger `ci.yml`, so sync runs its own checks and calls release in-run.
+- **S2 Catalog consistency (fixed in 1.3/5.1):** pin + catalog in one commit, publish checks catalog version == pin; weekly snapshot is verify-only; double crawl only for verify runs; PRs touching `snapshot/**` get a verify run with a diff artifact; a local docker runner so nobody needs CI to see a catalog diff.
+- **S3 G8 is overstated (fixed in §9):** at 1400×800, @14 doesn't mount the page tree on initial load of a module with `navigationComponentId` (only after a menu click; @13 does), and the `modulegroup-web` icon renders as `?` @14. Phase 4's deep-link acceptance depends on this. Add an @14 initial-mount Playwright check to the G8 proof before P4.
+- **S4 Browser binary (fixed in 6.1):** `playwright-core` ships no Chromium; `shot` must detect one or print the install command.
+- **S5 Phase 1 is big for an MVP.** It holds sync, server, two adapters, Fluid-lite with loops, mocks, two recipes, four CLI commands and port-check. Suggest P1a = `wizard` recipe in module-only mode with `new`/`serve`/`shot` (the modal + wizard use case), and P1b = `module` recipe, `smoke`, `port-check`. P1a's acceptance stays item 1 + item 3 of the current P1 list. Not applied: it changes the roadmap shape, so it's Maik's call (D3).
+- **S6 FormEngine (phase 5) before 1.0 isn't required by any decision**, and it carries the heaviest unproven gate (G3) plus the compose/nearest-match machinery. 1.0 = frame + module pages (the decision) is reachable with P0–P4 + P6 (recipes 1–3, 6), and G5 could use recipes 1+2 instead of 1+4. Not applied: D2.
+- **S7 `php-parser` (glayzzle)** is the single parser dependency for every config read. G10 should also record its maintenance status and PHP 8 syntax coverage (`::class`, attributes in files it may meet). The regex fallback is fine for `JavaScriptModules.php` but not for TCA (phase 5), which is one more reason for S6.
+
+### Nit
+- Font path corrected to `Fonts/OpenSans/…` @14 (fixed in 2.5).
+- The adapter "no new code paths for 15.x" claim was narrowed: shell templates stay per major (fixed in 3.2).
+- `sources/<ext>/` is keyed by the TS directory name (`rte-ckeditor`, `indexed-search`, `sys-note`), not the ext key; name it `sources/<ts-dir>/` when implementing.
+- If `bun build` bundles runtime deps into `dist/cli.js`, their license headers have to survive (BSD-3 `php-parser`); simpler to keep them as `dependencies`.
+- The catalog browser page (`/_catalog`) duplicates `tbp catalog --show` for agents. Defer it until a human asks.
+
+### Decisions for Maik
+- **D1 Versioning model (plan Q2):** I recommend accepting tool semver + both majors in one tarball. Branch-per-major can't ship tool fixes between TYPO3 tags.
+- **D2 FormEngine scope (S6):** move phase 5 after 1.0 (recommended) or keep it as a 1.0 requirement?
+- **D3 MVP split (S5):** P1a wizard-only first (recommended)?
+- **D4 Publishing gate (plan Q1)** with the S1 rule: auto-publish bot syncs only when nothing but bot commits are unreleased, or require environment approval for every publish?
+- **D5 Fluid-lite scope (plan Q3):** the corrected whitelist with `f:for`/`f:if` (recommended: the `module` recipe's table needs a loop) or the smaller fallback?
+- Plan Q4 (repo/npm name reservation) and Q5 (skill distribution) stay open as written.
+
+Verdict: needs Maik decision
