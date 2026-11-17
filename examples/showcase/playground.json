@@ -1,0 +1,6 @@
+{
+  "name": "Showcase",
+  "typo3": [13, 14],
+  "extensions": ["packages/event_planner"],
+  "startModule": "web_eventplanner"
+}

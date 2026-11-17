@@ -1,0 +1,114 @@
+{
+  "title": "Plan an event",
+  "steps": [
+    {
+      "title": "Events per page",
+      "text": "The new Events module lists the events of the page selected in the page tree.",
+      "module": "web_eventplanner",
+      "params": "id=2",
+      "actions": [
+        {
+          "wait": "#event-planner-events"
+        }
+      ],
+      "highlight": "#event-planner-events"
+    },
+    {
+      "title": "A guided wizard",
+      "text": "\"New event\" opens a short wizard. First the title and the date.",
+      "actions": [
+        {
+          "click": ".t3js-event-planner-new"
+        },
+        {
+          "wait": ".modal-multi-step-wizard .carousel-item.active[data-bs-slide=\"details\"]"
+        },
+        {
+          "fill": "#event-planner-title",
+          "value": "Summer barbecue"
+        },
+        {
+          "fill": "#event-planner-date",
+          "value": "2027-07-02"
+        }
+      ],
+      "highlight": ".modal-multi-step-wizard .carousel-item.active"
+    },
+    {
+      "title": "Category and status",
+      "text": "Then how the event is listed, and whether it goes live right away.",
+      "actions": [
+        {
+          "click": ".modal-multi-step-wizard button[name=\"next\"]"
+        },
+        {
+          "wait": ".modal-multi-step-wizard .carousel-item.active[data-bs-slide=\"options\"]"
+        },
+        {
+          "fill": "#event-planner-category",
+          "value": "meetup"
+        },
+        {
+          "check": "#event-planner-published"
+        }
+      ],
+      "highlight": ".modal-multi-step-wizard .carousel-item.active"
+    },
+    {
+      "title": "Check before saving",
+      "text": "A summary shows what will be created. Nothing is saved yet.",
+      "actions": [
+        {
+          "click": ".modal-multi-step-wizard button[name=\"next\"]"
+        },
+        {
+          "wait": ".modal-multi-step-wizard .carousel-item.active[data-bs-slide=\"summary\"]"
+        }
+      ],
+      "highlight": ".modal-multi-step-wizard .carousel-item.active"
+    },
+    {
+      "title": "Saved",
+      "text": "A notification confirms it, and the new event shows up in the list at once.",
+      "actions": [
+        {
+          "click": ".modal-multi-step-wizard button[name=\"next\"]"
+        },
+        {
+          "wait": "#event-planner-events tr[data-event-uid=\"10\"]"
+        }
+      ],
+      "highlight": "#event-planner-events tr[data-event-uid=\"10\"]"
+    },
+    {
+      "title": "Page tree",
+      "text": "Each page has its own events. Search the page tree for \"Workshops\": the module follows the selection.",
+      "actions": [
+        {
+          "fill": "#toolbarSearch",
+          "value": "Workshops"
+        },
+        {
+          "click": "[role=\"treeitem\"][data-id=\"3\"]"
+        },
+        {
+          "wait": "#event-planner-events tr[data-event-uid=\"4\"]"
+        }
+      ],
+      "highlight": "#event-planner-events"
+    },
+    {
+      "title": "Still there",
+      "text": "Back on \"Events\", the new event is still listed. This demo keeps its data in your browser until you press \"Reset demo\".",
+      "actions": [
+        {
+          "click": "[role=\"treeitem\"][data-id=\"2\"]"
+        },
+        {
+          "wait": "#event-planner-events tr[data-event-uid=\"10\"]"
+        }
+      ],
+      "highlight": "#event-planner-events tr[data-event-uid=\"10\"]"
+    }
+  ]
+}

@@ -1,0 +1,107 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<xliff version="1.2" xmlns="urn:oasis:names:tc:xliff:document:1.2">
+	<file source-language="en" datatype="plaintext" original="EXT:event_planner/Resources/Private/Language/locallang.xlf" date="2026-01-01T00:00:00Z" product-name="event_planner">
+		<header/>
+		<body>
+			<trans-unit id="heading" resname="heading">
+				<source>Events</source>
+			</trans-unit>
+			<trans-unit id="intro" resname="intro">
+				<source>Events of the page selected in the page tree. Add one with "New event".</source>
+			</trans-unit>
+			<trans-unit id="button.new" resname="button.new">
+				<source>New event</source>
+			</trans-unit>
+			<trans-unit id="event_planner.table.title" resname="event_planner.table.title">
+				<source>Title</source>
+			</trans-unit>
+			<trans-unit id="event_planner.table.date" resname="event_planner.table.date">
+				<source>Date</source>
+			</trans-unit>
+			<trans-unit id="event_planner.table.category" resname="event_planner.table.category">
+				<source>Category</source>
+			</trans-unit>
+			<trans-unit id="event_planner.table.status" resname="event_planner.table.status">
+				<source>Status</source>
+			</trans-unit>
+			<trans-unit id="event_planner.category.conference" resname="event_planner.category.conference">
+				<source>Conference</source>
+			</trans-unit>
+			<trans-unit id="event_planner.category.workshop" resname="event_planner.category.workshop">
+				<source>Workshop</source>
+			</trans-unit>
+			<trans-unit id="event_planner.category.meetup" resname="event_planner.category.meetup">
+				<source>Meetup</source>
+			</trans-unit>
+			<trans-unit id="event_planner.status.published" resname="event_planner.status.published">
+				<source>Published</source>
+			</trans-unit>
+			<trans-unit id="event_planner.status.draft" resname="event_planner.status.draft">
+				<source>Draft</source>
+			</trans-unit>
+			<trans-unit id="event_planner.noPage.title" resname="event_planner.noPage.title">
+				<source>Select a page</source>
+			</trans-unit>
+			<trans-unit id="event_planner.noPage.message" resname="event_planner.noPage.message">
+				<source>Choose a page in the page tree to see its events.</source>
+			</trans-unit>
+			<trans-unit id="event_planner.empty.title" resname="event_planner.empty.title">
+				<source>No events on this page yet</source>
+			</trans-unit>
+			<trans-unit id="event_planner.empty.message" resname="event_planner.empty.message">
+				<source>Create the first one with "New event".</source>
+			</trans-unit>
+			<trans-unit id="event_planner.loadFailed" resname="event_planner.loadFailed">
+				<source>The events could not be loaded.</source>
+			</trans-unit>
+			<trans-unit id="event_planner.step.details" resname="event_planner.step.details">
+				<source>Details</source>
+			</trans-unit>
+			<trans-unit id="event_planner.step.details.title" resname="event_planner.step.details.title">
+				<source>What is the event called?</source>
+			</trans-unit>
+			<trans-unit id="event_planner.step.options" resname="event_planner.step.options">
+				<source>Options</source>
+			</trans-unit>
+			<trans-unit id="event_planner.step.options.title" resname="event_planner.step.options.title">
+				<source>How should it be listed?</source>
+			</trans-unit>
+			<trans-unit id="event_planner.step.summary" resname="event_planner.step.summary">
+				<source>Summary</source>
+			</trans-unit>
+			<trans-unit id="event_planner.step.summary.title" resname="event_planner.step.summary.title">
+				<source>Ready to create the event?</source>
+			</trans-unit>
+			<trans-unit id="event_planner.field.title" resname="event_planner.field.title">
+				<source>Title</source>
+			</trans-unit>
+			<trans-unit id="event_planner.field.date" resname="event_planner.field.date">
+				<source>Date</source>
+			</trans-unit>
+			<trans-unit id="event_planner.field.category" resname="event_planner.field.category">
+				<source>Category</source>
+			</trans-unit>
+			<trans-unit id="event_planner.field.published" resname="event_planner.field.published">
+				<source>Publish right away</source>
+			</trans-unit>
+			<trans-unit id="event_planner.summary.untitled" resname="event_planner.summary.untitled">
+				<source>(no title)</source>
+			</trans-unit>
+			<trans-unit id="event_planner.summary.published" resname="event_planner.summary.published">
+				<source>Published right away.</source>
+			</trans-unit>
+			<trans-unit id="event_planner.summary.draft" resname="event_planner.summary.draft">
+				<source>Saved as a draft.</source>
+			</trans-unit>
+			<trans-unit id="event_planner.created.title" resname="event_planner.created.title">
+				<source>Event created</source>
+			</trans-unit>
+			<trans-unit id="event_planner.created.message" resname="event_planner.created.message">
+				<source>"%s" was added to the page.</source>
+			</trans-unit>
+			<trans-unit id="event_planner.failed.title" resname="event_planner.failed.title">
+				<source>The event could not be created</source>
+			</trans-unit>
+		</body>
+	</file>
+</xliff>
