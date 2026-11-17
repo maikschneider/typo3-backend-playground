@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import type { FrameLocator, Page } from 'playwright-core';
+import type { FrameLocator, Page, Response } from 'playwright-core';
 
 /**
  * The main flow of each recipe, shared by the recipe e2e tests (playground) and the port test
@@ -104,10 +104,24 @@ export const flows: Record<Recipe, (context: FlowContext) => Promise<void>> = {
     assert.equal(await progress.getAttribute('value'), '1');
     assert.equal(await progress.getAttribute('max'), '3');
 
+    let saved = 0;
+    const countSaves = (response: Response) => {
+      if (response.url().includes(`/${key}/toggle`)) saved++;
+    };
+    page.on('response', countSaves);
+    // Two requests in flight at once, as when an editor ticks quickly
     await content.locator(`#${key}-item-2`).check();
     await checklist.locator('typo3-backend-progress-bar[value="2"]').waitFor();
     await content.locator(`#${key}-item-3`).check();
-    await page.getByText('Every item is done. Ready to release.').waitFor();
+    const complete = page.getByText('Every item is done. Ready to release.');
+    await complete.first().waitFor();
+    for (let waited = 0; saved < 2; waited += 50) {
+      assert.ok(waited < 10_000, `${saved} of 2 toggle requests answered after 10 s`);
+      await page.waitForTimeout(50);
+    }
+    page.off('response', countSaves);
+    await page.waitForTimeout(300);
+    assert.equal(await complete.count(), 1);
     assert.equal(await progress.getAttribute('value'), '3');
 
     await content.locator(`#${key}-hide-done`).check();

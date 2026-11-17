@@ -20,14 +20,14 @@ export class Checklist extends LitElement {
   static properties = {
     items: { type: Array },
     hideDone: { type: Boolean, attribute: 'hide-done' },
-    busy: { state: true },
+    pending: { state: true },
   };
 
   constructor() {
     super();
     this.items = [];
     this.hideDone = false;
-    this.busy = null;
+    this.pending = new Set();
   }
 
   createRenderRoot() {
@@ -77,19 +77,21 @@ export class Checklist extends LitElement {
             type="checkbox"
             id=${id}
             .checked=${live(item.done)}
-            ?disabled=${this.busy === item.id}
+            ?disabled=${this.pending.has(item.id)}
             @change=${(event) => this.toggle(item, event.target.checked)}
           />
           <label class="form-check-label" for=${id}>${item.title}</label>
         </div>
-        ${this.busy === item.id ? html`<typo3-backend-icon identifier="spinner-circle" size="small"></typo3-backend-icon>` : nothing}
+        ${this.pending.has(item.id) ? html`<typo3-backend-icon identifier="spinner-circle" size="small"></typo3-backend-icon>` : nothing}
       </li>
     `;
   }
 
   async toggle(item, done) {
-    this.busy = item.id;
+    this.pending = new Set(this.pending).add(item.id);
     this.replace({ ...item, done });
+    // Only the request that completes the list announces it, also when several requests overlap
+    const completes = this.items.every((candidate) => candidate.done);
     try {
       const response = await new AjaxRequest(TYPO3.settings.ajaxUrls.lit_element_demo_toggle).post({
         id: item.id,
@@ -97,7 +99,7 @@ export class Checklist extends LitElement {
       });
       const result = await response.resolve();
       this.replace(result.item);
-      if (this.items.every((candidate) => candidate.done)) {
+      if (completes && this.items.every((candidate) => candidate.done)) {
         Notification.success(
           TYPO3.lang['lit_element_demo.complete.title'],
           TYPO3.lang['lit_element_demo.complete.message'],
@@ -107,7 +109,9 @@ export class Checklist extends LitElement {
       this.replace(item);
       Notification.error(TYPO3.lang['lit_element_demo.error.title'], item.title);
     } finally {
-      this.busy = null;
+      const pending = new Set(this.pending);
+      pending.delete(item.id);
+      this.pending = pending;
     }
   }
 
