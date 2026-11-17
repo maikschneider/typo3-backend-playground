@@ -6,6 +6,9 @@ All notable changes to this project are documented in this file. The format foll
 
 ### Added
 
+- Project website: `site/` landing page plus the `examples/showcase` click dummy for TYPO3 13 and 14 (`npm run site`), built as a GitHub Pages artifact by `pages.yml`; the deploy job is off until `PAGES_ENABLED` is set.
+- `npm run docs:shots`: regenerates the README and website screenshots in `docs/assets/`.
+- README rewritten for GitHub: use cases with screenshots, quick start, how it works, supported versions, limits.
 - CLI command `export`: the project as a static click dummy (backend frame, module pages, core assets, mocks answered in the browser) for any static web server, below a `--base` path; `--serve` previews it.
 - Demo state: `playground/state.json`, passed to `.mjs` mocks as a second argument; kept per browser tab in exports and in memory by `serve`, with a "Reset demo" button and a "Prototype · sample data" badge (`badge` in `playground.json`) in exports.
 - Scenarios (`playground/scenarios/<name>.json`): guided tours with a presenter overlay outside the TYPO3 markup (next/back, keys, deep link per step), and `shot --scenario` for one PNG per step.
