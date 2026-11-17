@@ -38,9 +38,27 @@ CI (`.github/workflows/ci.yml`) runs the same npm scripts: `check:static`, `test
 
 `npm run sync <major>…` clones the tag pinned in `typo3-versions.json` sparsely into `.cache/` and builds `dist/typo3/v<major>`, including `THIRD-PARTY-NOTICES.md`; `--ref <tag|branch>` builds another tag or branch into that major's slot without touching the pin, and `--source <checkout>` uses an existing TYPO3 checkout at that ref instead (both: one major per call). The sync fails if a bundled library has a license outside the allow-list in `src/sync/config.ts` (gate G7).
 
-`npm run sync:bot` is what `sync.yml` runs daily: it pins the newest patch tag of every major (or `--tag vX.Y.Z`), syncs, runs smoke and, with `--commit`, commits the pin; on a failure it restores the pin. `npm run sync:bot -- --tag v14.3.10 --dry-run` tests a tag, older ones included, shows the pin diff and restores the pin (`npm run sync 14` rebuilds the pinned assets afterwards). Manual workflow runs are dry runs unless `dry-run` is unchecked on `main`. The sync never publishes. Pushing the bot commit to `main` needs `contents: write` for `GITHUB_TOKEN`; if branch protection blocks it, the push step fails.
+`npm run sync:bot` is what `sync.yml` runs daily: it pins the newest patch tag of every major (or `--tag vX.Y.Z`), syncs, runs smoke and, with `--commit`, commits the pin; on a failure it restores the pin. `npm run sync:bot -- --tag v14.3.10 --dry-run` tests a tag, older ones included, shows the pin diff and restores the pin (`npm run sync 14` rebuilds the pinned assets afterwards). Manual workflow runs are dry runs unless `dry-run` is unchecked on `main`. `sync:bot` never publishes; the gated publish path of `sync.yml` is under "Publishing". Pushing the bot commit to `main` needs `contents: write` for `GITHUB_TOKEN`; if branch protection blocks it, the push step fails.
 
 `npm run g10 -- <typo3-checkout>…` evaluates every core `JavaScriptModules.php`, `Backend/Modules.php` and `Backend/AjaxRoutes.php` of a TYPO3 monorepo checkout with the PHP config evaluator.
+
+## Publishing
+
+**Nothing is published without Maik's explicit OK.** Every publish job is switched off: it needs a manual `workflow_dispatch` run on `main`, the repository variable `NPM_PUBLISH_ENABLED=true` (unset, so the jobs are skipped), an approval in the GitHub environment `npm-publish`, and a `package.json` without `"private": true`. All four are missing today.
+
+- `release.yml` (manual, input `bump`): runs the CI jobs (`ci.yml` as a reusable workflow), previews the release, then publishes the next version with dist-tag `latest`, pushes the tag `vX.Y.Z` and creates the GitHub release. The version comes from the newest `vX.Y.Z` tag plus the bump (first release: `minor` → `0.1.0`); the release checkout sets `version` and `typo3` (the pinned TYPO3 versions) in `package.json`, nothing is committed.
+- `sync.yml` publish path (decision D4): after a manual run committed a pin, `npm run release -- gate` lets the bot publish a patch only if every commit since the last release tag is a bot commit. Otherwise it stops, and the next manual release ships the pin. Scheduled runs never publish.
+- `npm run release -- publish --bump minor --dry-run` shows the next version, the TYPO3 pins and `npm pack --dry-run` locally. Without `--dry-run` it refuses to run outside GitHub Actions.
+
+Publishing uses npm trusted publishing (OIDC, `id-token: write`); there is no `NPM_TOKEN`. One-time setup, in this order, each step only after Maik's OK:
+
+1. **Claim the npm name.** Trusted publishing can only be configured on an existing package, so a first version has to be published by hand, from Maik's machine with 2FA: a placeholder `0.0.0` (a scratch directory with a `package.json` holding only `name`, `version`, `license` and `repository`, then `npm publish`). Releases from the workflows start at the first `vX.Y.Z` tag, so the placeholder doesn't count. The name `typo3-backend-playground` was free on 2026-11-16.
+2. **Configure the trusted publishers** on npmjs.com → package → Settings → Trusted publishing → GitHub Actions, twice (npm checks the workflow that was triggered): organization/user `maikschneider`, repository `typo3-backend-playground`, workflow `release.yml`, environment `npm-publish`; and the same with workflow `sync.yml`. Tick "Allow npm publish" (new configurations only allow `npm stage publish`). A new configuration expires unless it publishes within 2 days, so do this right before the first release. Afterwards set Publishing access to "Require two-factor authentication and disallow tokens".
+3. **Create the GitHub environment** `npm-publish` (Settings → Environments) with Maik as required reviewer and deployment branches limited to `main`.
+4. **Remove `"private": true`** from `package.json` in a PR.
+5. **Set the repository variable** `NPM_PUBLISH_ENABLED` to `true` (Settings → Secrets and variables → Actions → Variables). Deleting it switches every publish job off again.
+
+Notes: the environment's required reviewers also apply to the bot's D4 patch releases, so with this setup they wait for an approval too. Fully automatic bot releases would need a second environment without reviewers (plus its own trusted publisher entry). npm only adds provenance attestations for public repositories; while this repository is private, packages are published without provenance.
 
 ## License
 

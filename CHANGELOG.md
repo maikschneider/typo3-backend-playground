@@ -21,6 +21,7 @@ All notable changes to this project are documented in this file. The format foll
 - CI workflow (typecheck and lint, unit, smoke, recipe e2e on 13 and 14) and a nightly smoke and recipe e2e against TYPO3 `main`.
 - `npm run sync` writes `THIRD-PARTY-NOTICES.md` per TYPO3 version and fails on a bundled library whose license is not allow-listed.
 - Sync workflow and `npm run sync:bot`: daily, pins the newest TYPO3 patch tags, syncs, runs smoke and commits the pin as the bot; manual runs take a `tag` and are dry runs by default. Nothing is published.
+- Release workflow and `npm run release`: manual releases with dist-tag `latest` through npm trusted publishing, and a bot patch release from the sync workflow only when every commit since the last release is a bot commit. Both stay switched off until the one-time setup in the README is done.
 
 ### Fixed
 
