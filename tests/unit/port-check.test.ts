@@ -46,7 +46,7 @@ const summary = (findings: Finding[]) =>
   );
 
 describe('port-check', () => {
-  for (const recipe of ['wizard', 'module']) {
+  for (const recipe of ['wizard', 'module', 'ajax-action']) {
     it(`is clean on the ${recipe} recipe`, async () => {
       assert.deepEqual(summary(await check(recipe)), []);
     });

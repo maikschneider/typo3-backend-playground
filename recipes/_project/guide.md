@@ -7,7 +7,7 @@
 ## Quick start
 
 ```sh
-tbp new demo --recipe wizard --ext acme/demo   # recipes: wizard, module
+tbp new demo --recipe wizard --ext acme/demo   # recipes: wizard, module, ajax-action
 cd demo
 tbp serve                                      # http://127.0.0.1:8080/<13|14>/typo3/module/<path>, reloads on save
 tbp shot web_demo --click '#open-wizard' --wait '.modal-multi-step-wizard' --typo3 13,14

@@ -1,0 +1,6 @@
+{
+  "name": "ajax-action-demo",
+  "typo3": [13, 14],
+  "extensions": ["packages/ajax_action_demo"],
+  "startModule": "web_ajaxactiondemo"
+}

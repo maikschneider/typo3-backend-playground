@@ -1,0 +1,12 @@
+{
+  "template": "CacheWarmup/Index",
+  "title": "Cache warmup",
+  "labelFiles": ["EXT:ajax_action_demo/Resources/Private/Language/locallang.xlf"],
+  "variables": {
+    "sites": [
+      { "identifier": "main", "title": "Main site", "base": "https://www.example.com/", "cachedPages": 12 },
+      { "identifier": "shop", "title": "Shop", "base": "https://shop.example.com/", "cachedPages": 0 },
+      { "identifier": "archive", "title": "Archive", "base": "https://archive.example.com/", "cachedPages": 0 }
+    ]
+  }
+}
