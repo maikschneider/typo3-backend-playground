@@ -7,6 +7,7 @@ import { portCheck, reportPortCheck } from '../port-check/index.ts';
 import { Project } from '../project/project.ts';
 import { startServer } from '../server/server.ts';
 import { NoBrowserError } from './browser.ts';
+import { reportCatalog } from './catalog.ts';
 import { createProject, listRecipes, parseExtensionArgument } from './new.ts';
 import { parseViewport, reportShot, shot } from './shot.ts';
 import { reportSmoke, smoke } from './smoke.ts';
@@ -33,6 +34,9 @@ Commands:
   port-check [--typo3 13,14]
       Static checks that packages/ runs unchanged in TYPO3: imports, routes and mocks, labels,
       frame hacks, inline scripts, hard-coded URLs, Fluid arguments. Exits non-zero on errors.
+  catalog [words...] [--typo3 13,14] [--show <id>]
+      Search the markup recorded in real TYPO3 (styleguide components, docheader, backend frame);
+      --show prints one fragment. Needs no project.
 
 Options:
   --version   Print the version
@@ -141,6 +145,19 @@ packages/ is the extension, playground/ is sample data that is never ported (see
     const project = Project.find(process.cwd());
     const targets = values.typo3 ? parseMajors(values.typo3) : project.config().typo3;
     return reportPortCheck(await portCheck(project, targets)) ? 0 : 1;
+  }
+
+  if (command === 'catalog') {
+    const { values, positionals } = parseArgs({
+      args: rest,
+      allowPositionals: true,
+      options: { typo3: { type: 'string', default: majors.join(',') }, show: { type: 'string' } },
+    });
+    return reportCatalog({
+      query: positionals.join(' '),
+      show: values.show ?? null,
+      majors: parseMajors(values.typo3),
+    });
   }
 
   console.error(`Unknown command: ${command}\n\n${usage}`);
