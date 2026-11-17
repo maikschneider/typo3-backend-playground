@@ -79,7 +79,7 @@ function urlGeneratorEncode(value: string): string {
 }
 
 /** PHP string cast. */
-export function toText(value: Value | undefined): string {
+function toText(value: Value | undefined): string {
   if (value === null || value === undefined || value === false) return '';
   if (value === true) return '1';
   if (typeof value === 'object') return 'Array';
@@ -87,7 +87,7 @@ export function toText(value: Value | undefined): string {
 }
 
 /** PHP truthiness (an empty array is false). */
-export function isTruthy(value: Value | undefined): boolean {
+function isTruthy(value: Value | undefined): boolean {
   if (value === null || value === undefined || value === false || value === 0 || value === '' || value === '0') {
     return false;
   }
@@ -108,7 +108,7 @@ function looseEquals(a: Value, b: Value): boolean {
 }
 
 /** `vsprintf()` for the `%s`/`%d`/`%1$s` placeholders labels use. */
-export function vsprintf(format: string, args: Value[]): string {
+function vsprintf(format: string, args: Value[]): string {
   let next = 0;
   return format.replace(/%(?:(\d+)\$)?([sdf%])/g, (whole, position: string | undefined, type: string) => {
     if (type === '%') return '%';

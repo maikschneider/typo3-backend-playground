@@ -3,7 +3,7 @@ import { homedir, platform } from 'node:os';
 import { join } from 'node:path';
 import { type Browser, chromium } from 'playwright-core';
 
-export const installCommand = 'npx playwright-core install chromium';
+const installCommand = 'npx playwright-core install chromium';
 
 export class NoBrowserError extends Error {}
 
@@ -51,7 +51,7 @@ const systemChromiums = [
  * playwright-core downloads no browser (PLAN.md 6.1). Order: an explicit path, the binary of the
  * installed playwright-core, any other cached Playwright Chromium, then a system Chrome/Chromium.
  */
-export function findChromium(): string {
+function findChromium(): string {
   const explicit = process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH;
   if (explicit) {
     if (!existsSync(explicit))

@@ -396,7 +396,7 @@ function disableLiveSearch(nodes: HtmlNode[]): void {
 }
 
 /** `playground/page-tree.json` of the project, else the styleguide page tree recorded in real TYPO3. */
-export function pageTreeNodes(project: Project, major: Major): PageTreeNode[] {
+function pageTreeNodes(project: Project, major: Major): PageTreeNode[] {
   const own = join(project.root, 'playground/page-tree.json');
   if (existsSync(own)) {
     const nodes = JSON.parse(readFileSync(own, 'utf8')) as unknown;

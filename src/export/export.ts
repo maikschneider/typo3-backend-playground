@@ -55,7 +55,7 @@ export interface CoreData {
   routes: Record<string, { identifier: string; mock: string | null }>;
 }
 
-export const defaultBadge = 'Prototype · sample data';
+const defaultBadge = 'Prototype · sample data';
 
 /** Refuses to empty a folder that isn't an earlier export, or that holds the project. */
 function prepareOut(out: string, project: Project): void {

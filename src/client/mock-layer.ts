@@ -39,7 +39,7 @@ function loadCore(site: Site): Promise<CoreData> {
   return coreData.get(url) as Promise<CoreData>;
 }
 
-export function stateKey(base: string, major: number): string {
+function stateKey(base: string, major: number): string {
   return `tbp-state:${base}:${major}`;
 }
 
