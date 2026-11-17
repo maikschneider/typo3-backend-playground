@@ -49,6 +49,11 @@ export class Icons {
     }
   }
 
+  /** Whether the identifier is registered (or an alias); unregistered icons render as `default-not-found`. */
+  has(identifier: string): boolean {
+    return this.icons.has(identifier) || this.aliases.has(identifier);
+  }
+
   /** `IconRegistry::registerAlias()` copies the target's configuration, so an alias keeps its own identifier. */
   private resolve(identifier: string): [string, Registered] {
     const icon = this.icons.get(identifier) ?? this.icons.get(this.aliases.get(identifier) ?? identifier);

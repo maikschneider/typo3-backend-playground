@@ -37,6 +37,8 @@ export interface AjaxRoute {
   identifier: string;
   extension: Extension;
   path: string;
+  /** `Class::method` */
+  target?: string;
 }
 
 /** A docheader button the controller adds with `ButtonBar::addButton()` (see the module recipe's PORTING.md). */
@@ -209,9 +211,9 @@ export class Project {
     const routes: AjaxRoute[] = [];
     for (const extension of await this.extensions()) {
       for (const [identifier, config] of Object.entries(extension.ajaxRoutes)) {
-        const path = asMap(config, `AjaxRoutes.php "${identifier}"`).path;
+        const { path, target } = asMap(config, `AjaxRoutes.php "${identifier}"`);
         if (typeof path !== 'string') throw new ProjectError(`AjaxRoutes.php "${identifier}" needs a "path"`);
-        routes.push({ identifier, extension, path });
+        routes.push({ identifier, extension, path, target: typeof target === 'string' ? target : undefined });
       }
     }
     return routes;

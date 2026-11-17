@@ -5,7 +5,7 @@ import { type Argument, type Expr, type Node, parseTemplate } from '../fluid-lit
 import { shortKeyError, translationReference } from '../fluid-lite/render.ts';
 import { unknownArguments, viewHelpers } from '../fluid-lite/viewhelpers.ts';
 import { type Major, typo3Dir } from '../paths.ts';
-import type { Extension, Module, Project } from '../project/project.ts';
+import type { AjaxRoute, Extension, Module, Project } from '../project/project.ts';
 import { readXlf } from '../project/xlf.ts';
 import { mockFile } from '../server/mocks.ts';
 import { importMap, type PageContext, pageContext, renderModulePage, templatePath } from '../server/module-page.ts';
@@ -34,13 +34,16 @@ export const rules = [
   'php-config',
   'imports',
   'routes-mocks',
+  'classes',
   'labels',
+  'icons',
   'top-window',
   'hard-coded-url',
   'inline-script',
   'fluid',
   'render',
   'wizard-slide',
+  'modal-trigger',
   'template-name',
 ] as const;
 export type Rule = (typeof rules)[number];
@@ -145,6 +148,21 @@ class Checker {
     }
   }
 
+  /** Unregistered icons render as `default-not-found` in TYPO3: probably a typo or a missing `Icons.php` entry. */
+  checkIcon(contexts: Map<Major, PageContext>, file: string, line: number | null, identifier: string): void {
+    for (const [major, context] of contexts) {
+      if (context.icons.has(identifier)) continue;
+      this.add(
+        'warn',
+        'icons',
+        file,
+        line,
+        `icon "${identifier}" is neither a core icon nor in Configuration/Icons.php (TYPO3 shows default-not-found)`,
+        [major],
+      );
+    }
+  }
+
   /** The file behind a playground URL, and the same file as an `EXT:` reference. */
   urlToFile(major: Major, context: PageContext, url: string): { file: string; reference: string } | null {
     const core = new RegExp(`^/_t3/${major}/public/([a-z_]+)/(.*)$`).exec(url);
@@ -195,6 +213,13 @@ const literal = (expr: Expr | undefined): string | null =>
 const arrayValues = (expr: Expr | undefined): Expr[] =>
   expr?.kind === 'array' ? expr.entries.map(([, value]) => value) : [];
 
+/** Literal icon identifiers in markup (`<typo3-backend-icon identifier="…">`, also inside lit templates). */
+function checkMarkupIcons(checker: Checker, contexts: Map<Major, PageContext>, file: string, text: string): void {
+  for (const match of text.matchAll(/<typo3-backend-icon\b[^>]*?\bidentifier\s*=\s*["']([a-z0-9][a-z0-9-]*)["']/g)) {
+    checker.checkIcon(contexts, file, lineAt(text, match.index), match[1] ?? '');
+  }
+}
+
 function checkTemplate(checker: Checker, contexts: Map<Major, PageContext>, template: Source): boolean {
   const { file, text } = template;
   let clean = true;
@@ -235,6 +260,21 @@ function checkTemplate(checker: Checker, contexts: Map<Major, PageContext>, temp
       'be: ViewHelpers need xmlns:be="http://typo3.org/ns/TYPO3/CMS/Backend/ViewHelpers" (be is not a global namespace)',
     );
   }
+  if (checker.majors.includes(14)) {
+    for (const match of text.matchAll(/<[a-z][^>]*\bt3js-modal-trigger\b[^>]*>/gi)) {
+      if (/\sdata-bs-content\s*=/.test(match[0]) && !/\sdata-content\s*=/.test(match[0])) {
+        checker.add(
+          'error',
+          'modal-trigger',
+          file,
+          lineAt(text, match.index),
+          'TYPO3 14 ignores data-bs-content on .t3js-modal-trigger and logs a console error; use data-content',
+          [14],
+        );
+      }
+    }
+  }
+  checkMarkupIcons(checker, contexts, file, text);
 
   let parsed: Node[];
   try {
@@ -272,6 +312,12 @@ function checkTemplate(checker: Checker, contexts: Map<Major, PageContext>, temp
         clean = false;
         checker.add('error', 'fluid', file, line, `<${vh}> needs the argument "${missing.join('", "')}"`, [major]);
       }
+    }
+    if (vh === 'core:icon') {
+      for (const icon of [literal(args.identifier), literal(args.overlay)]) {
+        if (icon !== null && icon !== '') checker.checkIcon(contexts, file, line, icon);
+      }
+      return;
     }
     if (vh === 'f:asset.module' || vh === 'f:be.pageRenderer') {
       const modules = vh === 'f:asset.module' ? [args.identifier] : arrayValues(args.includeJavaScriptModules);
@@ -346,6 +392,10 @@ function checkJs(checker: Checker, contexts: Map<Major, PageContext>, script: So
         `hard-coded URL "${value}": use TYPO3.settings.ajaxUrls.<route id> or an import`,
       );
     }
+  }
+  checkMarkupIcons(checker, contexts, file, code);
+  for (const match of code.matchAll(/\bIcons\.getIcon\(\s*(['"])([a-z0-9][a-z0-9-]*)\1/g)) {
+    checker.checkIcon(contexts, file, lineAt(text, match.index), match[2] ?? '');
   }
   for (const match of code.matchAll(/addSlide\(\s*[^,]+,\s*[^,]+,\s*['"`]/g)) {
     checker.add(
@@ -428,7 +478,7 @@ function checkModuleLabels(checker: Checker, context: PageContext, module: Modul
   }
 }
 
-function checkRoutesAndMocks(checker: Checker, routes: { identifier: string; extension: Extension }[]) {
+function checkRoutesAndMocks(checker: Checker, routes: AjaxRoute[]) {
   const ids = new Set(routes.map((route) => route.identifier));
   for (const route of routes) {
     if (mockFile(checker.project.root, route.identifier) === null) {
@@ -455,11 +505,123 @@ function checkRoutesAndMocks(checker: Checker, routes: { identifier: string; ext
   }
 }
 
+/** PSR-4 prefixes of an extension's composer.json (`Acme\Demo\` → `<dir>/Classes/`). */
+function psr4(extension: Extension): [string, string][] {
+  const composer = JSON.parse(readFileSync(join(extension.dir, 'composer.json'), 'utf8')) as {
+    autoload?: { 'psr-4'?: Record<string, string | string[]> };
+  };
+  return Object.entries(composer.autoload?.['psr-4'] ?? {}).flatMap(([prefix, paths]) =>
+    (Array.isArray(paths) ? paths : [paths]).map((path): [string, string] => [prefix, join(extension.dir, path)]),
+  );
+}
+
+/**
+ * Route and module targets (`Class::method`, Extbase `controllerActions`) must exist in the extension's
+ * `Classes/`: they are what gets ported, and TYPO3 fails on the first request without them.
+ */
+function checkClasses(
+  checker: Checker,
+  extensions: Extension[],
+  targets: { target: string; file: string; where: string }[],
+): void {
+  const prefixes = extensions.flatMap(psr4).sort((a, b) => b[0].length - a[0].length);
+  for (const { target, file, where } of targets) {
+    const [className = '', method] = target.replace(/^\\/, '').split('::');
+    const entry = prefixes.find(([prefix]) => className.startsWith(prefix));
+    if (!entry) {
+      if (!className.startsWith('TYPO3\\CMS\\')) {
+        checker.add(
+          'error',
+          'classes',
+          file,
+          null,
+          `${where}: ${className} is not autoloaded by any packages/*/composer.json "autoload.psr-4"`,
+        );
+      }
+      continue;
+    }
+    const classFile = join(entry[1], `${className.slice(entry[0].length).split('\\').join('/')}.php`);
+    if (!existsSync(classFile)) {
+      checker.add(
+        'error',
+        'classes',
+        file,
+        null,
+        `${where}: ${className} needs ${relative(checker.project.root, classFile)}`,
+      );
+    } else if (method && !new RegExp(`function\\s+${method}\\s*\\(`).test(readFileSync(classFile, 'utf8'))) {
+      checker.add(
+        'error',
+        'classes',
+        classFile,
+        null,
+        `${where}: ${className} has no method ${method}() (the PHP stub must match the page JSON and mocks)`,
+      );
+    }
+  }
+}
+
+/** `Class::method` targets of every module and AJAX route. */
+function routeTargets(modules: Module[], routes: AjaxRoute[]): { target: string; file: string; where: string }[] {
+  const targets: { target: string; file: string; where: string }[] = [];
+  for (const module of modules) {
+    const file = join(module.extension.dir, 'Configuration/Backend/Modules.php');
+    const routeMap = module.config.routes;
+    if (routeMap && typeof routeMap === 'object' && !Array.isArray(routeMap)) {
+      for (const [name, route] of Object.entries(routeMap)) {
+        const target = (route as { target?: unknown } | null)?.target;
+        if (typeof target === 'string') targets.push({ target, file, where: `${module.identifier} route ${name}` });
+      }
+    }
+    const actions = module.config.controllerActions;
+    if (actions && typeof actions === 'object' && !Array.isArray(actions)) {
+      for (const [controller, list] of Object.entries(actions)) {
+        const names = Array.isArray(list) ? list.map(String) : String(list).split(',');
+        for (const action of names.map((name) => name.trim()).filter(Boolean)) {
+          targets.push({
+            target: `${controller}::${action}Action`,
+            file,
+            where: `${module.identifier} controllerActions`,
+          });
+        }
+      }
+    }
+  }
+  for (const route of routes) {
+    if (typeof route.target === 'string') {
+      targets.push({
+        target: route.target,
+        file: join(route.extension.dir, 'Configuration/Backend/AjaxRoutes.php'),
+        where: `route ${route.identifier}`,
+      });
+    }
+  }
+  return targets;
+}
+
+/** Every `source`/`sprite` file in Icons.php must exist. */
+function checkIconSources(checker: Checker, extensions: Extension[]): void {
+  const dirs = new Map(extensions.map((extension) => [extension.extKey, extension.dir]));
+  for (const extension of extensions) {
+    const file = join(extension.dir, 'Configuration/Icons.php');
+    for (const [identifier, config] of Object.entries(extension.icons)) {
+      const options = config as { source?: unknown; sprite?: unknown };
+      const source = typeof options.source === 'string' ? options.source : options.sprite;
+      if (typeof source !== 'string') continue;
+      const match = /^EXT:([a-z0-9_]+)\/([^#]+)/.exec(source);
+      const dir = match ? dirs.get(match[1] ?? '') : undefined;
+      if (match && dir !== undefined && !existsSync(join(dir, match[2] ?? ''))) {
+        checker.add('error', 'icons', file, null, `icon "${identifier}": ${source} does not exist`);
+      }
+    }
+  }
+}
+
 export async function portCheck(project: Project, majors: Major[]): Promise<Finding[]> {
   const checker = new Checker(project, majors);
   let extensions: Extension[];
   let modules: Module[];
-  let routes: { identifier: string; extension: Extension }[];
+  let routes: AjaxRoute[];
   try {
     extensions = await project.extensions();
     modules = await project.modules();
@@ -474,6 +636,8 @@ export async function portCheck(project: Project, majors: Major[]): Promise<Find
   for (const major of majors) contexts.set(major, await pageContext(project, major));
 
   checkRoutesAndMocks(checker, routes);
+  checkClasses(checker, extensions, routeTargets(modules, routes));
+  checkIconSources(checker, extensions);
 
   const pages = new Map<string, ReturnType<Project['page']>>();
   for (const module of modules) {
@@ -536,10 +700,18 @@ export async function portCheck(project: Project, majors: Major[]): Promise<Find
     const page = pages.get(module.identifier);
     const pageFile = join(project.root, 'playground/pages', `${module.identifier}.json`);
     for (const [major, context] of contexts) {
-      checkModuleLabels(checker, context, module, join(module.extension.dir, 'Configuration/Backend/Modules.php'));
+      const modulesFile = join(module.extension.dir, 'Configuration/Backend/Modules.php');
+      checkModuleLabels(checker, context, module, modulesFile);
+      const single = new Map([[major, context]]);
+      if (typeof module.config.iconIdentifier === 'string') {
+        checker.checkIcon(single, modulesFile, null, module.config.iconIdentifier);
+      }
       if (!page) continue;
       for (const [index, button] of (page.docHeader?.buttons ?? []).entries()) {
         const where = `docHeader.buttons[${index}]`;
+        for (const icon of [button.icon, ...(button.items ?? []).map((item) => item.icon)]) {
+          if (icon) checker.checkIcon(single, pageFile, null, icon);
+        }
         checkLabelReference(checker, context, pageFile, button.title, `${where}.title`);
         checkLabelReference(checker, context, pageFile, button.label, `${where}.label`);
         for (const [itemIndex, item] of (button.items ?? []).entries()) {

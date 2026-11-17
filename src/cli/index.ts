@@ -35,8 +35,9 @@ Commands:
       Checks the bundled core assets: imports every core module, runs modal, notification, icon and
       wizard, and expects a clean console. Needs no project.
   port-check [--typo3 13,14]
-      Static checks that packages/ runs unchanged in TYPO3: imports, routes and mocks, labels,
-      frame hacks, inline scripts, hard-coded URLs, Fluid arguments. Exits non-zero on errors.
+      Static checks that packages/ runs unchanged in TYPO3: imports, routes and mocks, PHP stubs,
+      labels, icons, frame hacks, inline scripts, hard-coded URLs, Fluid arguments, modal triggers.
+      Exits non-zero on errors.
   catalog [words...] [--typo3 13,14] [--show <id>]
       Search the markup recorded in real TYPO3 (styleguide components, docheader, backend frame);
       --show prints one fragment. Needs no project.
