@@ -59,12 +59,12 @@ class Imports {
     const titleInput = element('input', { type: 'text', class: 'form-control', id: 'module-demo-title', required: '' });
     const sourceInput = element('input', { type: 'text', class: 'form-control', id: 'module-demo-source' });
     const form = element('form');
-    for (const [input, labelKey] of [
-      [titleInput, 'module_demo.new.field.title'],
-      [sourceInput, 'module_demo.new.field.source'],
+    for (const [input, label] of [
+      [titleInput, TYPO3.lang['module_demo.new.field.title']],
+      [sourceInput, TYPO3.lang['module_demo.new.field.source']],
     ]) {
       const group = element('div', { class: 'form-group' });
-      group.append(element('label', { class: 'form-label', for: input.id }, TYPO3.lang[labelKey]), input);
+      group.append(element('label', { class: 'form-label', for: input.id }, label), input);
       form.append(group);
     }
 
