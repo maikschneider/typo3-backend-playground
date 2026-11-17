@@ -27,7 +27,9 @@ export function iconMarkup(options: {
   overlay: { identifier: string; icon: IconSource } | null;
 }): string {
   const classes = ['t3js-icon', 'icon', `icon-size-${options.size}`, `icon-state-${escapeHtml(options.state)}`];
-  classes.push(`icon-${options.identifier}`);
+  // IconSize::from() throws on anything else
+  if (!(options.size in dimensions)) throw new Error(`Unknown icon size "${options.size}"`);
+  classes.push(`icon-${escapeHtml(options.identifier)}`);
   if (options.bidi) classes.push('icon-bidi');
   const title = options.title ? ` title="${escapeHtml(options.title)}"` : '';
   const overlay = options.overlay
