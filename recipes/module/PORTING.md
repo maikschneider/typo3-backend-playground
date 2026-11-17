@@ -42,6 +42,15 @@ Docheader button keys:
 
 Core throws on a link button without href, title or icon, and on an input button without name, value, title or icon; the playground does the same.
 
+Other button types (the playground renders them like core; `snapshot/fixture` in the playground repository has one of each in PHP and JSON):
+
+| JSON | PHP |
+|---|---|
+| `"type": "generic"` with `"tag"`, `"label"`, `"title"`, `"href"`, `"attributes"` | `GeneralUtility::makeInstance(GenericButton::class)->setTag()->setLabel()->setTitle()->setHref()->setAttributes()`; needs label and icon; `"disabled"` only in 14 |
+| `"type": "dropdown"` with `"label"`, `"title"`, `"items"` | `GeneralUtility::makeInstance(DropDownButton::class)->setLabel()->addItem()`; needs label, items and icon or `showLabelText`; `"showActiveLabelText"` only in 14 |
+| item `"type": "item"` / `"radio"` / `"toggle"` / `"divider"` / `"header"` with `"label"`, `"title"`, `"href"`, `"icon"`, `"active"`, `"tag"`, `"attributes"` | `DropDownItem` / `DropDownRadio` / `DropDownToggle` / `DropDownDivider` / `DropDownHeader::class` with the matching setters |
+| `"type": "fullyRendered"` with `"html"` | `GeneralUtility::makeInstance(FullyRenderedButton::class)->setHtmlSource()` |
+
 ## Register
 
 | What | File | TYPO3 13 | TYPO3 14 |
