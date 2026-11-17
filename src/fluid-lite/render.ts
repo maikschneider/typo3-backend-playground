@@ -123,6 +123,51 @@ function findLayout(nodes: Node[]): (Node & { type: 'vh' }) | null {
   return null;
 }
 
+/**
+ * Where `<f:translate>` looks up a label outside Extbase (`TranslateViewHelper`): a full `LLL:EXT:` key,
+ * `extensionName` (short key in the main label file) or, on 14, a translation domain.
+ * null = no source; real Fluid throws unless there is a default.
+ */
+export function translationReference(
+  major: Major,
+  key: string,
+  domain: string | null,
+  extensionName: string | null,
+): { source: string; id: string } | { error: string } | null {
+  let id = key;
+  let source: string | null = null;
+  const lll = /^LLL:(EXT:[^:]+):(.+)$/.exec(id);
+  if (lll) {
+    source = lll[1] ?? null;
+    id = lll[2] ?? id;
+  }
+  if (domain) {
+    source = domain;
+  } else if (source === null && extensionName) {
+    source = extensionName;
+  } else if (source === null && major >= 14) {
+    const implicit =
+      /^LLL:([a-z0-9_]+(?:\.[a-z0-9_]+)+):(.+)$/.exec(id) ?? /^([a-z0-9_]+(?:\.[a-z0-9_]+)+):(.+)$/.exec(id);
+    if (implicit) {
+      source = implicit[1] ?? null;
+      id = implicit[2] ?? id;
+    }
+  }
+  if (source === null) return null;
+  if (!source.startsWith('EXT:') && !source.includes('.')) {
+    // extensionName: short key in the extension's main label file
+    const extKey = camelCaseToLowerCaseUnderscored(source);
+    source = major >= 14 ? `${extKey}.messages` : `EXT:${extKey}/Resources/Private/Language/locallang.xlf`;
+  } else if (!source.startsWith('EXT:') && major < 14) {
+    return { error: `translation domains like "${source}" need TYPO3 14` };
+  }
+  return { source, id };
+}
+
+export function shortKeyError(key: string, major: Major): string {
+  return `<f:translate key="${key}"> outside Extbase needs a full LLL:EXT: reference or "extensionName"${major >= 14 ? '/"domain"' : ''} (real Fluid throws)`;
+}
+
 export class FluidLite {
   readonly env: FluidEnvironment;
 
@@ -480,42 +525,19 @@ export class FluidLite {
       }
       return vsprintf(label, Object.values(translateArguments));
     };
-    let source: string | null = null;
-    const domain = arg('domain') ? toText(arg('domain')) : null;
-    const extensionName = arg('extensionName') ? toText(arg('extensionName')) : null;
-
-    const lll = /^LLL:(EXT:[^:]+):(.+)$/.exec(id);
-    if (lll) {
-      source = lll[1] ?? null;
-      id = lll[2] ?? id;
-    }
-    if (domain) {
-      source = domain;
-    } else if (source === null && extensionName) {
-      source = extensionName;
-    } else if (source === null && this.env.major >= 14) {
-      const implicit =
-        /^LLL:([a-z0-9_]+(?:\.[a-z0-9_]+)+):(.+)$/.exec(id) ?? /^([a-z0-9_]+(?:\.[a-z0-9_]+)+):(.+)$/.exec(id);
-      if (implicit) {
-        source = implicit[1] ?? null;
-        id = implicit[2] ?? id;
-      }
-    }
-    if (source === null) {
+    const reference = translationReference(
+      this.env.major,
+      id,
+      arg('domain') ? toText(arg('domain')) : null,
+      arg('extensionName') ? toText(arg('extensionName')) : null,
+    );
+    if (reference === null) {
       if (defaultValue !== '') return format(defaultValue);
-      this.fail(
-        scope,
-        line,
-        `<f:translate key="${id}"> outside Extbase needs a full LLL:EXT: reference or "extensionName"${this.env.major >= 14 ? '/"domain"' : ''} (real Fluid throws)`,
-      );
+      this.fail(scope, line, shortKeyError(id, this.env.major));
     }
-    if (!source.startsWith('EXT:') && !source.includes('.')) {
-      // extensionName: short key in the extension's main label file
-      const extKey = camelCaseToLowerCaseUnderscored(source);
-      source = this.env.major >= 14 ? `${extKey}.messages` : `EXT:${extKey}/Resources/Private/Language/locallang.xlf`;
-    } else if (!source.startsWith('EXT:') && this.env.major < 14) {
-      this.fail(scope, line, `translation domains like "${source}" need TYPO3 14`);
-    }
+    if ('error' in reference) this.fail(scope, line, reference.error);
+    const { source } = reference;
+    id = reference.id;
     const label = this.env.label(source, id);
     if (label === null) {
       this.env.warnings.push(`${scope.frame.template.file}:${line}: label "${id}" not found in ${source}`);
