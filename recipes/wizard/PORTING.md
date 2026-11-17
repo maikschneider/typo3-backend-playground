@@ -45,3 +45,7 @@ The PHP in `Classes/Controller/` already works; replace the sample data with you
 ## Verify
 
 Run `tbp port-check` first; it must report no errors. Then open the module **Web > Wizard demo** (TYPO3 14: **Content > Wizard demo**), run the wizard and compare with `tbp shot web_wizarddemo --click '#open-wizard' --wait '.modal-multi-step-wizard'`. The browser console must stay clean.
+
+## TYPO3 15
+
+TYPO3 15 removes `@typo3/backend/multi-step-wizard.js` without a replacement (`Breaking-109998-RemovedJQuery.rst`). This extension runs on TYPO3 13 and 14; a TYPO3 15 version needs its own wizard.
