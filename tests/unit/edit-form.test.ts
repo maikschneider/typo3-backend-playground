@@ -6,7 +6,7 @@ import { after, describe, it } from 'node:test';
 import { createProject } from '../../src/cli/new.ts';
 import { find, findAll, parseHtml } from '../../src/html-tree.ts';
 import { Project } from '../../src/project/project.ts';
-import { parseEditRequest, recordsOf, renderEditForm } from '../../src/server/edit-form.ts';
+import { localUrl, parseEditRequest, recordsOf, renderEditForm } from '../../src/server/edit-form.ts';
 import { pageContext } from '../../src/server/module-page.ts';
 
 /** record/edit composed from the prototype TCA and the recorded fixture form. Needs `npm run sync 13 14`. */
@@ -132,6 +132,13 @@ describe('edit form compose', () => {
     });
   }
 
+  it('renders values with replacement patterns literally', async () => {
+    const title = "Cost $& more $' end";
+    const { html, nodes } = await compose(14, { title });
+    assert.ok(!html.includes('First item'), 'no fixture title in the form');
+    assert.equal(textOf(find(nodes, (node) => node.name === 'h1') ?? { type: 'text', value: '' }).trim(), title);
+  });
+
   it('reads edit[<table>][<uid>] and stores posted values as strings', () => {
     assert.deepEqual(parseEditRequest(new URLSearchParams('edit[tx_a][3]=edit&returnUrl=/typo3/x')), {
       table: 'tx_a',
@@ -139,6 +146,12 @@ describe('edit form compose', () => {
       command: 'edit',
       returnUrl: '/typo3/x',
     });
+    // Like GeneralUtility::sanitizeLocalUrl(): no redirect off the playground
+    for (const returnUrl of ['https://evil.example/', '//evil.example/', '/\\evil.example', 'javascript:alert(1)']) {
+      const query = new URLSearchParams({ 'edit[tx_a][3]': 'edit', returnUrl });
+      assert.equal(parseEditRequest(query).returnUrl, null, returnUrl);
+      assert.equal(localUrl(returnUrl), null, returnUrl);
+    }
     assert.throws(() => parseEditRequest(new URLSearchParams('edit[tx_a][3]=delete')), /edit\[<table>\]/);
     const state: Record<string, unknown> = {};
     recordsOf(state).tx_a = { 1: { title: 'x' } };

@@ -8,7 +8,7 @@ import { findLabelDomains, labelModule } from '../project/label-domains.ts';
 import type { Project } from '../project/project.ts';
 import { readXlf } from '../project/xlf.ts';
 import { iconRequest } from '../shell/icon-registry.ts';
-import { parseEditRequest, type RecordValues, recordsOf, renderEditForm } from './edit-form.ts';
+import { localUrl, parseEditRequest, type RecordValues, recordsOf, renderEditForm } from './edit-form.ts';
 import { coreAjaxResponse, frameModel, renderFrame, startModule, systemInformationMenu } from './frame.ts';
 import { type DemoState, mockBody } from './mock-response.ts';
 import { initialState, type MockRequest, runMock } from './mocks.ts';
@@ -173,7 +173,7 @@ export async function startServer(project: Project, options: ServerOptions): Pro
         );
         if (table === editRequest.table) target = { table, uid };
       }
-      const returnUrl = body.returnUrl || editRequest.returnUrl || `/${major}/typo3/main`;
+      const returnUrl = localUrl(body.returnUrl) ?? editRequest.returnUrl ?? `/${major}/typo3/main`;
       const close = body.closeDoc === '1' || '_saveandclosedok' in body;
       const query = new URLSearchParams({ [`edit[${target.table}][${target.uid}]`]: 'edit' });
       if (editRequest.returnUrl !== null) query.set('returnUrl', editRequest.returnUrl);

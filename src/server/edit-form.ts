@@ -59,12 +59,22 @@ export interface EditRequest {
   returnUrl: string | null;
 }
 
+/** A path on the playground, else null (`GeneralUtility::sanitizeLocalUrl()` drops URLs to other hosts). */
+export function localUrl(url: string | null | undefined): string | null {
+  return url && /^\/(?![/\\])/.test(url) ? url : null;
+}
+
 /** `edit[<table>][<uid>]=edit|new` and `returnUrl` of a `record_edit` URL. */
 export function parseEditRequest(query: URLSearchParams): EditRequest {
   for (const [key, value] of query) {
     const match = /^edit\[([a-z0-9_]+)\]\[([^\]]+)\]$/.exec(key);
     if (match && (value === 'edit' || value === 'new')) {
-      return { table: match[1] ?? '', uid: match[2] ?? '', command: value, returnUrl: query.get('returnUrl') };
+      return {
+        table: match[1] ?? '',
+        uid: match[2] ?? '',
+        command: value,
+        returnUrl: localUrl(query.get('returnUrl')),
+      };
     }
   }
   throw new ProjectError('record/edit needs edit[<table>][<uid>]=edit or edit[<table>][<pid>]=new');
@@ -220,14 +230,15 @@ export async function renderEditForm(context: PageContext, options: EditFormOpti
     typeof ctrl.iconfile === 'string'
       ? context.publicUrl(ctrl.iconfile)
       : `/_t3/${context.major}/public/core/Icons/T3Icons/svgs/mimetypes/mimetypes-x-content-text.svg`;
+  // Functions as replacements: a record title may contain `$&`
   const identity = (value: string) =>
     value
-      .replaceAll(fixture.table, request.table)
-      .replace(new RegExp(`(?<![0-9a-zA-Z])(?:${recordedUids.join('|')})(?![0-9a-zA-Z])`, 'g'), uid)
-      .replaceAll(fixture.title, recordTitle)
-      .replaceAll(fixture.tableTitle, tableTitle)
-      .replaceAll(fixture.icon, iconUrl)
-      .replaceAll(fixture.siteName, context.project.config().name);
+      .replaceAll(fixture.table, () => request.table)
+      .replace(new RegExp(`(?<![0-9a-zA-Z])(?:${recordedUids.join('|')})(?![0-9a-zA-Z])`, 'g'), () => uid)
+      .replaceAll(fixture.title, () => recordTitle)
+      .replaceAll(fixture.tableTitle, () => tableTitle)
+      .replaceAll(fixture.icon, () => iconUrl)
+      .replaceAll(fixture.siteName, () => context.project.config().name);
   replaceStrings(document, identity);
   // The form goes back to where it was opened from (core: `returnUrl`, else the default module)
   if (request.returnUrl !== null) {
@@ -460,17 +471,25 @@ function composeRow(context: PageContext, options: RowOptions): ElementNode | nu
     else visible?.attributes.delete('maxlength');
   }
 
-  setValue(row, baseType, datetimeValue(context, baseType, value), config, options.sL, `TCA ${table}.${field}`);
+  setValue(row, baseType, datetimeValue(row, baseType, value), config, options.sL, `TCA ${table}.${field}`);
   return row;
 }
 
 /**
- * 13 renders a datetime row value as `date('c')` (`DatabaseRowDateTimeFields`), with the offset of the server, which
- * the snapshot instance runs in UTC; 14 renders it without an offset.
+ * 13 renders a datetime row value as `date('c')` (`DatabaseRowDateTimeFields`), with the offset of the server (the
+ * snapshot instance runs in UTC), 14 without one: the recorded value tells which. `row` still holds it.
  */
-function datetimeValue(context: PageContext, type: string, value: string): string {
-  if (type !== 'datetime' || context.major >= 14 || !/^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d$/.test(value)) return value;
-  return `${value}+00:00`;
+function datetimeValue(row: ElementNode, type: string, value: string): string {
+  if (type !== 'datetime' || !/^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d$/.test(value)) return value;
+  const hidden = find(
+    [row],
+    (node) =>
+      node.name === 'input' &&
+      node.attributes.get('type') === 'hidden' &&
+      (node.attributes.get('name') ?? '').startsWith('data['),
+  );
+  const offset = /[+-]\d\d:\d\d$/.exec(hidden?.attributes.get('value') ?? '')?.[0] ?? '';
+  return `${value}${offset}`;
 }
 
 function setValue(
@@ -541,7 +560,7 @@ function textOf(node: HtmlNode): string {
 
 function replaceText(root: ElementNode, from: string, to: string): void {
   if (from === '') return;
-  replaceStrings([root], (value) => (value.trim() === from ? value.replace(from, to) : value));
+  replaceStrings([root], (value) => (value.trim() === from ? value.replace(from, () => to) : value));
 }
 
 function removeNode(root: ElementNode, target: ElementNode): void {
