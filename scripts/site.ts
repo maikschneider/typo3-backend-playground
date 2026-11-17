@@ -55,6 +55,7 @@ export async function buildSite(options: SiteOptions): Promise<void> {
 <head>
 <meta charset="utf-8">
 <title>TYPO3 ${major} demo</title>
+<link rel="icon" href="../../favicon.svg" type="image/svg+xml">
 <meta http-equiv="refresh" content="0; url=${target}">
 </head>
 <body><p><a href="${target}">Open the TYPO3 ${major} demo</a></p></body>
