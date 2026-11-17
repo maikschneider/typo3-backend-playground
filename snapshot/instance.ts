@@ -161,6 +161,8 @@ export class Instance {
     while (Date.now() < deadline) {
       try {
         const response = await fetch(`${this.url}/typo3/`);
+        // An unread body crashes Node 24's fetch when php -S closes the connection.
+        await response.arrayBuffer();
         if (response.ok) return;
       } catch {
         // not listening yet
