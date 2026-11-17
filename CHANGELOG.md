@@ -6,6 +6,10 @@ All notable changes to this project are documented in this file. The format foll
 
 ### Added
 
+- CLI command `export`: the project as a static click dummy (backend frame, module pages, core assets, mocks answered in the browser) for any static web server, below a `--base` path; `--serve` previews it.
+- Demo state: `playground/state.json`, passed to `.mjs` mocks as a second argument; kept per browser tab in exports and in memory by `serve`, with a "Reset demo" button and a "Prototype · sample data" badge (`badge` in `playground.json`) in exports.
+- Scenarios (`playground/scenarios/<name>.json`): guided tours with a presenter overlay outside the TYPO3 markup (next/back, keys, deep link per step), and `shot --scenario` for one PNG per step.
+- `examples/showcase`: a click dummy with a module, a wizard that creates events, the page tree and a tour, exported and run by the e2e tests on 13 and 14.
 - `port-check` checks the PHP stubs behind every module and AJAX route (class file and method), icon identifiers and `Icons.php` sources, `data-bs-content` modal triggers on TYPO3 14 and AJAX route identifiers that TYPO3 13 mangles (`ajax_`).
 - Recipe `lit-element`: a lit web component in the light DOM with core's progress bar that saves its state through an AJAX route, with `PORTING.md`.
 - Port test (`npm run port-test`, job in `snapshot.yml`): installs every recipe unchanged into real TYPO3 13 and 14, compares each module page with the playground render and runs the recipe flows of the e2e tests in the real backend.

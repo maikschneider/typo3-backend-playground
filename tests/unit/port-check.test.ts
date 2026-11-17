@@ -4,6 +4,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { after, describe, it } from 'node:test';
 import { createProject } from '../../src/cli/new.ts';
+import { packageRoot } from '../../src/paths.ts';
 import { type Finding, portCheck } from '../../src/port-check/index.ts';
 import { scanJs } from '../../src/port-check/js-scan.ts';
 import { Project } from '../../src/project/project.ts';
@@ -52,6 +53,10 @@ describe('port-check', () => {
       assert.deepEqual(summary(await check(recipe)), []);
     });
   }
+
+  it('is clean on examples/showcase', async () => {
+    assert.deepEqual(summary(await portCheck(new Project(join(packageRoot, 'examples/showcase')), [13, 14])), []);
+  });
 
   it('renders a .fluid.html template for a 14-only extension', async () => {
     assert.deepEqual(summary(await check('module', renameTemplate, [14])), []);

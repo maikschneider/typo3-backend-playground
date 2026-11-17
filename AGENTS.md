@@ -25,6 +25,21 @@ The module menu combines recorded core modules with the project's `Modules.php`.
 
 The page tree uses recorded styleguide pages. Override it with `playground/page-tree.json`, an array of core tree nodes (`identifier`, `parentIdentifier`, `name`, `depth`, `stateIdentifier`, `icon`, `hasChildren`, `expanded`); copy the shape from `catalog/v13/frame/page-tree-data.json` or its v14 equivalent. Tree data is sample data, not TYPO3 records. Drag/drop and context actions are disabled; core modules show placeholders, live search is disabled, and unsupported backend actions answer 501. There is no PHP, login or persistence behind the frame.
 
+## Click dummies
+
+A click dummy is the prototype as a static site: viewers open a URL and click through the backend, guided by a tour, without Node or an install.
+
+```sh
+tbp export --base /my-repo/ --out site --serve   # writes site/, then serves it at http://127.0.0.1:8080/my-repo/
+tbp shot --scenario plan-an-event --typo3 13,14  # one PNG per tour step: shots/plan-an-event-v13-01.png, …
+```
+
+- `export` writes the backend frame, every module page, the core assets and the mocks to `--out` (emptied first). It runs from any static web server (GitHub Pages, Netlify, `python3 -m http.server`), not from `file://`. `--base` is the URL path it is served from (default `/`). Mocks run in the browser; the export ships no PHP, templates, xlf or page JSON.
+- Demo state: `playground/state.json` is the start state. An `.mjs` mock gets it as the second argument and may change it: `export default (request, state) => ({ body })`. An export keeps it per browser tab, `tbp serve` in memory until it stops. "Reset demo" restores the start. Pages are rendered once, so data that changes has to come from an AJAX route.
+- Scenarios: `playground/scenarios/<name>.json` is `{"title", "steps": [{"title", "text", "module", "params", "actions", "highlight"}]}`; the first step needs a `module`. Actions: `{"click": sel}`, `{"fill": sel, "value": "…"}` (also for `<select>`), `{"check": sel}`, `{"wait": sel}`; selectors are looked up in the module iframe, then in the top frame, not inside shadow roots. Next continues from the current screen; Back, reloads and deep links (`/<13|14>/typo3/?tour=<name>&step=<n>`) replay from step 1 on a fresh demo state. Keys: → and ← (PageDown, PageUp), `h` hides the overlay.
+- The badge "Prototype · sample data" is on by default; `"badge"` in `playground.json` changes the text or hides it (`false`). The presenter lives outside the TYPO3 markup and adds nothing to `packages/`.
+- `examples/showcase` in the package is a complete click dummy: a module whose list loads through AJAX, a wizard that creates a record into the demo state, the page tree, and a tour.
+
 ## Folders
 
 | Path | Ported? | Contents |
@@ -32,7 +47,8 @@ The page tree uses recorded styleguide pages. Override it with `playground/page-
 | `packages/<ext_key>/` | yes, unchanged | `composer.json`, `Configuration/` (`Backend/Modules.php`, `Backend/AjaxRoutes.php`, `JavaScriptModules.php`, `Icons.php`, `Services.yaml`), `Resources/Private/Templates/`, `Resources/Private/Language/*.xlf`, `Resources/Public/JavaScript/*.js`, PHP stubs in `Classes/` |
 | `playground/pages/<module-id>.json` | no | what the controller would do: `template`, `variables` (`assign()`), `labelFiles` (`addInlineLanguageLabelFile()`), `docHeader.buttons` (`ButtonBar::addButton()`), `flashMessages` (`addFlashMessage()`) |
 | `playground/mocks/<route-id>.json` / `.mjs` | no | AJAX responses, one per route in `AjaxRoutes.php` |
-| `playground.json` | no | project settings (TYPO3 majors) |
+| `playground/state.json`, `playground/scenarios/<name>.json`, `playground/page-tree.json` | no | demo state, guided tours and page tree of a click dummy |
+| `playground.json` | no | project settings (`typo3` majors, `startModule`, `badge`) |
 | `PORTING.md` | no | how to install the extension in TYPO3 |
 
 Never edit the package's `dist/` (core assets).
@@ -42,7 +58,7 @@ Never edit the package's `dist/` (core assets).
 - PHP config files (`Modules.php`, `AjaxRoutes.php`, `JavaScriptModules.php`, `Icons.php`) must be plain `return [...]` arrays of literals and `::class` constants; the playground reads them without PHP.
 - Import only bare specifiers (`@typo3/backend/modal.js`, `@acme/demo/wizard.js`). Every own prefix is registered in `Configuration/JavaScriptModules.php`.
 - Never write `top.`, `parent.` or `window.TYPO3 =`, never hard-code `/_t3/`, `/_ext/` or `/typo3/` URLs, and never put an inline `<script>` in a template. AJAX URLs come from `TYPO3.settings.ajaxUrls.<route id>`.
-- Every route in `AjaxRoutes.php` needs a mock and every mock needs a route, and its `target` needs the class and method in `Classes/`. Keep `ajax_` out of route identifiers (and so out of extension keys): TYPO3 13 removes every `ajax_` from them in `TYPO3.settings.ajaxUrls`. A route without a mock answers 501. A mock is a JSON body, an envelope `{status, headers, body, delay}`, or an `.mjs` module exporting `(request) => envelope`.
+- Every route in `AjaxRoutes.php` needs a mock and every mock needs a route, and its `target` needs the class and method in `Classes/`. Keep `ajax_` out of route identifiers (and so out of extension keys): TYPO3 13 removes every `ajax_` from them in `TYPO3.settings.ajaxUrls`. A route without a mock answers 501. A mock is a JSON body, an envelope `{status, headers, body, delay}`, or an `.mjs` module exporting `(request, state) => envelope` (`state`: see "Click dummies").
 - Labels live in xlf. Templates use full `LLL:EXT:` keys (or `extensionName`); JS reads `TYPO3.lang['<key>']` from the files listed in `labelFiles`, which works on 13 and 14. Write the key literally so `port-check` can check it. `~labels/<ext>.<domain>` imports are 14-only.
 - Docheader buttons and flash messages come from the controller, so they live in the page JSON, not in the template. Button types: `link`, `input`, `generic`, `dropdown` (items `item`, `radio`, `toggle`, `divider`, `header`) and `fullyRendered`. A link button needs `href`, `title` and `icon`, an input button `name`, `value`, `title` and `icon`, a generic button `label` and `icon`, a dropdown `label`, `items` and `icon` or `showLabelText`; core throws otherwise, and so does the playground. The module recipe's `PORTING.md` maps every key to its PHP call.
 - Keep the PHP stubs in sync with the page JSON and the mocks: they are what gets ported.
@@ -96,6 +112,7 @@ An argument the targeted TYPO3 version doesn't register throws, as in real Fluid
 - `tbp shot <module-id> --typo3 13,14` exits 0 for every state you changed (use `--click`/`--wait` to reach modals).
 - You looked at both PNGs.
 - The PHP stubs, page JSON and mocks agree.
+- For a click dummy: `tbp shot --scenario <name> --typo3 13,14` exits 0 and you looked at every slide.
 
 ## Working on this repository
 
@@ -113,3 +130,5 @@ An argument the targeted TYPO3 version doesn't register throws, as in real Fluid
 - `tests/fixtures/**` are verbatim core files (GPL) from the tag in their path; `tests/data/**` is derived from a tag (see its README). `tests/oracle/**` is copied spike code. Fixtures and oracle are excluded from linting; don't reformat them. `tests/golden/**` are Fluid-lite goldens.
 - Shell markup (`src/shell/v13.ts`, `v14.ts`, `components.ts`) mirrors core templates and classes of the pinned tags; quote what you mirror in the doc comment.
 - `recipes/_project/guide.md` is the `AGENTS.md` that `tbp new` writes into every project; keep it in sync with the user-facing sections above.
+- `examples/showcase` is a playground project, not a recipe: `tests/unit/port-check.test.ts` keeps it clean, and `tests/e2e/export/` runs its tour from a static export below a sub-path on 13 and 14. Change its scenario and those tests together.
+- Browser code of exported sites lives in `src/client/` (DOM types only there); `src/export/browser-modules.ts` copies it with every module it imports, so it may import only relative, browser-safe modules (no `node:`). Logic that `serve` and exports share (icons, core AJAX answers, mock envelopes) stays in those browser-safe modules.

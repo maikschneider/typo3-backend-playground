@@ -4,6 +4,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { after, describe, it } from 'node:test';
 import { createProject, parseExtensionArgument, renamer } from '../../src/cli/new.ts';
+import { packageRoot } from '../../src/paths.ts';
 import { Project } from '../../src/project/project.ts';
 import { startServer } from '../../src/server/server.ts';
 
@@ -100,6 +101,29 @@ describe('server: AJAX routes and mocks', () => {
       assert.equal((await fetch(`${server.url}/14/typo3/ajax/_core/record_process`)).status, 501);
       assert.match(logs.join('\n'), /core AJAX route record_process is not available/);
       assert.equal((await fetch(`${server.url}/14/typo3/ajax/_core/nope`)).status, 404);
+    } finally {
+      await server.close();
+    }
+  });
+
+  it('keeps the demo state of playground/state.json per TYPO3 version while the server runs', async () => {
+    const server = await startServer(new Project(join(packageRoot, 'examples/showcase')), {
+      port: 0,
+      host: '127.0.0.1',
+      dev: false,
+      log: () => {},
+    });
+    const titles = async (major: number) => {
+      const response = await fetch(`${server.url}/${major}/typo3/ajax/event-planner/list?id=2`);
+      return ((await response.json()) as { events: { title: string }[] }).events.map((event) => event.title);
+    };
+    try {
+      assert.equal((await titles(14)).length, 3);
+      const body = new URLSearchParams({ pid: '2', title: 'Summer barbecue', category: 'meetup', published: '1' });
+      const created = await fetch(`${server.url}/14/typo3/ajax/event-planner/create`, { method: 'POST', body });
+      assert.equal(((await created.json()) as { event: { uid: number } }).event.uid, 10);
+      assert.equal((await titles(14)).at(-1), 'Summer barbecue');
+      assert.equal((await titles(13)).length, 3);
     } finally {
       await server.close();
     }

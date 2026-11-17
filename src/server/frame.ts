@@ -6,6 +6,7 @@ import type { Major } from '../paths.ts';
 import type { Module, Project } from '../project/project.ts';
 import { ProjectError } from '../project/project.ts';
 import { type MenuModule, type ModuleInformation, moduleMenu } from '../shell/module-menu.ts';
+import { type CoreAjaxData, coreAjaxJson, type PageTreeNode } from './core-ajax.ts';
 import { importMap, moduleTitle, type PageContext, scriptJson, topFrameLabels } from './module-page.ts';
 
 /**
@@ -16,6 +17,8 @@ import { importMap, moduleTitle, type PageContext, scriptJson, topFrameLabels } 
 
 /** `--project-name` of the snapshot instance (`snapshot/instance.ts`), the site name in the recordings. */
 export const recordedSitename = 'TYPO3 playground snapshot';
+
+export type { PageTreeNode };
 
 /** Modules of extensions only the snapshot instance has: the contract fixture and EXT:styleguide. */
 function snapshotOnly(identifier: string): boolean {
@@ -390,30 +393,11 @@ export function pageTreeNodes(project: Project, major: Major): PageTreeNode[] {
   );
 }
 
-export interface PageTreeNode {
-  identifier: string;
-  parentIdentifier: string;
-  name: string;
-  [key: string]: unknown;
-}
-
-/**
- * JSON answers of the core AJAX routes the frame calls: page tree (`Page/TreeController`), context menu and
- * bookmarks (14). undefined = not available in the playground.
- */
-export function coreAjaxResponse(
-  identifier: string,
-  query: URLSearchParams,
-  project: Project,
-  major: Major,
-): unknown | undefined {
-  const nodes = () => pageTreeNodes(project, major);
-  const ancestors = (all: PageTreeNode[], id: string): string[] => {
-    const node = all.find((candidate) => candidate.identifier === id);
-    return node && node.identifier !== '0' ? [...ancestors(all, node.parentIdentifier), node.identifier] : ['0'];
-  };
-  switch (identifier) {
-    case 'page_tree_configuration': {
+/** The data behind the core AJAX answers of the frame (`coreAjaxJson()`), read from the project and the catalog. */
+export function coreAjaxData(project: Project, major: Major): CoreAjaxData {
+  return {
+    pageTree: () => pageTreeNodes(project, major),
+    pageTreeConfiguration: () => {
       const configuration = JSON.parse(catalogFile(major, 'frame/page-tree-configuration.json')) as Record<
         string,
         unknown
@@ -423,33 +407,20 @@ export function coreAjaxResponse(
       }
       // No DataHandler behind the tree: no drag and drop (PLAN.md 4.2)
       return { ...configuration, allowDragMove: false };
-    }
-    case 'page_tree_data': {
-      const parent = query.get('parent');
-      const all = nodes();
-      if (parent === null) return all;
-      return all.filter((node) => node.identifier !== parent && ancestors(all, node.identifier).includes(parent));
-    }
-    case 'page_tree_rootline':
-      return { rootline: ancestors(nodes(), query.get('identifier') ?? '0') };
-    case 'page_tree_filter': {
-      const term = (query.get('q') ?? '').toLowerCase();
-      const all = nodes();
-      const matches = new Set(
-        all.filter((node) => node.name.toLowerCase().includes(term)).flatMap((node) => ancestors(all, node.identifier)),
-      );
-      return all.filter((node) => matches.has(node.identifier));
-    }
-    case 'bookmark_list': {
-      // BookmarkController::listAction(): what the frame's `bookmark-store` instruction was initialized with
+    },
+    bookmarks: () => {
       const [bookmarks = [], groups = []] = recordedInstruction(major, '@typo3/backend/bookmark/bookmark-store.js');
-      return { success: true, bookmarks, groups };
-    }
-    case 'contextmenu':
-    case 'contextmenu_clipboard':
-      // No context menu items (PLAN.md 4.2): core shows nothing for an empty answer
-      return {};
-    default:
-      return undefined;
-  }
+      return { bookmarks, groups };
+    },
+  };
+}
+
+/** JSON answer of a core AJAX route the frame calls; undefined = not available in the playground. */
+export function coreAjaxResponse(
+  identifier: string,
+  query: URLSearchParams,
+  project: Project,
+  major: Major,
+): unknown | undefined {
+  return coreAjaxJson(identifier, query, coreAjaxData(project, major));
 }

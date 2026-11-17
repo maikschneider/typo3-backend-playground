@@ -1,0 +1,17 @@
+<html
+    xmlns:f="http://typo3.org/ns/TYPO3/CMS/Fluid/ViewHelpers"
+    data-namespace-typo3-fluid="true"
+>
+
+<f:layout name="Module" />
+
+<f:section name="Content">
+    <f:be.pageRenderer includeJavaScriptModules="{0: '@acme/event-planner/event-list.js', 1: '@acme/event-planner/new-event-wizard.js'}" />
+
+    <h1><f:translate key="LLL:EXT:event_planner/Resources/Private/Language/locallang.xlf:heading" /></h1>
+    <p class="lead"><f:translate key="LLL:EXT:event_planner/Resources/Private/Language/locallang.xlf:intro" /></p>
+
+    <event-planner-list></event-planner-list>
+</f:section>
+
+</html>

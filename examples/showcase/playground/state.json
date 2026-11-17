@@ -1,0 +1,38 @@
+{
+  "nextUid": 10,
+  "events": [
+    {
+      "uid": 1,
+      "pid": 2,
+      "title": "Spring product launch",
+      "date": "2027-03-18",
+      "category": "conference",
+      "published": true
+    },
+    {
+      "uid": 2,
+      "pid": 2,
+      "title": "Community meetup Dresden",
+      "date": "2027-04-08",
+      "category": "meetup",
+      "published": true
+    },
+    { "uid": 3, "pid": 2, "title": "Partner day", "date": "2027-05-20", "category": "conference", "published": false },
+    {
+      "uid": 4,
+      "pid": 3,
+      "title": "Accessibility basics",
+      "date": "2027-02-11",
+      "category": "workshop",
+      "published": true
+    },
+    {
+      "uid": 5,
+      "pid": 3,
+      "title": "Writing for the web",
+      "date": "2027-03-04",
+      "category": "workshop",
+      "published": false
+    }
+  ]
+}
