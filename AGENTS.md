@@ -7,7 +7,7 @@
 ## Quick start
 
 ```sh
-tbp new demo --recipe wizard --ext acme/demo   # recipes: wizard, module
+tbp new demo --recipe wizard --ext acme/demo   # recipes: wizard, module, ajax-action
 cd demo
 tbp serve                                      # http://127.0.0.1:8080/<13|14>/typo3/module/<path>, reloads on save
 tbp shot web_demo --click '#open-wizard' --wait '.modal-multi-step-wizard' --typo3 13,14
@@ -83,7 +83,7 @@ An argument the targeted TYPO3 version doesn't register throws, as in real Fluid
 
 - Source of truth: `PLAN.md`. Keep it as-built: mark deviations with `[as-built]`.
 - Toolchain: Node ≥ 22.18, npm, `tsc`, `node:test`, Biome, `playwright-core`. No bun, no PHP. TS sources run directly (`node file.ts`); imports use `.ts` extensions.
-- `npm run sync 13 14` before anything that serves pages or runs the unit tests (`dist/typo3/` is not committed). `npm run test:e2e` clicks the wizard and module recipes and runs `smoke` on both majors.
+- `npm run sync 13 14` before anything that serves pages or runs the unit tests (`dist/typo3/` is not committed). `npm run test:e2e` clicks the wizard, module and ajax-action recipes and runs `smoke` on both majors. CI (`.github/workflows/ci.yml`) runs `check:static`, `test`, `smoke` and `test:recipes:13`/`14`; change a gate in `package.json`, never only in the workflow.
 - Before every commit: `npm run check` (typecheck + lint + unit) green on the final tree. New tests must fail without the code they cover.
 - Every `port-check` rule has a seeded violation in `tests/unit/port-check.test.ts`; a new rule gets one too.
 - Conventional Commits. One PR per phase, base `main`.
