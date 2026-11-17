@@ -7,9 +7,9 @@ import { type Major, packageRoot } from '../paths.ts';
  * runnable project; its extension's composer name and extension key are the strings replaced.
  */
 
-export const recipesDir = join(packageRoot, 'recipes');
+const recipesDir = join(packageRoot, 'recipes');
 /** Copied into every new project as its AGENTS.md. */
-export const projectGuide = join(recipesDir, '_project', 'guide.md');
+const projectGuide = join(recipesDir, '_project', 'guide.md');
 
 const textExtensions = /\.(php|ts|js|mjs|json|html|xlf|xml|md|yaml|yml|txt|css|svg)$/;
 
@@ -45,7 +45,7 @@ const upperCamel = (value: string) =>
     .join('');
 
 /** Every spelling of an extension identity, as it appears in a TYPO3 extension. */
-export function spellings({ vendor, extKey }: ExtensionIdentity): string[] {
+function spellings({ vendor, extKey }: ExtensionIdentity): string[] {
   const dashed = extKey.replaceAll('_', '-');
   const namespace = `${upperCamel(vendor)}\\${upperCamel(extKey)}`;
   return [

@@ -7,8 +7,10 @@ import { browserModules } from '../../src/export/browser-modules.ts';
 import { exportSite } from '../../src/export/export.ts';
 import { normalizeBase, rebase } from '../../src/export/rebase.ts';
 import { readScenario } from '../../src/export/scenario.ts';
+import { serveStatic } from '../../src/export/static-server.ts';
 import { packageRoot } from '../../src/paths.ts';
 import { Project } from '../../src/project/project.ts';
+import { decodeBody } from '../../src/server/mock-response.ts';
 
 /** `tbp export` (PLAN.md 11) without a browser: URLs, file list, scenario validation. Needs `npm run sync 13 14`. */
 
@@ -183,6 +185,21 @@ describe('export: site', () => {
   });
 });
 
+describe('export: static server', () => {
+  it('answers a malformed URL with 400 and keeps serving', async () => {
+    const dir = join(scratch, 'static');
+    mkdirSync(dir);
+    writeFileSync(join(dir, 'index.html'), 'ok');
+    const server = await serveStatic(dir, '/', { port: 0, host: '127.0.0.1' });
+    try {
+      assert.equal((await fetch(`${server.url}/%E0%A4%A`)).status, 400);
+      assert.equal(await (await fetch(`${server.url}/`)).text(), 'ok');
+    } finally {
+      await server.close();
+    }
+  });
+});
+
 describe('export: browser modules', () => {
   it('collects the presenter and the mock layer with their relative imports as JavaScript', () => {
     const modules = browserModules(['client/presenter.js']);
@@ -200,5 +217,26 @@ describe('export: browser modules', () => {
       assert.doesNotMatch(code, /\.ts'/, `${path} still imports .ts`);
       assert.doesNotMatch(code, /:\s*(string|number|boolean)\b[,)]/, `${path} still has type annotations`);
     }
+  });
+});
+
+describe('mocks: request bodies (serve and exports)', () => {
+  const bytes = (text: string) => new TextEncoder().encode(text);
+
+  it('decodes JSON, form fields and text, and keeps a malformed form as text', async () => {
+    assert.equal(await decodeBody('application/json', bytes('')), null);
+    assert.deepEqual(await decodeBody('application/json', bytes('{"a":1}')), { a: 1 });
+    assert.deepEqual(await decodeBody('application/x-www-form-urlencoded', bytes('a=1&b=x+y')), { a: '1', b: 'x y' });
+    const multipart = new Request('http://x/', {
+      method: 'POST',
+      body: (() => {
+        const form = new FormData();
+        form.set('title', 'Autumn');
+        return form;
+      })(),
+    });
+    const type = multipart.headers.get('content-type') ?? '';
+    assert.deepEqual(await decodeBody(type, new Uint8Array(await multipart.arrayBuffer())), { title: 'Autumn' });
+    assert.equal(await decodeBody('multipart/form-data; boundary=x', bytes('not a form')), 'not a form');
   });
 });

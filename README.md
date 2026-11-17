@@ -38,7 +38,7 @@ tbp shot web_demo --click '#open-wizard' --wait '.modal-multi-step-wizard' --typ
 tbp port-check                          # does packages/demo run unchanged in TYPO3?
 ```
 
-In a project that installs the package locally (`npm install typo3-backend-playground`), run it as `npx tbp`. `tbp --help` lists every command and option. A project holds the extension in `packages/<ext_key>/`, laid out as it will ship, and sample data and AJAX mocks in `playground/`. Recipes for `tbp new`: `wizard`, `wizard-form`, `module`, `ajax-action` and `lit-element`, each with a `PORTING.md`.
+In a project that installs the package locally (`npm install typo3-backend-playground`), run it as `npx tbp`. `tbp --help` lists every command and option. A project holds the extension in `packages/<ext_key>/`, laid out as it will ship, and sample data and AJAX mocks in `playground/`. Recipes for `tbp new`: `wizard`, `wizard-form`, `module`, `ajax-action`, `lit-element` and `formengine-element`, each with a `PORTING.md`.
 
 ## Use cases
 

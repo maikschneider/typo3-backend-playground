@@ -51,6 +51,13 @@ interface Scope {
   escape: boolean;
 }
 
+interface ViewHelperContent {
+  children: (scope?: Scope) => Value;
+  childNodes: Node[];
+  /** Tag arguments as written (`f:if` conditions) */
+  rawArgs?: Record<string, Argument>;
+  argExprs: Record<string, Expr>;
+}
 /**
  * `http_build_query(…, PHP_QUERY_RFC3986)` as Symfony's `UrlGenerator` writes a query: `rawurlencode()`, then
  * `QUERY_FRAGMENT_DECODED` turns some characters back.
@@ -72,7 +79,7 @@ function urlGeneratorEncode(value: string): string {
 }
 
 /** PHP string cast. */
-export function toText(value: Value | undefined): string {
+function toText(value: Value | undefined): string {
   if (value === null || value === undefined || value === false) return '';
   if (value === true) return '1';
   if (typeof value === 'object') return 'Array';
@@ -80,7 +87,7 @@ export function toText(value: Value | undefined): string {
 }
 
 /** PHP truthiness (an empty array is false). */
-export function isTruthy(value: Value | undefined): boolean {
+function isTruthy(value: Value | undefined): boolean {
   if (value === null || value === undefined || value === false || value === 0 || value === '' || value === '0') {
     return false;
   }
@@ -101,7 +108,7 @@ function looseEquals(a: Value, b: Value): boolean {
 }
 
 /** `vsprintf()` for the `%s`/`%d`/`%1$s` placeholders labels use. */
-export function vsprintf(format: string, args: Value[]): string {
+function vsprintf(format: string, args: Value[]): string {
   let next = 0;
   return format.replace(/%(?:(\d+)\$)?([sdf%])/g, (whole, position: string | undefined, type: string) => {
     if (type === '%') return '%';
@@ -268,6 +275,18 @@ export class FluidLite {
     return this.evaluate(argument.expr, scope);
   }
 
+  /**
+   * An argument that Fluid's escaping interceptor covers (`f:if` then/else, content arguments such as the infobox
+   * message): variables are escaped, literal text and raw ViewHelpers are not.
+   */
+  private escapedArgument(expr: Expr, scope: Scope): Value {
+    if (!scope.escape) return this.evaluate(expr, scope);
+    if (expr.kind === 'text') return this.nodes(expr.nodes, scope);
+    const value = this.evaluate(expr, scope);
+    const raw = expr.kind === 'literal' || (expr.kind === 'call' && rawOutput(expr.name));
+    return raw || typeof value !== 'string' ? value : escapeHtml(value);
+  }
+
   evaluate(expr: Expr, scope: Scope): Value {
     switch (expr.kind) {
       case 'literal':
@@ -288,6 +307,7 @@ export class FluidLite {
         return this.viewHelper(expr.name, args, scope, expr.line, {
           children: () => (input === undefined ? null : input),
           childNodes: [],
+          argExprs: expr.args,
         });
       }
     }
@@ -324,6 +344,7 @@ export class FluidLite {
       children: (childScope = scope) => this.nodes(node.children, childScope),
       childNodes: node.children,
       rawArgs: node.args,
+      argExprs: Object.fromEntries(Object.entries(node.args).map(([key, argument]) => [key, argument.expr])),
     });
     const raw = rawOutput(node.name);
     const text = toText(value);
@@ -335,7 +356,7 @@ export class FluidLite {
     args: Record<string, () => Value>,
     scope: Scope,
     line: number,
-    content: { children: (scope?: Scope) => Value; childNodes: Node[]; rawArgs?: Record<string, Argument> },
+    content: ViewHelperContent,
   ): Value {
     const file = scope.frame.template.file;
     if (viewHelpers[name] === undefined) {
@@ -392,7 +413,9 @@ export class FluidLite {
           arg('title') ? toText(arg('title')) : null,
         );
       case 'f:be.infobox':
-        return this.infobox(arg, childText);
+        return this.infobox(arg, childText, () =>
+          content.argExprs.message === undefined ? undefined : this.escapedArgument(content.argExprs.message, scope),
+        );
       case 'f:be.link':
       case 'be:link.editRecord':
       case 'be:link.newRecord':
@@ -434,11 +457,11 @@ export class FluidLite {
     args: Record<string, () => Value>,
     scope: Scope,
     line: number,
-    content: { children: (scope?: Scope) => Value; childNodes: Node[]; rawArgs?: Record<string, Argument> },
+    content: ViewHelperContent,
   ): Value {
     const verdict = this.condition(content.rawArgs?.condition, () => args.condition?.() ?? false, scope, line);
-    if (verdict && args.then) return args.then();
-    if (!verdict && args.else) return args.else();
+    const branch = content.argExprs[verdict ? 'then' : 'else'];
+    if (branch !== undefined) return this.escapedArgument(branch, scope);
     const branches = content.childNodes.filter(
       (node): node is Node & { type: 'vh' } => node.type === 'vh' && (node.name === 'f:then' || node.name === 'f:else'),
     );
@@ -598,7 +621,11 @@ export class FluidLite {
       Object.assign(state.inlineSettings, settings);
   }
 
-  private infobox(arg: (key: string) => Value | undefined, children: () => string): string {
+  private infobox(
+    arg: (key: string) => Value | undefined,
+    children: () => string,
+    escapedMessage: () => Value | undefined,
+  ): string {
     const severities: Record<string, [string, string]> = {
       '-2': ['notice', 'actions-lightbulb'],
       '-1': ['info', 'actions-info'],
@@ -608,13 +635,14 @@ export class FluidLite {
     };
     const state = String(Math.trunc(Number(toText(arg('state') ?? -2))));
     const [cssClass, iconIdentifier] = severities[state] ?? severities['-2'] ?? ['notice', 'actions-lightbulb'];
-    const message = arg('message') !== undefined ? toText(arg('message')) : children();
+    const message = escapedMessage();
+    const body = message === undefined ? children() : toText(message);
     const title = toText(arg('title'));
     const icon = toBool(arg('disableIcon'))
       ? ''
       : `<div class="callout-icon"><span class="icon-emphasized">${this.env.icon(arg('iconName') ? toText(arg('iconName')) : iconIdentifier, 'small', null, 'default', null)}</span></div>`;
     const titleMarkup = title === '' ? '' : `<div class="callout-title">${escapeHtml(title)}</div>`;
-    return `<div class="callout callout-${cssClass}">${icon}<div class="callout-content">${titleMarkup}<div class="callout-body">${message}</div></div></div>`;
+    return `<div class="callout callout-${cssClass}">${icon}<div class="callout-content">${titleMarkup}<div class="callout-body">${body}</div></div></div>`;
   }
 
   /** Links render with `href="#"`: the playground has no backend routes (PLAN.md 3.5). */

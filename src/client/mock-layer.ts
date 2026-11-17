@@ -1,6 +1,6 @@
 /// <reference lib="dom" />
 import { coreAjaxJson, type PageTreeNode } from '../server/core-ajax.ts';
-import { type DemoState, type MockFunction, mockBody, normalizeMock } from '../server/mock-response.ts';
+import { type DemoState, decodeBody, type MockFunction, mockBody, normalizeMock } from '../server/mock-response.ts';
 import { IconRegistry, type IconRegistryData, iconRequest } from '../shell/icon-registry.ts';
 
 /**
@@ -39,7 +39,7 @@ function loadCore(site: Site): Promise<CoreData> {
   return coreData.get(url) as Promise<CoreData>;
 }
 
-export function stateKey(base: string, major: number): string {
+function stateKey(base: string, major: number): string {
   return `tbp-state:${base}:${major}`;
 }
 
@@ -56,15 +56,7 @@ export function resetState(base: string, major: number): void {
 }
 
 async function requestBody(request: Request): Promise<unknown> {
-  const type = request.headers.get('content-type') ?? '';
-  const raw = await request.clone().text();
-  if (raw === '') return null;
-  if (type.includes('application/json')) return JSON.parse(raw);
-  if (type.includes('application/x-www-form-urlencoded') || type.includes('multipart/form-data')) {
-    const form = await request.formData();
-    return Object.fromEntries([...form.entries()].map(([key, value]) => [key, String(value)]));
-  }
-  return raw;
+  return decodeBody(request.headers.get('content-type') ?? '', new Uint8Array(await request.clone().arrayBuffer()));
 }
 
 const respond = (status: number, type: string, body: string) =>

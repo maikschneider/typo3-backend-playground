@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import { flashMessages, inputButton, linkButton } from '../../src/shell/components.ts';
+import { iconMarkup } from '../../src/shell/icon.ts';
 import { groupButtons } from '../../src/shell/types.ts';
 
 const base = {
@@ -70,5 +71,23 @@ describe('flash messages', () => {
     assert.ok(html13.includes('<div class="alert-title">Done</div>'));
     assert.equal(html13.match(/alert-title/g)?.length, 1);
     assert.ok(flashMessages(14, messages, icon).startsWith('<div class="typo3-messages" aria-live="assertive">'));
+  });
+});
+
+describe('icon markup', () => {
+  const icon = { sprite: '/sprite.svg#x' };
+  const options = {
+    identifier: 'actions-x',
+    icon,
+    size: 'small',
+    state: 'default',
+    title: null,
+    bidi: false,
+    overlay: null,
+  };
+
+  it('throws on a size IconSize does not know, like IconSize::from()', () => {
+    assert.match(iconMarkup(options), /class="t3js-icon icon icon-size-small icon-state-default icon-actions-x"/);
+    assert.throws(() => iconMarkup({ ...options, size: '"><img src=x>' }), /Unknown icon size/);
   });
 });

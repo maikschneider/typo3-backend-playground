@@ -29,11 +29,11 @@ tbp port-check
 
 ## Recipes
 
-Pick the closest one; each is a complete project with a `PORTING.md`.
+Pick the closest one; each is a complete project with a `PORTING.md`. `web_<key>` is the module identifier `tbp new` prints: the extension key without underscores (`acme/newsletter_wizard` → `web_newsletterwizard`); selectors use the key with dashes (`newsletter-wizard`).
 
 | Recipe | Problem | Key files | Shot to start from |
 |---|---|---|---|
-| `wizard` | button → `Modal.confirm` → `MultiStepWizard` (3 slides + summary) → AJAX save → notification | `Resources/Public/JavaScript/wizard.js`, `Templates/Wizard/Index.html` | `tbp shot web_<key> --click '#open-wizard' --wait '.modal-multi-step-wizard'` |
+| `wizard` | button → `MultiStepWizard` (name, options, summary, processing) → AJAX save → notification; a second button resets after `Modal.confirm` | `Resources/Public/JavaScript/wizard.js`, `Templates/Wizard/Index.html` | `tbp shot web_<key> --click '#open-wizard' --wait '.modal-multi-step-wizard'` |
 | `wizard-form` | docheader button → `MultiStepWizard` with text, date, select and switch; per-step validation ("Next" locked while invalid) → summary → AJAX create validated again by mock and PHP → notification → list reloads from the demo state | `event-wizard.js`, `event-list.js`, `playground/mocks/<key>_create.mjs`, `Classes/Controller/EventAjaxController.php` | `tbp shot web_<key> --click '.t3js-<key-with-dashes>-new' --wait '#<key-with-dashes>-title[data-ready]' --fill '#<key-with-dashes>-title='` |
 | `module` | docheader buttons, flash messages, a table, create in `Modal.advanced`, delete after `Modal.confirm` | `imports.js`, `Templates/Imports/Index.html`, `playground/pages/<module>.json` | `tbp shot web_<key>` |
 | `ajax-action` | a button per row → `AjaxRequest` with a spinner → success/warning notification | `warmup.js`, `Templates/CacheWarmup/Index.html` | `tbp shot web_<key> --click 'tr[data-site="main"] button' --wait '.alert-success'` |
@@ -117,7 +117,7 @@ Follow the recipe's `PORTING.md`. In short:
 ## Known gaps
 
 - No PHP: controllers, AJAX routes and data come from `playground/pages/*.json` and `playground/mocks/`.
-- FormEngine (custom fields, TCA edit forms) isn't supported yet.
+- Edit forms compose six recorded field types (plus nearest matches) from `Configuration/TCA/<table>.php`; no palettes, inline or file relations, no DataHandler, and `export` skips them.
 - The backend frame has no login, toolbar actions, context menus, live search or drag/drop; core modules show placeholders.
 - Fluid-lite supports a fixed ViewHelper list (see `AGENTS.md`); anything else renders a red `[unsupported]` badge.
 

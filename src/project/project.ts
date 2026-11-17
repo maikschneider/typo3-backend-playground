@@ -182,7 +182,10 @@ export class Project {
     for (;;) {
       if (existsSync(join(dir, 'playground.json'))) return new Project(dir);
       const parent = resolve(dir, '..');
-      if (parent === dir) throw new ProjectError(`No playground.json in ${resolve(start)} or above`);
+      if (parent === dir)
+        throw new ProjectError(
+          `No playground.json in ${resolve(start)} or above: run this in a project, or create one with tbp new`,
+        );
       dir = parent;
     }
   }

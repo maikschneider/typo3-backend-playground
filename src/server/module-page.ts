@@ -270,7 +270,7 @@ export function docHeaderButtons(context: PageContext, page: PageData, file: str
 }
 
 /** `playground/pages/<module>.json#flashMessages` as `<f:flashMessages>` renders them. */
-export function pageFlashMessages(context: PageContext, page: PageData, file: string): string {
+function pageFlashMessages(context: PageContext, page: PageData, file: string): string {
   const messages = (page.flashMessages ?? []).map((message, index) => {
     const where = `${file}: flashMessages[${index}]`;
     if (!(message.severity in severities)) {
@@ -375,7 +375,7 @@ export async function renderPlaceholderPage(
 }
 
 /** Reloads a standalone module page on file changes; inside the frame, the frame reloads itself. */
-export const moduleReloadScript = `if (window.top === window) new EventSource('/_playground/events').addEventListener('reload', () => location.reload());`;
+const moduleReloadScript = `if (window.top === window) new EventSource('/_playground/events').addEventListener('reload', () => location.reload());`;
 
 async function renderPage(context: PageContext, spec: PageSpec, options: { dev: boolean }): Promise<RenderedPage> {
   const { major, labels } = context;
@@ -504,7 +504,7 @@ ${parts.body}
 }
 
 /** `$GLOBALS['TYPO3_CONF_VARS']['BE']['stylesheets']['backend'] = 'EXT:backend/Resources/Public/Css'`: every file in it */
-export function backendStylesheets(major: Major): string[] {
+function backendStylesheets(major: Major): string[] {
   return readdirSync(join(typo3Dir(major), 'public/backend/Css'))
     .filter((file) => file.endsWith('.css'))
     .sort()

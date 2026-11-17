@@ -10,7 +10,7 @@ export type IconSource = { sprite: string } | { source: string } | { inline: str
 
 const dimensions: Record<string, number> = { small: 16, default: 32, medium: 32, large: 48, mega: 64, overlay: 16 };
 
-export function iconInner(icon: IconSource, size: string): string {
+function iconInner(icon: IconSource, size: string): string {
   if ('inline' in icon) return icon.inline;
   if ('sprite' in icon) return `<svg class="icon-color"><use xlink:href="${escapeHtml(icon.sprite)}" /></svg>`;
   const px = dimensions[size] ?? 16;
@@ -27,7 +27,9 @@ export function iconMarkup(options: {
   overlay: { identifier: string; icon: IconSource } | null;
 }): string {
   const classes = ['t3js-icon', 'icon', `icon-size-${options.size}`, `icon-state-${escapeHtml(options.state)}`];
-  classes.push(`icon-${options.identifier}`);
+  // IconSize::from() throws on anything else
+  if (!(options.size in dimensions)) throw new Error(`Unknown icon size "${options.size}"`);
+  classes.push(`icon-${escapeHtml(options.identifier)}`);
   if (options.bidi) classes.push('icon-bidi');
   const title = options.title ? ` title="${escapeHtml(options.title)}"` : '';
   const overlay = options.overlay

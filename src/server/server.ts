@@ -3,6 +3,7 @@ import { createServer, type IncomingMessage, type ServerResponse } from 'node:ht
 import type { AddressInfo } from 'node:net';
 import { extname, join, resolve, sep } from 'node:path';
 import { adapterFor, catalogFile, coreAjaxPrefix } from '../adapters/index.ts';
+import { escapeHtml } from '../html.ts';
 import { isMajor, type Major, typo3Dir } from '../paths.ts';
 import { findLabelDomains, labelModule } from '../project/label-domains.ts';
 import type { Project } from '../project/project.ts';
@@ -10,7 +11,7 @@ import { readXlf } from '../project/xlf.ts';
 import { iconRequest } from '../shell/icon-registry.ts';
 import { localUrl, parseEditRequest, type RecordValues, recordsOf, renderEditForm } from './edit-form.ts';
 import { coreAjaxResponse, frameModel, renderFrame, startModule, systemInformationMenu } from './frame.ts';
-import { type DemoState, mockBody } from './mock-response.ts';
+import { type DemoState, decodeBody, mockBody } from './mock-response.ts';
 import { initialState, type MockRequest, runMock } from './mocks.ts';
 import { pageContext, renderModulePage, renderPlaceholderPage } from './module-page.ts';
 
@@ -57,6 +58,15 @@ class HttpError extends Error {
   }
 }
 
+/** The decoded URL path; a malformed escape (`%E0`) is a bad request, not a server error. */
+export function requestPath(url: URL): string | null {
+  try {
+    return decodeURIComponent(url.pathname);
+  } catch {
+    return null;
+  }
+}
+
 /** Serves a file below `root`; requests escaping `root` are not found. */
 function sendFile(response: ServerResponse, root: string, relativePath: string): void {
   const file = resolve(root, `.${sep}${relativePath}`);
@@ -75,21 +85,7 @@ function send(response: ServerResponse, status: number, type: string, body: stri
 async function readBody(request: IncomingMessage): Promise<unknown> {
   const chunks: Buffer[] = [];
   for await (const chunk of request) chunks.push(chunk as Buffer);
-  if (chunks.length === 0) return null;
-  const raw = Buffer.concat(chunks);
-  const type = request.headers['content-type'] ?? '';
-  if (type.includes('application/json')) return JSON.parse(raw.toString('utf8'));
-  if (type.includes('application/x-www-form-urlencoded') || type.includes('multipart/form-data')) {
-    const form = await new Request('http://playground/', {
-      method: 'POST',
-      headers: { 'content-type': type },
-      body: raw,
-    })
-      .formData()
-      .catch(() => null);
-    if (form) return Object.fromEntries([...form.entries()].map(([key, value]) => [key, String(value)]));
-  }
-  return raw.toString('utf8');
+  return decodeBody(request.headers['content-type'] ?? '', new Uint8Array(Buffer.concat(chunks)));
 }
 
 const reloadClient = `new EventSource('/_playground/events').addEventListener('reload', () => location.reload());\n`;
@@ -299,16 +295,20 @@ export async function startServer(project: Project, options: ServerOptions): Pro
           `<h2>TYPO3 ${adapterFor(major).manifest.typo3}</h2><ul>${
             options.frame ? `<li><a href="/${major}/typo3/">Backend</a></li>` : ''
           }${modules
-            .map((module) => `<li><a href="/${major}/typo3${module.path}">${module.identifier}</a></li>`)
+            .map(
+              (module) =>
+                `<li><a href="${escapeHtml(`/${major}/typo3${module.path}`)}">${escapeHtml(module.identifier)}</a></li>`,
+            )
             .join('')}</ul>`,
       )
       .join('');
-    send(response, 200, 'text/html; charset=utf-8', `<!DOCTYPE html><title>${config.name}</title>${links}`);
+    send(response, 200, 'text/html; charset=utf-8', `<!DOCTYPE html><title>${escapeHtml(config.name)}</title>${links}`);
   }
 
   async function handle(request: IncomingMessage, response: ServerResponse): Promise<void> {
     const url = new URL(request.url ?? '/', 'http://playground');
-    const path = decodeURIComponent(url.pathname);
+    const path = requestPath(url);
+    if (path === null) throw new HttpError(400, `Malformed URL: ${url.pathname}`);
     if (path === '/') return indexPage(response);
     if (path === '/_playground/reload.js') return send(response, 200, 'text/javascript', reloadClient);
     if (path === '/_playground/events') {
@@ -359,7 +359,7 @@ export async function startServer(project: Project, options: ServerOptions): Pro
           response,
           status,
           'text/html; charset=utf-8',
-          `<!DOCTYPE html><title>${status}</title><pre>${message.replaceAll('&', '&amp;').replaceAll('<', '&lt;')}</pre>`,
+          `<!DOCTYPE html><title>${status}</title><pre>${escapeHtml(message)}</pre>`,
         );
       } else {
         response.end();

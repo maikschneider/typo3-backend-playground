@@ -106,6 +106,22 @@ describe('server: AJAX routes and mocks', () => {
     }
   });
 
+  it('answers a malformed URL with 400 and escapes the project name on the index page', async () => {
+    const target = join(scratch, 'malformed');
+    createProject({ target, recipe: 'wizard', extension: { vendor: 'acme', extKey: 'malformed' } });
+    const configFile = join(target, 'playground.json');
+    const config = JSON.parse(readFileSync(configFile, 'utf8')) as Record<string, unknown>;
+    writeFileSync(configFile, JSON.stringify({ ...config, name: '</title><script>x</script>' }));
+    const server = await startServer(new Project(target), { port: 0, host: '127.0.0.1', dev: false, log: () => {} });
+    try {
+      assert.equal((await fetch(`${server.url}/14/typo3/module/%E0%A4%A`)).status, 400);
+      const index = await (await fetch(`${server.url}/`)).text();
+      assert.match(index, /<title>&lt;\/title&gt;&lt;script&gt;x&lt;\/script&gt;<\/title>/);
+    } finally {
+      await server.close();
+    }
+  });
+
   it('keeps the demo state of playground/state.json per TYPO3 version while the server runs', async () => {
     const server = await startServer(new Project(join(packageRoot, 'examples/showcase')), {
       port: 0,

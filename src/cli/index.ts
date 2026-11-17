@@ -38,7 +38,7 @@ Commands:
       --color-scheme takes one screenshot per scheme (auto, light, dark) and adds it to the file name.
   shot --scenario <name> [--typo3 13,14] [--color-scheme light,dark] [--viewport 1400x900] [--out shots]
       One screenshot per step of playground/scenarios/<name>.json (slides), taken from an export.
-  export [--typo3 13,14] [--base /] [--out site] [--serve] [--port 8080]
+  export [--typo3 13,14] [--base /] [--out site] [--serve] [--port 8080] [--host 127.0.0.1]
       Writes a static click dummy: the backend frame, every module page, core assets and the mocks,
       answered in the browser. Runs from any static web server; --base is the URL path it is served
       from (e.g. /my-repo/ on GitHub Pages). --serve serves it afterwards.
@@ -54,8 +54,8 @@ Commands:
       --show prints one fragment. Needs no project.
 
 Options:
-  --version   Print the version
-  --help      Print this help
+  --version       Print the version
+  --help, -h      Print this help (also after a command)
 
 Core TypeScript sources (look up APIs here; the compiled JS is minified):
 ${majors.map((major) => `  TYPO3 ${major}: ${join(typo3Dir(major), 'sources')}`).join('\n')}`;
@@ -70,13 +70,17 @@ function parseColorSchemes(value: string): ColorScheme[] {
   });
 }
 
+const commands = ['new', 'serve', 'shot', 'export', 'smoke', 'port-check', 'catalog'];
+
+const isHelp = (argument: string) => argument === '--help' || argument === '-h';
+
 async function main(argv: string[]): Promise<number> {
   const [command, ...rest] = argv;
   if (command === '--version') {
     console.log(version);
     return 0;
   }
-  if (command === undefined || command === '--help' || command === 'help') {
+  if (command === undefined || ['--help', '-h', 'help'].includes(command) || rest.some(isHelp)) {
     console.log(usage);
     return 0;
   }
@@ -258,8 +262,8 @@ Only keys and identifiers were renamed: rewrite the recipe's labels (module titl
     });
   }
 
-  console.error(`Unknown command: ${command}\n\n${usage}`);
-  return 1;
+  console.error(`Unknown command "${command}". Commands: ${commands.join(', ')}. Run tbp --help.`);
+  return 2;
 }
 
 main(process.argv.slice(2)).then(
@@ -267,7 +271,14 @@ main(process.argv.slice(2)).then(
     process.exitCode = code;
   },
   (error: unknown) => {
-    console.error(error instanceof NoBrowserError ? error.message : `Error: ${(error as Error).message}`);
-    process.exitCode = error instanceof NoBrowserError ? 3 : 1;
+    if (error instanceof NoBrowserError) {
+      console.error(error.message);
+      process.exitCode = 3;
+      return;
+    }
+    // node:util parseArgs: an unknown option, a missing value or a stray positional
+    const usageError = (error as { code?: string }).code?.startsWith('ERR_PARSE_ARGS_') === true;
+    console.error(`Error: ${(error as Error).message}${usageError ? '\nRun tbp --help for the options.' : ''}`);
+    process.exitCode = usageError ? 2 : 1;
   },
 );

@@ -121,7 +121,7 @@ export interface DropDownItemProperties {
 }
 
 /** `DropDownItem`, `DropDownRadio`, `DropDownToggle`, `DropDownDivider` and `DropDownHeader::render()` */
-export function dropDownItem(major: Major, item: DropDownItemProperties, icon: (identifier: string) => string): string {
+function dropDownItem(major: Major, item: DropDownItemProperties, icon: (identifier: string) => string): string {
   if (item.type === 'divider') return '<hr class="dropdown-divider">';
   if (item.type === 'header') return `<h6 class="dropdown-header">${escapeHtml(item.label.trim())}</h6>`;
   // AbstractDropDownItem::getAttributesString()

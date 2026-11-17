@@ -55,6 +55,8 @@ All notable changes to this project are documented in this file. The format foll
 
 ### Changed
 
+- `tbp <command> --help` (and `-h`) prints the help; an unknown command lists the commands and an unknown option points to `--help`, both with exit code 2.
+- The package leaves out the maintainer-only sync code (`dist/sync`).
 - The package ships `docs/assets`, `docs/maintaining.md` and `docs/port-trial.md` (the README links them), and no longer the repository's `AGENTS.md`; the agent rules are `recipes/_project/guide.md`, which `tbp new` writes into every project.
 - `smoke` runs on the module recipe, skips the wizard check when the synced TYPO3 has no `MultiStepWizard` (TYPO3 `main`) and names failed requests and a catalog recorded from another tag.
 - `tbp new` prints the module URL and says that the recipe's labels keep their wording.
@@ -67,6 +69,10 @@ All notable changes to this project are documented in this file. The format foll
 
 ### Fixed
 
+- Fluid-lite escapes variables in `f:if` `then`/`else` and in the `f:be.infobox` message like Fluid; literal text and `f:format.raw` stay raw.
+- Icon markup rejects sizes that `IconSize` doesn't know (an icon request with markup as size was reflected unescaped) and escapes the identifier.
+- `serve` and `export --serve` answer a malformed URL (`%E0`) with 400; the static server crashed on it. The `serve` index page escapes the project name.
+- Exports keep a malformed form body as text like `serve` instead of failing the mock.
 - Module pages and the frame load only the core modules the synced tag ships: one missing head module (e.g. `module-docheader.js` before 14.2) stopped every module script on older minors.
 - The license gate accepts 13.4.0 and 14.0 to 14.2 (`Contrib/` files under their old names, `@ckeditor/*` dependencies of `rte_ckeditor`).
 - The smoke reads the wizard's label source from the manifest (`~labels/` exists from 14.2) and waits for the modal before closing it.

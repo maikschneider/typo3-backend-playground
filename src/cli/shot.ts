@@ -83,7 +83,7 @@ export interface ShotResult {
   errors: string[];
 }
 
-export async function findModule(project: Project, target: string): Promise<Module> {
+async function findModule(project: Project, target: string): Promise<Module> {
   const modules = await project.modules();
   const module = modules.find(
     (candidate) => candidate.identifier === target || candidate.path === target || `/typo3${candidate.path}` === target,
