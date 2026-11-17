@@ -77,6 +77,10 @@ export function adapterFor(major: Major): Adapter {
     htmlAttributes: () => shell.htmlAttributes,
     docHeaderDefaults: (context) => shell.docHeaderDefaults(context),
     moduleLayout: (parts) => shell.moduleLayout(parts),
-    settings: (ajaxUrls) => recordedSettings(major, ajaxUrls),
+    // Core keys its localStorage icon cache by this; the recording holds `{host}` for both majors on one origin.
+    settings: (ajaxUrls) => ({
+      ...recordedSettings(major, ajaxUrls),
+      cache: { iconCacheIdentifier: `tbp-${manifest.typo3}` },
+    }),
   };
 }
