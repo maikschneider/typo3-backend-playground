@@ -5,13 +5,23 @@ name: Pages
 on:
   push:
     branches: [main]
+  # PRs only build, to catch a broken site before it reaches main
+  pull_request:
+    paths:
+      - "site/**"
+      - "docs/assets/**"
+      - "scripts/site.ts"
+      - "examples/showcase/**"
+      - "src/**"
+      - "package.json"
+      - ".github/workflows/pages.yml"
   workflow_dispatch:
 
 permissions:
   contents: read
 
 concurrency:
-  group: pages
+  group: pages-${{ github.ref }}
   cancel-in-progress: false
 
 jobs:
