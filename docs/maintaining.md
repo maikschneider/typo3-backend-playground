@@ -40,6 +40,27 @@ Screenshots, both normalized bodies on a difference and a browser trace of a fai
 
 `docs/port-trial.md` is the manual counterpart: a fresh agent with nothing but the companion skill ports the recipes.
 
+## Screenshots
+
+`npm run docs:shots` builds the CLI and retakes the screenshots of the README and the website in `docs/assets/`: it creates every recipe with `tbp new` in `.cache/docs-shots/`, runs `tbp shot --frame` with the clicks of each use case, and takes the tour slides of `examples/showcase`. Run it after a TYPO3 sync that changes the look, and commit the PNGs. `port-test-real-v14.png` comes from the port test (real TYPO3): the script copies `.cache/port-test/v14-results/module-v14.png` if a port test left it, and `npm run docs:shots -- --port-test` runs `npm run port-test -- 14 --docker --recipes module` first.
+
+## Website
+
+The website is the landing page in `site/` (plain HTML and CSS), the screenshots from `docs/assets/` and the click dummy of `examples/showcase`, exported for TYPO3 13 and 14 below `demo/`. `demo/v13/` and `demo/v14/` start the guided tour on that version (a redirect to `demo/<major>/typo3/?tour=plan-an-event`); `demo/` lists the backend and the tours per version.
+
+```sh
+npm run site -- --serve                                   # build into .cache/site, serve http://127.0.0.1:8080/typo3-backend-playground/
+npm run site -- --base /other-path/ --out _site           # another URL path or output folder
+```
+
+`--base` must be the URL path the site is served from, because the export writes absolute URLs (PLAN.md 11.4). The e2e test `tests/e2e/site/` builds the site below `/typo3-backend-playground/`, checks the landing page's links and runs the tour from `demo/v<major>/` (part of `test:recipes:<major>`).
+
+`.github/workflows/pages.yml` builds the site on every push to `main`, on manual runs and on PRs that touch it, and uploads it as the Pages artifact `github-pages` (`_site/`, with `.nojekyll`). It needs no secrets. The `deploy` job is skipped unless the repository variable `PAGES_ENABLED` is `true`. **Nothing is deployed today**: the repository is private, and where the site goes is Maik's decision. What to switch on per hosting option:
+
+1. **Make this repository public and use GitHub Pages.** Settings → Pages → Source "GitHub Actions"; then set the repository variable `PAGES_ENABLED=true` (Settings → Secrets and variables → Actions → Variables). The job deploys from `main` only. The site is then at `https://maikschneider.github.io/typo3-backend-playground/`, which is the default base. Set the README's "Live demo" link. (With a paid GitHub plan, Pages also works from the private repository; the site itself is public either way.)
+2. **A separate public repository that only receives the built site** (this one stays private). Create e.g. `maikschneider/typo3-backend-playground-site` and enable Pages there with Source "Deploy from a branch" (`gh-pages`, `/`). Set the variable `SITE_BASE` here to that repository's path (`/typo3-backend-playground-site/`), add a deploy key with write access to the site repository as secret, and add a job to `pages.yml` that downloads the artifact, unpacks it and pushes it to that repository's `gh-pages` branch (e.g. `peaceiris/actions-gh-pages` with `external_repository` and `deploy_key`, pinned to a SHA). `.nojekyll` keeps Jekyll from dropping `_playground/`, `_t3/` and `_ext/`. `PAGES_ENABLED` stays unset.
+3. **Another static host** (Netlify, Cloudflare Pages, own server). Set `SITE_BASE` to the path the site lives at (`/` for a domain of its own) and deploy the artifact or `npm run site -- --out _site --base <path>` with the host's CLI or action. The host must serve `index.html` for directory URLs and keep the query string (all common ones do); no rewrites or headers are needed, and `.js` files must be served as JavaScript.
+
 ## Publishing
 
 **Nothing is published without Maik's explicit OK.** Every publish job is switched off: it needs a manual `workflow_dispatch` run on `main`, the repository variable `NPM_PUBLISH_ENABLED=true` (unset, so the jobs are skipped), an approval in the GitHub environment `npm-publish`, and a `package.json` without `"private": true`. All four are missing today.

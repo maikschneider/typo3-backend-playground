@@ -1,57 +1,122 @@
 # typo3-backend-playground
 
-Prototype TYPO3 13 and 14 backend UIs (modules, modals, wizards, web components) with the real compiled core CSS and JavaScript, without PHP at runtime. Prototype files are laid out like an extension, so they copy into a TYPO3 extension unchanged.
+[![CI](https://github.com/maikschneider/typo3-backend-playground/actions/workflows/ci.yml/badge.svg)](https://github.com/maikschneider/typo3-backend-playground/actions/workflows/ci.yml)
 
-> **Status: pre-release.** The package is not published yet. The design and roadmap are in [PLAN.md](PLAN.md).
+**Prototype TYPO3 13 and 14 backend modules with the real core CSS and JavaScript, without PHP.** When the prototype works, its extension folder goes into TYPO3 unchanged.
 
-## Quick start (from a checkout)
+**Live demo:** not online yet. The website with the demo is built by [`pages.yml`](.github/workflows/pages.yml); hosting is still open.
+
+| TYPO3 14 | TYPO3 13 |
+|---|---|
+| ![A multi-step wizard in the TYPO3 14 backend, rendered by the playground](docs/assets/hero-wizard-v14.png) | ![The same wizard in the TYPO3 13 backend](docs/assets/hero-wizard-v13.png) |
+
+> **Status: pre-release.** Not on npm yet. Design and roadmap: [PLAN.md](PLAN.md).
+
+## Who it's for
+
+- **Coding agents** (the main audience): write a module, take a screenshot per TYPO3 version, get a non-zero exit code on any console error. Every project ships an `AGENTS.md`, and a [companion skill](skills/typo3-backend-playground/SKILL.md) covers the rules.
+- **Developers**: try a backend UI in seconds. No DDEV, database or login; the browser reloads on save.
+- **Pitches**: export a click dummy with a guided tour to any static host, before the PHP exists.
+
+## Quick start
+
+Once published, this will start with `npx typo3-backend-playground new demo --recipe wizard --ext acme/demo`. **Until then, run it from a checkout:**
 
 ```sh
+git clone https://github.com/maikschneider/typo3-backend-playground.git
+cd typo3-backend-playground
 npm install
-npm run sync 13 14                      # fetch the pinned TYPO3 tags → dist/typo3/v13, v14
+npm run sync 13 14                      # fetch the pinned TYPO3 13 and 14 assets → dist/typo3/
 npm run build
 npx playwright-core install chromium    # only if no Playwright Chromium is cached yet
 alias tbp="node $PWD/dist/cli/index.js"
 
 cd .. && tbp new demo --recipe wizard --ext acme/demo
 cd demo
-tbp serve                               # http://127.0.0.1:8080/14/typo3/module/web/demo
+tbp serve                               # http://127.0.0.1:8080/14/typo3/module/web/demo, reloads on save
 tbp shot web_demo --click '#open-wizard' --wait '.modal-multi-step-wizard' --typo3 13,14
 tbp port-check                          # does packages/demo run unchanged in TYPO3?
-tbp catalog modal size                  # markup recorded in real TYPO3; --show <id> prints one fragment
 ```
 
-`tbp` is also the bin alias of the installed package. `tbp --help` lists every command and option.
+`tbp --help` lists every command and option. A project holds the extension in `packages/<ext_key>/`, laid out as it will ship, and sample data and AJAX mocks in `playground/`. Recipes for `tbp new`: `wizard`, `module`, `ajax-action` and `lit-element`, each with a `PORTING.md`.
 
-## What you get
+## Use cases
 
-- **Recipes** for `tbp new`: `wizard` (modal → multi-step wizard → AJAX save → notification), `module` (docheader buttons, flash messages, a table, create and delete through modals and AJAX), `ajax-action` (a button per row → `AjaxRequest` with a spinner → notification) and `lit-element` (a lit web component that saves through AJAX). Each has a `PORTING.md`.
-- **`tbp serve`, `tbp shot`**: the module standalone or, with `--frame`, inside the recorded backend frame. `shot` writes one PNG per TYPO3 version and fails on a console error.
-- **`tbp port-check`**: static checks that `packages/` runs unchanged in TYPO3 13 and 14 (imports, routes and mocks, PHP stubs, labels, icons, Fluid arguments per version, frame hacks).
-- **`tbp catalog`**: markup recorded in real TYPO3 13 and 14 (styleguide components, backend frame, docheader), to copy instead of guessing. Needs no project.
-- **`tbp smoke`**: checks the bundled core assets of both versions. Needs no project.
+### Prototype a backend module
 
-Every project gets an `AGENTS.md` with the rules for writing prototypes. The port itself is tested: CI installs every recipe into real TYPO3 13 and 14 and runs it there ([port test](docs/maintaining.md#port-test)).
+`tbp new <dir> --recipe module --ext <vendor/ext_key>`: docheader buttons, flash messages, a table and the page tree. `tbp serve --frame` and `tbp shot <module-id> --frame` show it inside the backend frame recorded in real TYPO3 (topbar, module menu, page tree, deep links).
 
-## Agent skill
+![The module recipe in the TYPO3 14 backend frame](docs/assets/module-v14.png)
 
-The package ships a companion skill for coding agents, `skills/typo3-backend-playground/SKILL.md`: when to use the playground, the recipes, catalog lookup, the version matrix, the verification loop, the porting checklist and pitfalls. Install it by copying the folder into your agent's skills directory, for example:
+### Modals and wizards
 
-```sh
-cp -r skills/typo3-backend-playground ~/.claude/skills/
-```
+Core `Modal` and `MultiStepWizard`, opened in the top frame as in the real backend. `--recipe wizard` goes from the module to a wizard, an AJAX save and a notification; `--recipe module` creates and deletes through modals.
 
-## Backend frame
+![A modal form over the module recipe in TYPO3 13](docs/assets/modal-v13.png)
 
-`tbp serve --frame` and `tbp shot <module-id> --frame --typo3 13,14` open modules inside the backend frame recorded in real TYPO3: topbar, module menu with the prototype's modules, page tree with recorded styleguide pages (override with `playground/page-tree.json`), deep links and browser history. There is no PHP, login or persistence behind it; core modules show placeholders, and live search, context menus and drag/drop are disabled. The project's `AGENTS.md` has the details.
+### AJAX actions
 
-## Click dummies
+`--recipe ajax-action`: a button per row calls a route from `AjaxRoutes.php` with a spinner and a notification. A mock in `playground/mocks/` answers each route: JSON, or JavaScript with state, delays and errors.
 
-`tbp export --base /my-repo/ --out site` turns a prototype into a static site that runs from any static web server, for example GitHub Pages: the backend frame, the module pages and the mocks, answered in the browser, with a small demo state and a "Reset demo" button. Scenarios in `playground/scenarios/` add a guided tour (text and highlight per step, deep link per step), and `tbp shot --scenario <name> --typo3 13,14` turns a tour into one PNG per step. `examples/showcase` is a complete example. The project's `AGENTS.md` has the format.
+![A success notification after an AJAX action in TYPO3 14](docs/assets/ajax-action-v14.png)
 
-## Development
+### Lit elements
 
-Toolchain, TYPO3 sync, snapshot job and catalog, port test and publishing: [docs/maintaining.md](docs/maintaining.md).
+`--recipe lit-element`: a web component with core's `lit` and backend elements from the import map, saving through AJAX.
+
+![A lit checklist with core's progress bar in TYPO3 13](docs/assets/lit-element-v13.png)
+
+### Click dummies with a guided tour
+
+`tbp export --base /my-repo/ --out site` writes a static site for any static host (GitHub Pages, Netlify, `python3 -m http.server`): the backend frame, the module pages and the mocks, answered in the browser, with demo state and a "Reset demo" button. Scenarios in `playground/scenarios/` add a guided tour, and `tbp shot --scenario <name> --typo3 13,14` turns it into slides. [`examples/showcase`](examples/showcase) is a complete example; it is also the live demo.
+
+![The showcase tour at its wizard step in TYPO3 14](docs/assets/tour-v14.png)
+
+### Port to a real extension
+
+`tbp port-check` finds what wouldn't run in TYPO3 (imports, routes and mocks, PHP stubs, labels, icons, Fluid arguments per version) and names file, line and TYPO3 version. Then copy `packages/<ext_key>/` into a TYPO3 project; only the PHP stubs in `Classes/` need real logic, as the recipe's `PORTING.md` describes. CI proves it: the [port test](docs/maintaining.md#port-test) installs every recipe unchanged into real TYPO3 13 and 14 and clicks through it.
+
+![The module recipe installed unchanged in a real TYPO3 14](docs/assets/port-test-real-v14.png)
+
+## For agents
+
+- `tbp shot` exits non-zero on a console error, a failed request or a missing `--wait` selector; `tbp port-check` exits non-zero on errors.
+- `tbp catalog modal size` searches the markup recorded in real TYPO3 13 and 14 (styleguide components, backend frame, docheader); `--show <id>` prints one fragment. Copy instead of guessing.
+- `tbp new` writes an `AGENTS.md` with the rules, the version matrix and the pitfalls into every project.
+- The companion skill ships in the package. Copy it into your agent's skills directory, e.g. `cp -r skills/typo3-backend-playground ~/.claude/skills/`.
+- `tbp smoke` checks the bundled core assets of both versions; `tbp --help` prints where the core TypeScript sources are, to look up APIs.
+
+## How it works
+
+- **Real core assets**: the compiled CSS and JavaScript of the pinned TYPO3 tags, unpatched, synced from the TYPO3 repository.
+- **Import map**: core's and the extension's `JavaScriptModules.php` become the import map, so bare imports such as `@typo3/backend/modal.js` resolve as in TYPO3.
+- **Recorded markup**: a snapshot job records the backend frame, docheader and components in real TYPO3, and contract tests compare the playground with the recording.
+- **Fluid-lite**: a strict Fluid subset renders the templates; it throws on ViewHelper arguments the TYPO3 version doesn't know.
+- **Mocks**: one file per AJAX route in `playground/mocks/` stands in for the PHP controller, and `playground/pages/<module>.json` holds what the controller would assign.
+
+## Supported versions
+
+| | TYPO3 13 | TYPO3 14 |
+|---|---|---|
+| Pinned version | 13.4 LTS | 14.3 |
+| Patch updates | sync bot | sync bot |
+| Theme, font | `auto`, Source Sans | `fresh`, Open Sans |
+| Module parent `web` | Web | alias of Content |
+
+The project `AGENTS.md` has the full version matrix.
+
+## Limits
+
+- No PHP at runtime: controllers are stubs, data is sample data, and there is no login or persistence. Core modules show placeholders; live search, context menus and drag and drop are disabled.
+- FormEngine (record edit forms) comes after 1.0.
+- TYPO3 15 support is open.
+
+## Documentation
+
+- [AGENTS.md](AGENTS.md): the rules for writing prototypes, also written into every project.
+- [Companion skill](skills/typo3-backend-playground/SKILL.md) for coding agents.
+- [docs/maintaining.md](docs/maintaining.md): toolchain, TYPO3 sync, snapshot and catalog, port test, website, publishing.
+- [CHANGELOG.md](CHANGELOG.md)
 
 ## License
 

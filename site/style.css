@@ -1,0 +1,245 @@
+/* Colors after the TYPO3 14 "fresh" backend: dark purple chrome, TYPO3 orange as accent. */
+:root {
+  --ink: #1d1a2b;
+  --muted: #5d5970;
+  --chrome: #241d3d;
+  --chrome-text: #f4f2fa;
+  --accent: #ff8700;
+  --accent-ink: #1d1a2b;
+  --surface: #ffffff;
+  --page: #f6f5f9;
+  --line: #e2e0ea;
+  --radius: 8px;
+  color-scheme: light;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font:
+    17px / 1.6 system-ui,
+    -apple-system,
+    "Segoe UI",
+    Roboto,
+    "Open Sans",
+    sans-serif;
+  color: var(--ink);
+  background: var(--page);
+}
+
+.wrap {
+  max-width: 72rem;
+  margin: 0 auto;
+  padding: 0 1.25rem;
+}
+
+h1,
+h2,
+h3 {
+  line-height: 1.2;
+}
+
+h2 {
+  margin: 3.5rem 0 1rem;
+  font-size: 1.75rem;
+}
+
+h3 {
+  margin: 0 0 0.4rem;
+  font-size: 1.1rem;
+}
+
+a {
+  color: #4b3bb0;
+}
+
+code {
+  font:
+    0.9em ui-monospace,
+    SFMono-Regular,
+    Menlo,
+    Consolas,
+    monospace;
+  background: #ebe9f2;
+  padding: 0.1em 0.3em;
+  border-radius: 4px;
+}
+
+pre {
+  overflow-x: auto;
+  padding: 1rem 1.25rem;
+  background: var(--chrome);
+  color: var(--chrome-text);
+  border-radius: var(--radius);
+  line-height: 1.5;
+}
+
+pre code {
+  background: none;
+  padding: 0;
+  font-size: 0.85rem;
+}
+
+img {
+  display: block;
+  max-width: 100%;
+  height: auto;
+}
+
+.hero {
+  background: var(--chrome);
+  color: var(--chrome-text);
+  padding: 3.5rem 0 3rem;
+}
+
+.hero h1 {
+  font-size: clamp(2rem, 5vw, 3.2rem);
+  margin: 0.25rem 0 1rem;
+  max-width: 22ch;
+}
+
+.hero .lead {
+  font-size: 1.2rem;
+  max-width: 46rem;
+  color: #d9d5ea;
+}
+
+.eyebrow {
+  margin: 0;
+  color: var(--accent);
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  font-size: 0.85rem;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin: 2rem 0;
+}
+
+.button {
+  display: inline-block;
+  padding: 0.65rem 1.1rem;
+  border-radius: var(--radius);
+  border: 1px solid #6c6290;
+  color: var(--chrome-text);
+  text-decoration: none;
+  font-weight: 600;
+}
+
+.button.primary {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--accent-ink);
+}
+
+.button.ghost {
+  border-color: transparent;
+  text-decoration: underline;
+}
+
+.button:hover,
+.button:focus-visible {
+  filter: brightness(1.1);
+}
+
+.pair {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(20rem, 1fr));
+  gap: 1.25rem;
+}
+
+.pair figure,
+.card {
+  margin: 0;
+}
+
+.pair img {
+  border-radius: var(--radius);
+  box-shadow: 0 10px 30px rgb(0 0 0 / 0.35);
+}
+
+.pair figcaption {
+  margin-top: 0.5rem;
+  font-size: 0.9rem;
+  color: #b9b3d1;
+}
+
+.cards {
+  display: grid;
+  gap: 1.25rem;
+}
+
+.cards.three {
+  grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr));
+}
+
+.cards.two {
+  grid-template-columns: repeat(auto-fit, minmax(22rem, 1fr));
+}
+
+.card {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 1.25rem;
+}
+
+.card p {
+  margin: 0;
+  color: var(--muted);
+}
+
+figure.card {
+  padding: 0;
+  overflow: hidden;
+}
+
+figure.card img {
+  border-bottom: 1px solid var(--line);
+}
+
+figure.card figcaption {
+  padding: 1rem 1.25rem 1.25rem;
+}
+
+.note {
+  color: var(--muted);
+}
+
+ul.checks {
+  list-style: none;
+  padding: 0;
+}
+
+ul.checks li {
+  padding-left: 1.75rem;
+  margin-bottom: 0.75rem;
+  position: relative;
+}
+
+ul.checks li::before {
+  content: "✓";
+  position: absolute;
+  left: 0;
+  color: var(--accent);
+  font-weight: 700;
+}
+
+footer {
+  margin-top: 4rem;
+  padding: 2rem 0;
+  background: var(--chrome);
+  color: #b9b3d1;
+  font-size: 0.9rem;
+}
+
+footer a {
+  color: var(--chrome-text);
+}
