@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>typo3-backend-playground: prototype TYPO3 backend modules without PHP</title>
+<meta name="description" content="Prototype TYPO3 13 and 14 backend modules with the real core CSS and JavaScript, without PHP. Port the result into an extension unchanged.">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="hero">
+  <div class="wrap">
+    <p class="eyebrow">TYPO3 13 LTS · TYPO3 14</p>
+    <h1>Prototype TYPO3 backend modules without PHP.</h1>
+    <p class="lead">Modules, modals, wizards and web components with the real compiled core CSS and JavaScript. When the prototype works, the extension folder goes into TYPO3 unchanged.</p>
+    <p class="actions">
+      <a class="button primary" href="demo/v14/">Live demo: TYPO3 14</a>
+      <a class="button" href="demo/v13/">Live demo: TYPO3 13</a>
+      <a class="button ghost" href="https://github.com/maikschneider/typo3-backend-playground">GitHub</a>
+    </p>
+    <div class="pair">
+      <figure><img src="assets/hero-wizard-v14.png" alt="A multi-step wizard in the TYPO3 14 backend frame, rendered by the playground" width="1400" height="900"><figcaption>TYPO3 14</figcaption></figure>
+      <figure><img src="assets/hero-wizard-v13.png" alt="The same wizard in the TYPO3 13 backend frame" width="1400" height="900"><figcaption>TYPO3 13</figcaption></figure>
+    </div>
+  </div>
+</header>
+
+<main>
+  <section class="wrap">
+    <h2>Who it is for</h2>
+    <div class="cards three">
+      <div class="card"><h3>Coding agents</h3><p>An agent writes the module, takes a screenshot per TYPO3 version and gets a non-zero exit code on any console error. Every project ships an <code>AGENTS.md</code>, and a companion skill covers the rules.</p></div>
+      <div class="card"><h3>Developers</h3><p>Try a backend UI in seconds: no DDEV, no database, no login. Live reload on save, and markup recorded in real TYPO3 to copy from.</p></div>
+      <div class="card"><h3>Pitches</h3><p>Export a click dummy with a guided tour to any static host, before the PHP exists. Viewers need nothing but a browser.</p></div>
+    </div>
+  </section>
+
+  <section class="wrap">
+    <h2>What you can build</h2>
+    <div class="cards two">
+      <figure class="card"><img src="assets/module-v14.png" alt="A backend module with docheader buttons, flash messages and a table" loading="lazy" width="1400" height="900"><figcaption><h3>Backend modules</h3><p>Docheader buttons, flash messages, tables and the page tree, as in a real Extbase or plain controller module.</p></figcaption></figure>
+      <figure class="card"><img src="assets/modal-v13.png" alt="A modal form over a backend module in TYPO3 13" loading="lazy" width="1400" height="900"><figcaption><h3>Modals and wizards</h3><p>Core <code>Modal</code> and <code>MultiStepWizard</code>, opened in the top frame like in the real backend.</p></figcaption></figure>
+      <figure class="card"><img src="assets/ajax-action-v14.png" alt="A table with a success notification after an AJAX action" loading="lazy" width="1400" height="900"><figcaption><h3>AJAX actions</h3><p>Routes from <code>AjaxRoutes.php</code>, answered by JSON or JavaScript mocks with delays and errors.</p></figcaption></figure>
+      <figure class="card"><img src="assets/lit-element-v13.png" alt="A lit web component checklist with a progress bar" loading="lazy" width="1400" height="900"><figcaption><h3>Lit elements</h3><p>Web components with core's <code>lit</code> and backend elements from the import map.</p></figcaption></figure>
+      <figure class="card"><img src="assets/tour-v14.png" alt="A guided tour overlay over the wizard of the showcase click dummy" loading="lazy" width="1400" height="900"><figcaption><h3>Click dummies</h3><p><code>tbp export</code> writes a static site with demo state and a guided tour. <a href="demo/v14/">Try it.</a></p></figcaption></figure>
+      <figure class="card"><img src="assets/port-test-real-v14.png" alt="The ported module running in a real TYPO3 14 installation" loading="lazy" width="1400" height="900"><figcaption><h3>Port to TYPO3</h3><p><code>tbp port-check</code> finds what wouldn't run in TYPO3. CI installs every recipe into real TYPO3 13 and 14 and clicks through it (above: real TYPO3 14).</p></figcaption></figure>
+    </div>
+  </section>
+
+  <section class="wrap">
+    <h2>Quick start</h2>
+    <p class="note">Not on npm yet. Until it is, run it from a checkout:</p>
+<pre><code>git clone https://github.com/maikschneider/typo3-backend-playground.git
+cd typo3-backend-playground
+npm install
+npm run sync 13 14        # fetch the pinned TYPO3 13 and 14 assets
+npm run build
+alias tbp="node $PWD/dist/cli/index.js"
+
+cd .. &amp;&amp; tbp new demo --recipe wizard --ext acme/demo
+cd demo
+tbp serve                 # http://127.0.0.1:8080/14/typo3/module/web/demo
+tbp shot web_demo --click '#open-wizard' --typo3 13,14
+tbp port-check</code></pre>
+  </section>
+
+  <section class="wrap">
+    <h2>Built for agents</h2>
+    <ul class="checks">
+      <li><strong>Exit codes, not eyeballs.</strong> <code>tbp shot</code> fails on console errors, failed requests and missing selectors; <code>tbp port-check</code> names file, line and TYPO3 version.</li>
+      <li><strong>Copy, don't guess.</strong> <code>tbp catalog modal size</code> searches markup recorded in real TYPO3 13 and 14.</li>
+      <li><strong>Rules in the project.</strong> <code>tbp new</code> writes an <code>AGENTS.md</code> with the version matrix and pitfalls; the package ships a companion skill.</li>
+      <li><strong>Core sources included.</strong> The TypeScript sources of both versions are next to the compiled assets, to look up APIs.</li>
+    </ul>
+  </section>
+
+  <section class="wrap">
+    <h2>How it works</h2>
+    <ul>
+      <li><strong>Real core assets:</strong> the compiled CSS and JavaScript of pinned TYPO3 13.4 and 14.3 tags, unpatched.</li>
+      <li><strong>Import map:</strong> core's and the extension's <code>JavaScriptModules.php</code> become the import map, so bare imports like <code>@typo3/backend/modal.js</code> work.</li>
+      <li><strong>Recorded markup:</strong> backend frame, docheader and components are recorded from real TYPO3 and checked against it in CI.</li>
+      <li><strong>Fluid-lite:</strong> a strict Fluid subset renders the templates and throws on ViewHelper arguments the TYPO3 version doesn't know.</li>
+      <li><strong>Mocks:</strong> one JSON or JavaScript file per AJAX route stands in for the PHP controller.</li>
+    </ul>
+  </section>
+
+  <section class="wrap">
+    <h2>Limits</h2>
+    <p>No PHP runs: controllers are stubs, data is sample data, and core modules show placeholders. FormEngine (record edit forms) comes after 1.0. TYPO3 15 support is open.</p>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <p>GPL-2.0-or-later. The demo bundles TYPO3 core assets (GPL-2.0-or-later) and third-party libraries, see <a href="demo/_t3/14/THIRD-PARTY-NOTICES.md">notices for 14</a> and <a href="demo/_t3/13/THIRD-PARTY-NOTICES.md">for 13</a>. TYPO3 is a trademark of the TYPO3 Association; this project is not affiliated with it.</p>
+  </div>
+</footer>
+</body>
+</html>
