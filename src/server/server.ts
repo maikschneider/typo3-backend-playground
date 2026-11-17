@@ -7,8 +7,10 @@ import { isMajor, type Major, typo3Dir } from '../paths.ts';
 import { findLabelDomains, labelModule } from '../project/label-domains.ts';
 import type { Project } from '../project/project.ts';
 import { readXlf } from '../project/xlf.ts';
+import { iconRequest } from '../shell/icon-registry.ts';
 import { coreAjaxResponse, frameModel, renderFrame, startModule, systemInformationMenu } from './frame.ts';
-import { type MockRequest, runMock } from './mocks.ts';
+import { type DemoState, mockBody } from './mock-response.ts';
+import { initialState, type MockRequest, runMock } from './mocks.ts';
 import { pageContext, renderModulePage, renderPlaceholderPage } from './module-page.ts';
 
 const mimeTypes: Record<string, string> = {
@@ -93,6 +95,12 @@ const reloadClient = `new EventSource('/_playground/events').addEventListener('r
 
 export async function startServer(project: Project, options: ServerOptions): Promise<PlaygroundServer> {
   const clients = new Set<ServerResponse>();
+  // The demo state of each TYPO3 version lives until the server stops (PLAN.md 11.7)
+  const states = new Map<Major, DemoState>();
+  const state = (major: Major) => {
+    if (!states.has(major)) states.set(major, initialState(project.root));
+    return states.get(major) as DemoState;
+  };
   const watcher = options.dev
     ? watch(project.root, { recursive: true }, (_event, file) => {
         if (file && /(^|[/\\])(node_modules|shots|\.git)([/\\]|$)/.test(file)) return;
@@ -158,7 +166,7 @@ export async function startServer(project: Project, options: ServerOptions): Pro
       query: Object.fromEntries(url.searchParams),
       body,
     };
-    const mock = await runMock(project.root, route.identifier, mockRequest);
+    const mock = await runMock(project.root, route.identifier, mockRequest, state(major));
     if (mock === null) {
       options.log(`warning: no mock for ${route.identifier}: create playground/mocks/${route.identifier}.json`);
       send(response, 501, 'application/json', JSON.stringify({ error: `no mock for ${route.identifier}` }));
@@ -166,23 +174,16 @@ export async function startServer(project: Project, options: ServerOptions): Pro
     }
     if (mock.delay > 0) await new Promise((done) => setTimeout(done, mock.delay));
     response.writeHead(mock.status, { 'content-type': 'application/json; charset=utf-8', ...mock.headers });
-    response.end(typeof mock.body === 'string' ? mock.body : JSON.stringify(mock.body));
+    response.end(mockBody(mock));
   }
 
   async function coreAjaxRoute(major: Major, identifier: string, url: URL, body: unknown, response: ServerResponse) {
     if (identifier === 'icons') {
-      const raw = url.searchParams.get('icon') ?? (body as { icon?: string } | null)?.icon;
-      const [icon = '', size = 'small', overlay = null, state = 'default'] = JSON.parse(raw ?? '[]') as (
-        | string
-        | null
-      )[];
-      const context = await pageContext(project, major);
-      send(
-        response,
-        200,
-        'text/html; charset=utf-8',
-        context.icons.markup(icon ?? '', size || 'small', overlay || null, state || 'default', null),
+      const [icon, size, overlay, state] = iconRequest(
+        url.searchParams.get('icon') ?? (body as { icon?: string } | null)?.icon,
       );
+      const context = await pageContext(project, major);
+      send(response, 200, 'text/html; charset=utf-8', context.icons.markup(icon, size, overlay, state, null));
       return;
     }
     if (identifier === 'usersettings_process') {
