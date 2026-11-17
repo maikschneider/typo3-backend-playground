@@ -1,0 +1,7 @@
+{
+  "template": "../../../../recipes/wizard/packages/wizard_demo/Resources/Private/Templates/Wizard/Index.html",
+  "variables": "../../../../recipes/wizard/playground/pages/web_wizarddemo.json",
+  "labels": {
+    "EXT:wizard_demo/Resources/Private/Language/locallang.xlf": "../../../../recipes/wizard/packages/wizard_demo/Resources/Private/Language/locallang.xlf"
+  }
+}

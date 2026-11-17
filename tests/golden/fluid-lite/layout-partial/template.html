@@ -1,0 +1,27 @@
+<html
+    xmlns:f="http://typo3.org/ns/TYPO3/CMS/Fluid/ViewHelpers"
+    xmlns:be="http://typo3.org/ns/TYPO3/CMS/Backend/ViewHelpers"
+    data-namespace-typo3-fluid="true"
+>
+<f:layout name="Default" />
+
+This text is outside every section and never rendered.
+
+<f:section name="Header">
+    <h1>{title}</h1>
+</f:section>
+
+<f:section name="Main">
+    <f:be.infobox title="Heads up" state="1">Check <strong>{records -> f:count()}</strong> records.</f:be.infobox>
+    <table class="table">
+        <f:for each="{records}" as="record" iteration="i">
+            <f:render partial="Row" arguments="{record: record, odd: i.isOdd}" />
+        </f:for>
+    </table>
+    <f:render section="Footer" arguments="{count: 2}" />
+</f:section>
+
+<f:section name="Footer">
+    <p>{count} rows, mode "{settings.mode}", title "{title}"</p>
+</f:section>
+</html>

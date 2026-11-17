@@ -1,0 +1,86 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<xliff version="1.2" xmlns="urn:oasis:names:tc:xliff:document:1.2">
+	<file source-language="en" datatype="plaintext" original="EXT:wizard_demo/Resources/Private/Language/locallang.xlf" date="2026-01-01T00:00:00Z" product-name="wizard_demo">
+		<header/>
+		<body>
+			<trans-unit id="heading" resname="heading">
+				<source>Campaign wizard</source>
+			</trans-unit>
+			<trans-unit id="intro" resname="intro">
+				<source>Set up a campaign in three steps. The result is saved through an AJAX route.</source>
+			</trans-unit>
+			<trans-unit id="button.start" resname="button.start">
+				<source>Start wizard</source>
+			</trans-unit>
+			<trans-unit id="button.reset" resname="button.reset">
+				<source>Reset settings</source>
+			</trans-unit>
+			<trans-unit id="recent.heading" resname="recent.heading">
+				<source>Recent runs</source>
+			</trans-unit>
+			<trans-unit id="recent.notified" resname="recent.notified">
+				<source>Editors notified</source>
+			</trans-unit>
+			<trans-unit id="recent.empty" resname="recent.empty">
+				<source>No runs yet.</source>
+			</trans-unit>
+			<trans-unit id="wizard_demo.step.name" resname="wizard_demo.step.name">
+				<source>Name</source>
+			</trans-unit>
+			<trans-unit id="wizard_demo.step.name.title" resname="wizard_demo.step.name.title">
+				<source>Name the campaign</source>
+			</trans-unit>
+			<trans-unit id="wizard_demo.field.title" resname="wizard_demo.field.title">
+				<source>Campaign title</source>
+			</trans-unit>
+			<trans-unit id="wizard_demo.step.options" resname="wizard_demo.step.options">
+				<source>Options</source>
+			</trans-unit>
+			<trans-unit id="wizard_demo.step.options.title" resname="wizard_demo.step.options.title">
+				<source>Choose options</source>
+			</trans-unit>
+			<trans-unit id="wizard_demo.field.notify" resname="wizard_demo.field.notify">
+				<source>Notify editors when the campaign starts</source>
+			</trans-unit>
+			<trans-unit id="wizard_demo.step.summary" resname="wizard_demo.step.summary">
+				<source>Summary</source>
+			</trans-unit>
+			<trans-unit id="wizard_demo.step.summary.title" resname="wizard_demo.step.summary.title">
+				<source>Check and save</source>
+			</trans-unit>
+			<trans-unit id="wizard_demo.summary.untitled" resname="wizard_demo.summary.untitled">
+				<source>(untitled)</source>
+			</trans-unit>
+			<trans-unit id="wizard_demo.summary.notify.yes" resname="wizard_demo.summary.notify.yes">
+				<source>Editors will be notified.</source>
+			</trans-unit>
+			<trans-unit id="wizard_demo.summary.notify.no" resname="wizard_demo.summary.notify.no">
+				<source>Nobody will be notified.</source>
+			</trans-unit>
+			<trans-unit id="wizard_demo.saved.title" resname="wizard_demo.saved.title">
+				<source>Campaign saved</source>
+			</trans-unit>
+			<trans-unit id="wizard_demo.saved.message" resname="wizard_demo.saved.message">
+				<source>"%s" is ready.</source>
+			</trans-unit>
+			<trans-unit id="wizard_demo.failed.title" resname="wizard_demo.failed.title">
+				<source>Saving failed</source>
+			</trans-unit>
+			<trans-unit id="wizard_demo.reset.title" resname="wizard_demo.reset.title">
+				<source>Reset all settings?</source>
+			</trans-unit>
+			<trans-unit id="wizard_demo.reset.message" resname="wizard_demo.reset.message">
+				<source>This discards the saved campaign settings.</source>
+			</trans-unit>
+			<trans-unit id="wizard_demo.reset.cancel" resname="wizard_demo.reset.cancel">
+				<source>Cancel</source>
+			</trans-unit>
+			<trans-unit id="wizard_demo.reset.confirm" resname="wizard_demo.reset.confirm">
+				<source>Reset</source>
+			</trans-unit>
+			<trans-unit id="wizard_demo.reset.done" resname="wizard_demo.reset.done">
+				<source>Settings were reset.</source>
+			</trans-unit>
+		</body>
+	</file>
+</xliff>

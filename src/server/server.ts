@@ -1,0 +1,246 @@
+import { createReadStream, existsSync, statSync, watch } from 'node:fs';
+import { createServer, type IncomingMessage, type ServerResponse } from 'node:http';
+import type { AddressInfo } from 'node:net';
+import { extname, join, resolve, sep } from 'node:path';
+import { adapterFor } from '../adapters/index.ts';
+import { isMajor, type Major, typo3Dir } from '../paths.ts';
+import { findLabelDomains, labelModule } from '../project/label-domains.ts';
+import type { Project } from '../project/project.ts';
+import { readXlf } from '../project/xlf.ts';
+import { type MockRequest, runMock } from './mocks.ts';
+import { pageContext, renderModulePage } from './module-page.ts';
+
+const mimeTypes: Record<string, string> = {
+  '.js': 'text/javascript; charset=utf-8',
+  '.mjs': 'text/javascript; charset=utf-8',
+  '.css': 'text/css; charset=utf-8',
+  '.json': 'application/json; charset=utf-8',
+  '.svg': 'image/svg+xml',
+  '.png': 'image/png',
+  '.gif': 'image/gif',
+  '.jpg': 'image/jpeg',
+  '.webp': 'image/webp',
+  '.woff': 'font/woff',
+  '.woff2': 'font/woff2',
+  '.ttf': 'font/ttf',
+  '.html': 'text/html; charset=utf-8',
+  '.map': 'application/json',
+};
+
+export interface ServerOptions {
+  port: number;
+  host: string;
+  /** Inject the reload client and watch the project (serve). */
+  dev: boolean;
+  log: (message: string) => void;
+}
+
+export interface PlaygroundServer {
+  url: string;
+  close(): Promise<void>;
+}
+
+class HttpError extends Error {
+  readonly status: number;
+  constructor(status: number, message: string) {
+    super(message);
+    this.status = status;
+  }
+}
+
+/** Serves a file below `root`; requests escaping `root` are not found. */
+function sendFile(response: ServerResponse, root: string, relativePath: string): void {
+  const file = resolve(root, `.${sep}${relativePath}`);
+  if (!file.startsWith(resolve(root) + sep) || !existsSync(file) || !statSync(file).isFile()) {
+    throw new HttpError(404, `Not found: ${relativePath}`);
+  }
+  response.writeHead(200, { 'content-type': mimeTypes[extname(file)] ?? 'application/octet-stream' });
+  createReadStream(file).pipe(response);
+}
+
+function send(response: ServerResponse, status: number, type: string, body: string): void {
+  response.writeHead(status, { 'content-type': type, 'cache-control': 'no-store' });
+  response.end(body);
+}
+
+async function readBody(request: IncomingMessage): Promise<unknown> {
+  const chunks: Buffer[] = [];
+  for await (const chunk of request) chunks.push(chunk as Buffer);
+  if (chunks.length === 0) return null;
+  const raw = Buffer.concat(chunks);
+  const type = request.headers['content-type'] ?? '';
+  if (type.includes('application/json')) return JSON.parse(raw.toString('utf8'));
+  if (type.includes('application/x-www-form-urlencoded') || type.includes('multipart/form-data')) {
+    const form = await new Request('http://playground/', {
+      method: 'POST',
+      headers: { 'content-type': type },
+      body: raw,
+    })
+      .formData()
+      .catch(() => null);
+    if (form) return Object.fromEntries([...form.entries()].map(([key, value]) => [key, String(value)]));
+  }
+  return raw.toString('utf8');
+}
+
+const reloadClient = `new EventSource('/_playground/events').addEventListener('reload', () => location.reload());\n`;
+
+export async function startServer(project: Project, options: ServerOptions): Promise<PlaygroundServer> {
+  const clients = new Set<ServerResponse>();
+  const watcher = options.dev
+    ? watch(project.root, { recursive: true }, (_event, file) => {
+        if (file && /(^|[/\\])(node_modules|shots|\.git)([/\\]|$)/.test(file)) return;
+        for (const client of clients) client.write('event: reload\ndata: {}\n\n');
+      })
+    : null;
+
+  async function moduleRoute(major: Major, path: string, response: ServerResponse): Promise<void> {
+    const modules = await project.modules();
+    const module = modules.find((candidate) => candidate.path.replace(/\/$/, '') === path.replace(/\/$/, ''));
+    if (!module) throw new HttpError(404, `No module with path ${path} in Configuration/Backend/Modules.php`);
+    const page = await renderModulePage(await pageContext(project, major), module, { dev: options.dev });
+    for (const warning of page.warnings) options.log(`warning (TYPO3 ${major}): ${warning}`);
+    if (page.unsupported.length > 0) {
+      options.log(`info (TYPO3 ${major}): Fluid-lite doesn't render ${page.unsupported.join(', ')}`);
+    }
+    send(response, 200, 'text/html; charset=utf-8', page.html);
+  }
+
+  async function ajaxRoute(major: Major, path: string, request: IncomingMessage, response: ServerResponse) {
+    const url = new URL(request.url ?? '/', 'http://playground');
+    const body = await readBody(request);
+    if (path === '/_core/icons') {
+      const raw = url.searchParams.get('icon') ?? (body as { icon?: string } | null)?.icon;
+      const [identifier = '', size = 'small', overlay = null, state = 'default'] = JSON.parse(raw ?? '[]') as (
+        | string
+        | null
+      )[];
+      const context = await pageContext(project, major);
+      send(
+        response,
+        200,
+        'text/html; charset=utf-8',
+        context.icons.markup(identifier ?? '', size || 'small', overlay || null, state || 'default', null),
+      );
+      return;
+    }
+    if (path === '/_core/usersettings_process') {
+      send(response, 200, 'application/json', '{}');
+      return;
+    }
+    const route = (await project.ajaxRoutes()).find((candidate) => candidate.path === path);
+    if (!route) throw new HttpError(404, `No AJAX route with path ${path} in Configuration/Backend/AjaxRoutes.php`);
+    const mockRequest: MockRequest = {
+      method: request.method ?? 'GET',
+      url: url.pathname + url.search,
+      query: Object.fromEntries(url.searchParams),
+      body,
+    };
+    const mock = await runMock(project.root, route.identifier, mockRequest);
+    if (mock === null) {
+      options.log(`warning: no mock for ${route.identifier}: create playground/mocks/${route.identifier}.json`);
+      send(response, 501, 'application/json', JSON.stringify({ error: `no mock for ${route.identifier}` }));
+      return;
+    }
+    if (mock.delay > 0) await new Promise((done) => setTimeout(done, mock.delay));
+    response.writeHead(mock.status, { 'content-type': 'application/json; charset=utf-8', ...mock.headers });
+    response.end(typeof mock.body === 'string' ? mock.body : JSON.stringify(mock.body));
+  }
+
+  async function labelsRoute(major: Major, domain: string, response: ServerResponse) {
+    const extKey = domain.split('.')[0] ?? '';
+    const extension = (await project.extensions()).find((candidate) => candidate.extKey === extKey);
+    if (extension) {
+      const file = findLabelDomains(extension.dir, extKey).get(domain);
+      if (!file) throw new HttpError(404, `No label file for domain ${domain} in ${extension.dir}`);
+      send(response, 200, 'text/javascript; charset=utf-8', labelModule(readXlf(join(extension.dir, file))));
+      return;
+    }
+    sendFile(response, join(typo3Dir(major), 'labels'), `${domain}.js`);
+  }
+
+  async function indexPage(response: ServerResponse) {
+    const config = project.config();
+    const modules = await project.modules();
+    const links = config.typo3
+      .map(
+        (major) =>
+          `<h2>TYPO3 ${adapterFor(major).manifest.typo3}</h2><ul>${modules
+            .map((module) => `<li><a href="/${major}/typo3${module.path}">${module.identifier}</a></li>`)
+            .join('')}</ul>`,
+      )
+      .join('');
+    send(response, 200, 'text/html; charset=utf-8', `<!DOCTYPE html><title>${config.name}</title>${links}`);
+  }
+
+  async function handle(request: IncomingMessage, response: ServerResponse): Promise<void> {
+    const url = new URL(request.url ?? '/', 'http://playground');
+    const path = decodeURIComponent(url.pathname);
+    if (path === '/') return indexPage(response);
+    if (path === '/_playground/reload.js') return send(response, 200, 'text/javascript', reloadClient);
+    if (path === '/_playground/events') {
+      response.writeHead(200, { 'content-type': 'text/event-stream', 'cache-control': 'no-store' });
+      response.write(': connected\n\n');
+      clients.add(response);
+      request.on('close', () => clients.delete(response));
+      return;
+    }
+    const asset = /^\/_t3\/(\d+)\/(public|labels)\/(.+)$/.exec(path);
+    if (asset) {
+      const major = Number(asset[1]);
+      if (!isMajor(major)) throw new HttpError(404, `TYPO3 ${asset[1]} is not bundled`);
+      if (asset[2] === 'labels') return labelsRoute(major, (asset[3] ?? '').replace(/\.js$/, ''), response);
+      return sendFile(response, join(typo3Dir(major), 'public'), asset[3] ?? '');
+    }
+    const ext = /^\/_ext\/([a-z0-9_]+)\/(.+)$/.exec(path);
+    if (ext) {
+      const extension = (await project.extensions()).find((candidate) => candidate.extKey === ext[1]);
+      if (!extension) throw new HttpError(404, `Unknown extension ${ext[1]}`);
+      return sendFile(response, join(extension.dir, 'Resources/Public'), ext[2] ?? '');
+    }
+    const backend = /^\/(\d+)\/typo3(\/.*)$/.exec(path);
+    if (backend) {
+      const major = Number(backend[1]);
+      if (!isMajor(major) || !project.config().typo3.includes(major)) {
+        throw new HttpError(404, `TYPO3 ${backend[1]} is not in playground.json "typo3"`);
+      }
+      const route = backend[2] ?? '/';
+      if (route.startsWith('/ajax/')) return ajaxRoute(major, route.slice('/ajax'.length), request, response);
+      if (route.startsWith('/module/')) return moduleRoute(major, route, response);
+    }
+    throw new HttpError(404, `Not found: ${path}`);
+  }
+
+  const server = createServer((request, response) => {
+    handle(request, response).catch((error: unknown) => {
+      const status = error instanceof HttpError ? error.status : 500;
+      const message = error instanceof Error ? error.message : String(error);
+      if (status >= 500) options.log(`error: ${message}`);
+      if (!response.headersSent) {
+        send(
+          response,
+          status,
+          'text/html; charset=utf-8',
+          `<!DOCTYPE html><title>${status}</title><pre>${message.replaceAll('&', '&amp;').replaceAll('<', '&lt;')}</pre>`,
+        );
+      } else {
+        response.end();
+      }
+    });
+  });
+  await new Promise<void>((done, fail) => {
+    server.once('error', fail);
+    server.listen(options.port, options.host, () => done());
+  });
+  const { port } = server.address() as AddressInfo;
+  return {
+    url: `http://${options.host}:${port}`,
+    close: () =>
+      new Promise((done) => {
+        watcher?.close();
+        for (const client of clients) client.end();
+        server.closeAllConnections();
+        server.close(() => done());
+      }),
+  };
+}
