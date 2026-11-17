@@ -4,8 +4,11 @@
 const categories = ['conference', 'workshop', 'meetup'];
 const titleMaxLength = 100;
 
-const isDate = (value) =>
-  /^\d{4}-\d{2}-\d{2}$/.test(value) && new Date(`${value}T00:00:00Z`).toISOString().startsWith(value);
+// Rejects calendar overflows like 2027-02-30 (Date rolls them over) and out-of-range parts (Invalid Date)
+const isDate = (value) => {
+  const date = new Date(`${value}T00:00:00Z`);
+  return /^\d{4}-\d{2}-\d{2}$/.test(value) && !Number.isNaN(date.getTime()) && date.toISOString().startsWith(value);
+};
 
 export default (request, state) => {
   const event = {

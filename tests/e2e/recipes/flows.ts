@@ -118,6 +118,11 @@ export const flows: Record<Recipe, (context: FlowContext) => Promise<void>> = {
     });
     assert.equal(rejected.status(), 400);
     assert.deepEqual(await rejected.json(), { success: false, errors: ['title', 'date', 'category'] });
+    const outOfRange = await page.request.post(url.href, {
+      form: { title: 'Summer party', date: '2027-13-45', category: 'meetup', published: '0' },
+    });
+    assert.equal(outOfRange.status(), 400);
+    assert.deepEqual(await outOfRange.json(), { success: false, errors: ['date'] });
     assert.equal(await rows.count(), 3);
   },
 
