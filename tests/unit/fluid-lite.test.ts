@@ -96,6 +96,20 @@ describe('Fluid-lite output and escaping', () => {
     assert.equal(render('<f:format.raw value="{value}" />', variables), variables.value);
   });
 
+  it('escapes variables in f:if then/else and the infobox message like Fluid, and keeps literals and raw', () => {
+    const variables = { value: '"><img src=x>', yes: true, no: false };
+    const escaped = '&quot;&gt;&lt;img src=x&gt;';
+    assert.equal(render('<f:if condition="{yes}" then="{value}" />', variables), escaped);
+    assert.equal(render('<f:if condition="{no}" else="<b>{value}</b>" />', variables), `<b>${escaped}</b>`);
+    assert.equal(render('{f:if(condition: yes, then: value)}', variables), escaped);
+    assert.equal(render("{f:if(condition: yes, then: '<b>')}", variables), '<b>');
+    assert.equal(render('<f:if condition="{yes}" then="{value -> f:format.raw()}" />', variables), variables.value);
+    assert.match(
+      render('<f:be.infobox title="{value}" message="{value}" disableIcon="1" />', variables),
+      new RegExp(`callout-title">${escaped}</div><div class="callout-body">${escaped}</div>`),
+    );
+  });
+
   it('reads object paths, numeric indexes and casts like PHP', () => {
     const variables = { a: { b: ['x', 'y'] }, yes: true, no: false, nothing: null, list: [1] };
     assert.equal(render('{a.b.1}|{yes}|{no}|{nothing}|{missing.deep}', variables), 'y|1|||');
