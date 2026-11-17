@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<xliff version="1.2" xmlns="urn:oasis:names:tc:xliff:document:1.2">
+	<file source-language="en" datatype="plaintext" original="EXT:rating_demo/Resources/Private/Language/locallang_db.xlf" date="2026-01-01T00:00:00Z" product-name="rating_demo">
+		<header/>
+		<body>
+			<trans-unit id="product" resname="product">
+				<source>Product</source>
+			</trans-unit>
+			<trans-unit id="tab.general" resname="tab.general">
+				<source>General</source>
+			</trans-unit>
+			<trans-unit id="tab.details" resname="tab.details">
+				<source>Details</source>
+			</trans-unit>
+			<trans-unit id="product.title" resname="product.title">
+				<source>Title</source>
+			</trans-unit>
+			<trans-unit id="product.rating" resname="product.rating">
+				<source>Rating</source>
+			</trans-unit>
+			<trans-unit id="product.rating.description" resname="product.rating.description">
+				<source>Click a star; click it again to clear the rating.</source>
+			</trans-unit>
+			<trans-unit id="product.description" resname="product.description">
+				<source>Description</source>
+			</trans-unit>
+			<trans-unit id="product.category" resname="product.category">
+				<source>Category</source>
+			</trans-unit>
+			<trans-unit id="product.category.none" resname="product.category.none">
+				<source>None</source>
+			</trans-unit>
+			<trans-unit id="product.category.hardware" resname="product.category.hardware">
+				<source>Hardware</source>
+			</trans-unit>
+			<trans-unit id="product.category.software" resname="product.category.software">
+				<source>Software</source>
+			</trans-unit>
+			<trans-unit id="product.release" resname="product.release">
+				<source>Release date</source>
+			</trans-unit>
+			<trans-unit id="product.featured" resname="product.featured">
+				<source>Featured</source>
+			</trans-unit>
+		</body>
+	</file>
+</xliff>

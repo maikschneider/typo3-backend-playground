@@ -1,0 +1,19 @@
+<html
+    xmlns:f="http://typo3.org/ns/TYPO3/CMS/Fluid/ViewHelpers"
+    xmlns:core="http://typo3.org/ns/TYPO3/CMS/Core/ViewHelpers"
+    data-namespace-typo3-fluid="true"
+>
+
+<rating-demo-stars class="d-flex align-items-center gap-2" id="{id}">
+    <div class="btn-group" role="group" aria-label="{label}">
+        <button type="button" class="btn btn-default" data-value="1"><core:icon identifier="actions-star" /><span class="visually-hidden"><f:translate key="LLL:EXT:rating_demo/Resources/Private/Language/locallang.xlf:stars.1" /></span></button>
+        <button type="button" class="btn btn-default" data-value="2"><core:icon identifier="actions-star" /><span class="visually-hidden"><f:translate key="LLL:EXT:rating_demo/Resources/Private/Language/locallang.xlf:stars.2" /></span></button>
+        <button type="button" class="btn btn-default" data-value="3"><core:icon identifier="actions-star" /><span class="visually-hidden"><f:translate key="LLL:EXT:rating_demo/Resources/Private/Language/locallang.xlf:stars.3" /></span></button>
+        <button type="button" class="btn btn-default" data-value="4"><core:icon identifier="actions-star" /><span class="visually-hidden"><f:translate key="LLL:EXT:rating_demo/Resources/Private/Language/locallang.xlf:stars.4" /></span></button>
+        <button type="button" class="btn btn-default" data-value="5"><core:icon identifier="actions-star" /><span class="visually-hidden"><f:translate key="LLL:EXT:rating_demo/Resources/Private/Language/locallang.xlf:stars.5" /></span></button>
+    </div>
+    <output class="text-body-secondary" data-rating-output></output>
+    <input type="hidden" name="{name}" value="{value}" data-formengine-validation-rules="[]" />
+</rating-demo-stars>
+
+</html>

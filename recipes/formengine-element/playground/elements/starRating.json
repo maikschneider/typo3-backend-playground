@@ -1,0 +1,5 @@
+{
+  "template": "FormEngine/StarRating",
+  "javaScriptModules": ["@acme/rating-demo/star-rating.js"],
+  "labelFiles": ["EXT:rating_demo/Resources/Private/Language/locallang.xlf"]
+}

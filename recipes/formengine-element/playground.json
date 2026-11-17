@@ -1,0 +1,6 @@
+{
+  "name": "rating-demo",
+  "typo3": [13, 14],
+  "extensions": ["packages/rating_demo"],
+  "startModule": "web_ratingdemo"
+}
