@@ -1,8 +1,8 @@
 #!/usr/bin/env node
 import { readFileSync } from 'node:fs';
-import { resolve } from 'node:path';
+import { join, resolve } from 'node:path';
 import { parseArgs } from 'node:util';
-import { majors, parseMajors } from '../paths.ts';
+import { majors, parseMajors, typo3Dir } from '../paths.ts';
 import { portCheck, reportPortCheck } from '../port-check/index.ts';
 import { Project } from '../project/project.ts';
 import { startServer } from '../server/server.ts';
@@ -44,7 +44,10 @@ Commands:
 
 Options:
   --version   Print the version
-  --help      Print this help`;
+  --help      Print this help
+
+Core TypeScript sources (look up APIs here; the compiled JS is minified):
+${majors.map((major) => `  TYPO3 ${major}: ${join(typo3Dir(major), 'sources')}`).join('\n')}`;
 
 async function main(argv: string[]): Promise<number> {
   const [command, ...rest] = argv;
