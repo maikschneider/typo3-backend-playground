@@ -34,7 +34,7 @@ npm run test:e2e   # recipe click-through and smoke on TYPO3 13 and 14 (needs sy
 npm run build      # src/ → dist/
 ```
 
-CI (`.github/workflows/ci.yml`) runs the same npm scripts: `check:static`, `test` (after `sync 13 14`), `smoke` (builds, then runs the built CLI) and `test:recipes:13` / `test:recipes:14` (after `chromium` and `sync <major>`). `nightly-main.yml` builds TYPO3 `main` into the 14 slot (`npm run sync -- 14 --ref main`) and runs smoke and the 14 recipe e2e against it as an early warning; it commits and publishes nothing.
+CI (`.github/workflows/ci.yml`) runs the same npm scripts: `check:static`, `test` (after `sync 13 14`), `smoke` (builds, then runs the built CLI) and `test:recipes:13` / `test:recipes:14` (after `chromium` and `sync <major>`). `nightly-main.yml` builds TYPO3 `main` into the 14 slot (`npm run sync -- 14 --ref main`) and runs smoke and the 14 recipe e2e against it as an early warning; it commits and publishes nothing. It runs only on manual dispatch for now: TYPO3 `main` removed `MultiStepWizard`, so it stays red until TYPO3 15 support is decided.
 
 `npm run sync <major>…` clones the tag pinned in `typo3-versions.json` sparsely into `.cache/` and builds `dist/typo3/v<major>`, including `THIRD-PARTY-NOTICES.md`; `--ref <tag|branch>` builds another tag or branch into that major's slot without touching the pin, and `--source <checkout>` uses an existing TYPO3 checkout at that ref instead (both: one major per call). The sync fails if a bundled library has a license outside the allow-list in `src/sync/config.ts` (gate G7).
 
