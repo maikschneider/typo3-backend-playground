@@ -1,0 +1,6 @@
+{
+  "name": "tbp-fixture",
+  "typo3": [13, 14],
+  "extensions": ["packages/tbp_fixture"],
+  "startModule": "web_tbpfixture"
+}

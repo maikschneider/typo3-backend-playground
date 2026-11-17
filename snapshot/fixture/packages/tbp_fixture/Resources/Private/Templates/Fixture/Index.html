@@ -1,0 +1,40 @@
+<html
+    xmlns:f="http://typo3.org/ns/TYPO3/CMS/Fluid/ViewHelpers"
+    data-namespace-typo3-fluid="true"
+>
+
+<f:layout name="Module" />
+
+<f:section name="Content">
+    <h1><f:translate key="LLL:EXT:tbp_fixture/Resources/Private/Language/locallang.xlf:heading" /></h1>
+
+    <form id="fixture-form" action="#">
+        <ul class="list-unstyled" id="fixture-records">
+            <f:for each="{records}" as="record" iteration="iterator">
+                <li data-uid="{record.uid}"><f:if condition="{iterator.isFirst}">*</f:if>{record.title}</li>
+            </f:for>
+        </ul>
+    </form>
+
+    <div id="fixture-icons">
+        <core:icon identifier="actions-plus" />
+        <core:icon identifier="actions-plus" size="medium" />
+        <core:icon identifier="actions-plus" size="large" />
+        <core:icon identifier="actions-plus" size="mega" />
+        <core:icon identifier="content-text" overlay="overlay-hidden" />
+        <core:icon identifier="actions-open" state="disabled" />
+        <core:icon identifier="actions-open" title="Open &quot;it&quot;" />
+        <core:icon identifier="module-tbp-fixture" size="medium" />
+        <core:icon identifier="tbp-does-not-exist" />
+    </div>
+
+    <div id="fixture-infoboxes">
+        <f:be.infobox title="Notice" message="A notice infobox." state="-2" />
+        <f:be.infobox title="Info" state="-1">An info infobox with <strong>children</strong>.</f:be.infobox>
+        <f:be.infobox title="OK" message="An OK infobox." state="0" />
+        <f:be.infobox title="Warning" message="A warning infobox." state="1" disableIcon="true" />
+        <f:be.infobox title="Error" message="An error infobox." state="2" iconName="actions-bolt" />
+    </div>
+</f:section>
+
+</html>

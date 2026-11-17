@@ -5,6 +5,7 @@
     "includes": [
       "**",
       "!spikes",
+      "!catalog",
       "!tests/fixtures",
       "!tests/golden",
       "!tests/oracle",
