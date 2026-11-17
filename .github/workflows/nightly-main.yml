@@ -1,0 +1,44 @@
+name: Nightly TYPO3 main
+
+# Early warning only (PLAN.md 7): TYPO3 main is built into the 14 slot, nothing is committed or published.
+
+on:
+  schedule:
+    - cron: "23 3 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  smoke:
+    name: Smoke against TYPO3 main
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm run chromium -- --with-deps
+      - run: npm run sync -- 14 --ref main
+      - run: npm run smoke -- --typo3 14
+
+  recipes:
+    name: Recipe e2e against TYPO3 main
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm run chromium -- --with-deps
+      - run: npm run sync -- 14 --ref main
+      - run: npm run test:recipes:14

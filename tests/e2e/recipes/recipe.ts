@@ -3,10 +3,10 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { after, before } from 'node:test';
 import type { Browser, Page } from 'playwright-core';
-import { launchChromium } from '../../src/cli/browser.ts';
-import { createProject } from '../../src/cli/new.ts';
-import { Project } from '../../src/project/project.ts';
-import { type PlaygroundServer, startServer } from '../../src/server/server.ts';
+import { launchChromium } from '../../../src/cli/browser.ts';
+import { createProject } from '../../../src/cli/new.ts';
+import { Project } from '../../../src/project/project.ts';
+import { type PlaygroundServer, startServer } from '../../../src/server/server.ts';
 
 /**
  * Recipe e2e setup (PLAN.md 7): `new` a recipe into a temp dir and serve it.

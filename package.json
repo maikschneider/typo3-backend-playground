@@ -30,11 +30,16 @@
     "typecheck": "tsc --noEmit",
     "lint": "biome check --error-on-warnings .",
     "test": "node --test \"tests/unit/**/*.test.ts\"",
-    "check": "npm run typecheck && npm run lint && npm test",
+    "check:static": "npm run typecheck && npm run lint",
+    "check": "npm run check:static && npm test",
     "g10": "node scripts/g10-scan.ts",
     "prepack": "npm run build",
     "sync": "node src/sync/index.ts",
-    "test:e2e": "node --test --test-concurrency=1 \"tests/e2e/**/*.test.ts\""
+    "chromium": "playwright-core install chromium",
+    "smoke": "npm run build && node dist/cli/index.js smoke",
+    "test:e2e": "node --test --test-concurrency=1 \"tests/e2e/**/*.test.ts\"",
+    "test:recipes:13": "node --test --test-concurrency=1 --test-name-pattern=\"TYPO3 13:\" \"tests/e2e/recipes/*.test.ts\"",
+    "test:recipes:14": "node --test --test-concurrency=1 --test-name-pattern=\"TYPO3 14:\" \"tests/e2e/recipes/*.test.ts\""
   },
   "dependencies": {
     "php-parser": "^3.7.0",
