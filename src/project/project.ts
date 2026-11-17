@@ -131,8 +131,12 @@ export class Project {
     for (const extension of await this.extensions()) {
       for (const [identifier, config] of Object.entries(extension.modules)) {
         const map = asMap(config, `Modules.php "${identifier}"`);
-        if (typeof map.path !== 'string') continue;
-        modules.push({ identifier, extension, path: map.path, config: map });
+        // ModuleFactory::sanitizeConfiguration() and BaseModule::createFromConfiguration()
+        const path =
+          typeof map.path === 'string' && map.path !== ''
+            ? map.path
+            : `/module/${identifier.replaceAll('_', '/').replace(/^\/+|\/+$/g, '')}`;
+        modules.push({ identifier, extension, path: `/${path.replace(/^\/+/, '')}`, config: map });
       }
     }
     return modules;

@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { mkdtempSync, readFileSync, rmSync } from 'node:fs';
+import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { after, describe, it } from 'node:test';
@@ -53,6 +53,18 @@ describe('new: renaming the recipe extension', () => {
       () => createProject({ target, recipe: 'wizard', extension: { vendor: 'a', extKey: 'b' } }),
       /exists and is not empty/,
     );
+  });
+});
+
+describe('project: backend modules', () => {
+  it('derives a missing path from the identifier like ModuleFactory', async () => {
+    const target = join(scratch, 'no-path');
+    createProject({ target, recipe: 'wizard', extension: { vendor: 'acme', extKey: 'shop_tools' } });
+    const modulesFile = join(target, 'packages/shop_tools/Configuration/Backend/Modules.php');
+    writeFileSync(modulesFile, readFileSync(modulesFile, 'utf8').replace(/^\s*'path' => .*\n/m, ''));
+    const [module] = await new Project(target).modules();
+    assert.equal(module?.identifier, 'web_shoptools');
+    assert.equal(module?.path, '/module/web/shoptools');
   });
 });
 
