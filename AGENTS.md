@@ -15,7 +15,9 @@ tbp port-check                                 # static checks: does packages/ r
 tbp catalog modal size                         # markup recorded in real TYPO3; --show <id> prints it
 ```
 
-`shot` writes `shots/<module-id>-v13.png` and `-v14.png` and exits non-zero on a console error (failed requests included) or a missing `--wait` selector. It needs a Chromium: a cached Playwright Chromium is found automatically, otherwise run `npx playwright-core install chromium` once. `port-check` exits non-zero on errors and names file, line and TYPO3 version; it checks imports, routes and mocks, the PHP stubs behind every route, labels, icons, frame hacks, hard-coded URLs, inline scripts and Fluid arguments per version. `tbp smoke` checks the package's core assets on both versions; it needs no project. `tbp catalog` searches the markup recorded in real TYPO3 13 and 14 (styleguide components, backend frame, docheader); copy from it instead of guessing core markup.
+With the package installed in a project (`npm install typo3-backend-playground`), run `npx tbp …`.
+
+`shot` writes `shots/<module-id>-v13.png` and `-v14.png` and exits non-zero on a console error (failed requests included) or a missing `--wait` selector. `--click`, `--fill '<selector>=<value>'` (also picks a `<select>` option), `--check` and `--wait` run in the order given, so form states need no scenario: `tbp shot web_demo --click '#open-wizard' --wait '#demo-title' --fill '#demo-title=Summer party' --click 'button[name="next"]' --typo3 13,14`. `--color-scheme light,dark` takes one screenshot per scheme (`shots/<module-id>-dark-v13.png`). It needs a Chromium: a cached Playwright Chromium is found automatically, otherwise run `npx playwright-core install chromium` once. `port-check` exits non-zero on errors and names file, line and TYPO3 version; it checks imports, routes and mocks, the PHP stubs behind every route, labels, icons, frame hacks, hard-coded URLs, inline scripts and Fluid arguments per version. `tbp smoke` checks the package's core assets on both versions; it needs no project. `tbp catalog` searches the markup recorded in real TYPO3 13 and 14 (styleguide components, backend frame, docheader); copy from it instead of guessing core markup.
 
 ## Backend frame
 
@@ -38,7 +40,7 @@ tbp shot --scenario plan-an-event --typo3 13,14  # one PNG per tour step: shots/
 - Demo state: `playground/state.json` is the start state. An `.mjs` mock gets it as the second argument and may change it: `export default (request, state) => ({ body })`. An export keeps it per browser tab, `tbp serve` in memory until it stops. "Reset demo" restores the start. Pages are rendered once, so data that changes has to come from an AJAX route.
 - Scenarios: `playground/scenarios/<name>.json` is `{"title", "steps": [{"title", "text", "module", "params", "actions", "highlight"}]}`; the first step needs a `module`. Actions: `{"click": sel}`, `{"fill": sel, "value": "…"}` (also for `<select>`), `{"check": sel}`, `{"wait": sel}`; selectors are looked up in the module iframe, then in the top frame, not inside shadow roots. Next continues from the current screen; Back, reloads and deep links (`/<13|14>/typo3/?tour=<name>&step=<n>`) replay from step 1 on a fresh demo state. Keys: → and ← (PageDown, PageUp), `h` hides the overlay.
 - The badge "Prototype · sample data" is on by default; `"badge"` in `playground.json` changes the text or hides it (`false`). The presenter lives outside the TYPO3 markup and adds nothing to `packages/`.
-- `examples/showcase` in the package is a complete click dummy: a module whose list loads through AJAX, a wizard that creates a record into the demo state, the page tree, and a tour.
+- `examples/showcase` in the package is a complete click dummy: a module whose list loads through AJAX, a wizard with real form fields (text, date, select, switch) that creates a record into the demo state, the page tree, and a tour. Start there for a wizard with inputs; the `wizard` recipe has only a text field and a switch.
 
 ## Folders
 
@@ -48,7 +50,7 @@ tbp shot --scenario plan-an-event --typo3 13,14  # one PNG per tour step: shots/
 | `playground/pages/<module-id>.json` | no | what the controller would do: `template`, `variables` (`assign()`), `labelFiles` (`addInlineLanguageLabelFile()`), `docHeader.buttons` (`ButtonBar::addButton()`), `flashMessages` (`addFlashMessage()`) |
 | `playground/mocks/<route-id>.json` / `.mjs` | no | AJAX responses, one per route in `AjaxRoutes.php` |
 | `playground/state.json`, `playground/scenarios/<name>.json`, `playground/page-tree.json` | no | demo state, guided tours and page tree of a click dummy |
-| `playground.json` | no | project settings (`typo3` majors, `startModule`, `badge`) |
+| `playground.json` | no | project settings (`typo3` majors, `startModule`, `badge`, `colorScheme`) |
 | `PORTING.md` | no | how to install the extension in TYPO3 |
 
 Never edit the package's `dist/` (core assets).
@@ -62,6 +64,7 @@ Never edit the package's `dist/` (core assets).
 - Labels live in xlf. Templates use full `LLL:EXT:` keys (or `extensionName`); JS reads `TYPO3.lang['<key>']` from the files listed in `labelFiles`, which works on 13 and 14. Write the key literally so `port-check` can check it. `~labels/<ext>.<domain>` imports are 14-only.
 - Docheader buttons and flash messages come from the controller, so they live in the page JSON, not in the template. Button types: `link`, `input`, `generic`, `dropdown` (items `item`, `radio`, `toggle`, `divider`, `header`) and `fullyRendered`. A link button needs `href`, `title` and `icon`, an input button `name`, `value`, `title` and `icon`, a generic button `label` and `icon`, a dropdown `label`, `items` and `icon` or `showLabelText`; core throws otherwise, and so does the playground. The module recipe's `PORTING.md` maps every key to its PHP call.
 - Keep the PHP stubs in sync with the page JSON and the mocks: they are what gets ported.
+- `tbp new` renames keys and identifiers only; rewrite the recipe's human labels (module title, headings) in the xlf files.
 - Look up core APIs in the TypeScript sources, `dist/typo3/v13/sources/` and `dist/typo3/v14/sources/` inside the package (`tbp --help` prints both paths). The compiled JS is minified.
 
 ## Fluid-lite
@@ -88,6 +91,7 @@ An argument the targeted TYPO3 version doesn't register throws, as in real Fluid
 | `TYPO3.settings.ajaxUrls` key | route identifier without any `ajax_` | route identifier |
 | Breadcrumb of a page tree module | none | module (`?id=0`) + page tree root (site name; the playground shows the project name) |
 | Bootstrap `.progress` | styled | unstyled: use `<typo3-backend-progress-bar>` (both) |
+| Color scheme | `"colorScheme"` in `playground.json`: `auto` (default, follows the browser), `light`, `dark` → `data-color-scheme` | same |
 
 ## Modal gotchas
 
@@ -100,17 +104,37 @@ An argument the targeted TYPO3 version doesn't register throws, as in real Fluid
 - Plain JavaScript has no decorators: declare `static properties`. `lit`, `lit/directives/*` and core elements (`@typo3/backend/element/*`) come from core's import map.
 - Pass server data as a JSON attribute (`items="{itemsJson}"`, the controller assigns `json_encode()`), and bind form state with `live()` when a failed request has to reset it.
 
+## Forms
+
+- Copy field markup from `tbp catalog` (`tbp catalog select`, `--show components/select/state` for the error state): `.form-group`, `.form-label`, `.form-control`/`.form-select`, `.form-check.form-switch`; mark errors with `.has-error` on `.form-group` and `.is-invalid` on the field.
+- A native `<input type="date">` is fine for a plain date: its value is always `Y-m-d` on 13 and 14. Core's date picker (`@typo3/backend/date-time-picker.js`) has no recipe or catalog fragment, and is untested in a wizard, whose modal renders in the top frame.
+
 ## Wizard gotchas
 
 - Pass slide content to `MultiStepWizard.addSlide()` as DOM nodes; a string is inserted as text.
 - Set `MultiStepWizard.setup.forceSelection = false` (the property, not `set('forceSelection', …)`), or call `unlockNextStep()` per slide; otherwise "Next" stays disabled.
+- Validate per step: keep `forceSelection` (true, the default), and in each slide's callback (the 6th `addSlide()` argument, run on every visit) unlock "Next" only while the fields are valid; slides without fields (the summary too) call `unlockNextStep()` in theirs. Assign `oninput` instead of adding listeners, so they don't pile up on revisits:
+  ```js
+  MultiStepWizard.addSlide('basics', title, slide, SeverityEnum.info, step, () => {
+    const validate = () => {
+      const valid = titleInput.value.trim() !== '';
+      titleInput.closest('.form-group').classList.toggle('has-error', !valid);
+      valid ? MultiStepWizard.unlockNextStep() : MultiStepWizard.lockNextStep();
+    };
+    titleInput.oninput = validate;
+    titleInput.dataset.ready = '';
+    validate();
+  });
+  ```
+- 13 runs the first slide's callback after the modal has faded in (`typo3-modal-shown`), 14 right away. `.carousel-item.active` matches before that on 13, so a `--fill` or scenario `fill` can land before the callback listens. Let the callback set a marker (`data-ready` above) and wait for it.
 - Don't import `@typo3/backend/java-script-module-import-event-handler.js`. The backend frame loads it, and so does the playground; without it the wizard's progress tracker is missing.
+- TYPO3 15 removes `MultiStepWizard` without a replacement; a wizard prototype ports to 13 and 14 only.
 
 ## Done means
 
 - `tbp port-check` reports no errors.
-- `tbp shot <module-id> --typo3 13,14` exits 0 for every state you changed (use `--click`/`--wait` to reach modals).
-- You looked at both PNGs.
+- `tbp shot <module-id> --typo3 13,14` exits 0 for every state you changed: `--click`, `--fill`, `--check` and `--wait` reach modals, validation errors and the saved state. Add `--color-scheme light,dark` when the UI has its own colors.
+- You looked at every PNG.
 - The PHP stubs, page JSON and mocks agree.
 - For a click dummy: `tbp shot --scenario <name> --typo3 13,14` exits 0 and you looked at every slide.
 
@@ -126,6 +150,7 @@ An argument the targeted TYPO3 version doesn't register throws, as in real Fluid
 - Conventional Commits. One PR per phase, base `main`.
 - Never publish to npm, push tags or create releases. `package.json` stays `"private": true` until Maik approves the first release.
 - Bot-owned paths (from phase 2/3): `typo3-versions.json`, `catalog/**`. Never hand-edit them; `npm run snapshot -- <13|14>` re-records a version (add `--docker` without host PHP, `--verify` to compare only).
+- `minimumTags` in `src/sync/config.ts` is the oldest tag per major that `sync` accepts (G2, PLAN.md 9). A tag in a major's slot needs its own catalog (`npm run snapshot`): the frame recorded for one minor doesn't fit another minor's JavaScript. Differences between minors key on `manifest.features` or on files the synced tag ships, not on the major number.
 - `snapshot/fixture` is a playground project and the contract fixture extension at once: its PHP controller and `playground/pages/web_tbpfixture.json` describe the same page. Change both and re-record, then `tests/contract` must stay green on 13 and 14.
 - `tests/fixtures/**` are verbatim core files (GPL) from the tag in their path; `tests/data/**` is derived from a tag (see its README). `tests/oracle/**` is copied spike code. Fixtures and oracle are excluded from linting; don't reformat them. `tests/golden/**` are Fluid-lite goldens.
 - Shell markup (`src/shell/v13.ts`, `v14.ts`, `components.ts`) mirrors core templates and classes of the pinned tags; quote what you mirror in the doc comment.
