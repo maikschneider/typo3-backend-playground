@@ -6,6 +6,10 @@ All notable changes to this project are documented in this file. The format foll
 
 ### Added
 
+- `"colorScheme"` in `playground.json` (`auto`, `light`, `dark`): `serve` and `export` set `data-color-scheme` on module pages and the frame like TYPO3 13 and 14; `shot --color-scheme light,dark` takes one screenshot per scheme.
+- `shot --fill '<selector>=<value>'` (also for `<select>`) and `--check <selector>`; `--click`, `--fill`, `--check` and `--wait` run in the given order, `--wait` may repeat.
+- `port-check` warns on computed `TYPO3.lang[…]` keys, which it can't check.
+- `sync` refuses tags older than 13.4.20 and 14.0.0 (`minimumTags`) and tags of another major.
 - Project website: `site/` landing page plus the `examples/showcase` click dummy for TYPO3 13 and 14 (`npm run site`), built as a GitHub Pages artifact by `pages.yml`; the deploy job is off until `PAGES_ENABLED` is set.
 - `npm run docs:shots`: regenerates the README and website screenshots in `docs/assets/`.
 - README rewritten for GitHub: use cases with screenshots, quick start, how it works, supported versions, limits.
@@ -44,6 +48,10 @@ All notable changes to this project are documented in this file. The format foll
 
 ### Changed
 
+- The package ships `docs/assets`, `docs/maintaining.md` and `docs/port-trial.md` (the README links them), and no longer the repository's `AGENTS.md`; the agent rules are `recipes/_project/guide.md`, which `tbp new` writes into every project.
+- `smoke` runs on the module recipe, skips the wizard check when the synced TYPO3 has no `MultiStepWizard` (TYPO3 `main`) and names failed requests and a catalog recorded from another tag.
+- `tbp new` prints the module URL and says that the recipe's labels keep their wording.
+- The project guide and skill cover per-step wizard validation, 13's late first slide callback, form field markup, native date inputs and the showcase as the starting point for wizards with inputs.
 - The `ajax-action` recipe's extension key is `warmup_demo`: `ajax_action_demo` broke its AJAX route on TYPO3 13.
 - The README is a short introduction; development, sync, snapshot, port test and publishing are in `docs/maintaining.md`.
 - Module pages get the `TYPO3.settings` recorded in real TYPO3 instead of a hand-written minimum. Core AJAX routes point to `/<major>/typo3/ajax/_core/<id>`; the playground answers `icons` and `usersettings_process`, every other core route with 501.
@@ -51,6 +59,10 @@ All notable changes to this project are documented in this file. The format foll
 
 ### Fixed
 
+- Module pages and the frame load only the core modules the synced tag ships: one missing head module (e.g. `module-docheader.js` before 14.2) stopped every module script on older minors.
+- The license gate accepts 13.4.0 and 14.0 to 14.2 (`Contrib/` files under their old names, `@ckeditor/*` dependencies of `rte_ckeditor`).
+- The smoke reads the wizard's label source from the manifest (`~labels/` exists from 14.2) and waits for the modal before closing it.
+- The wizard recipe and the showcase write `TYPO3.lang` keys literally, so `port-check` checks them.
 - `TYPO3.settings.ajaxUrls` keys on TYPO3 13 drop every `ajax_` of the route identifier, like core's `PageRenderer`.
 - The TYPO3 14 breadcrumb of a module with page tree links the module with `id=0` and shows the page tree root, like core.
 - Icon markup keeps the identifier of an icon alias (e.g. `actions-document-save`) like TYPO3's `IconRegistry`, instead of the alias target.
