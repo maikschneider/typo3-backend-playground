@@ -1,18 +1,34 @@
 import { escapeHtml } from '../html.ts';
-import type { ButtonGroups, DocHeaderContext, DocHeaderData, ModuleLayoutParts } from './types.ts';
+import { linkButton } from './components.ts';
+import {
+  type ButtonGroups,
+  type DocHeaderContext,
+  type DocHeaderData,
+  groupButtons,
+  type ModuleLayoutParts,
+} from './types.ts';
 
 /**
  * Module layout and docheader of TYPO3 14.3, mirroring `backend/Resources/Private/Layouts/Module.fluid.html`
- * and `Partials/DocHeader.fluid.html` (v14.3.11). Flash messages and the language selector follow in phase 1b.
+ * and `Partials/DocHeader.fluid.html` (v14.3.11). The language selector is not supported yet.
  */
 
 /**
  * What `DocHeaderComponent::docHeaderContent()` adds on its own @14: the module breadcrumb
- * (`Breadcrumb::getBreadcrumb()` without a context) and the reload button (`ComponentFactory::createReloadButton()`).
+ * (`Breadcrumb::getBreadcrumb()` without a context) and the reload button (`ComponentFactory::createReloadButton()`,
+ * right group 90 in `addAutomaticButtons()`).
  */
 export function docHeaderDefaults(context: DocHeaderContext): DocHeaderData {
-  const reloadTitle = context.label('LLL:EXT:core/Resources/Private/Language/locallang_core.xlf:labels.reload');
-  const reload = `<a role="button" href="${escapeHtml(context.url)}" class="btn btn-sm btn-default " title="${escapeHtml(reloadTitle)}">${context.icon('actions-refresh')}</a>`;
+  const reload = linkButton(14, {
+    href: context.url,
+    role: 'button',
+    title: context.label('LLL:EXT:core/Resources/Private/Language/locallang_core.xlf:labels.reload'),
+    icon: context.icon('actions-refresh'),
+    showLabelText: false,
+    classes: '',
+    dataAttributes: {},
+    disabled: false,
+  });
   return {
     breadcrumb: {
       label: context.label('LLL:EXT:backend/Resources/Private/Language/locallang_layout.xlf:breadcrumb'),
@@ -27,7 +43,7 @@ export function docHeaderDefaults(context: DocHeaderContext): DocHeaderData {
         },
       ],
     },
-    buttons: { left: [], right: [[reload]] },
+    buttons: [{ position: 'right', group: 90, html: reload }],
   };
 }
 
@@ -58,7 +74,7 @@ export function docHeader(data: DocHeaderData): string {
                     nodes='${escapeHtml(json(data.breadcrumb.nodes))}'
                 ></typo3-breadcrumb>`
     : '';
-  const { left, right } = data.buttons;
+  const { left, right } = groupButtons(data.buttons);
   const buttons =
     left.length > 0 || right.length > 0
       ? `<div class="module-docheader module-docheader-buttons t3js-module-docheader-buttons">
@@ -98,6 +114,7 @@ export function moduleLayout(parts: ModuleLayoutParts): string {
     <div class="module-body t3js-module-body">
         <div class="module-body-container t3js-module-body-container">
             <div class="typo3-messages-container" role="alert">
+                ${parts.flashMessages}
             </div>
             ${parts.content}
         </div>

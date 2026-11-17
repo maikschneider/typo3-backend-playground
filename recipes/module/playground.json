@@ -1,0 +1,6 @@
+{
+  "name": "module-demo",
+  "typo3": [13, 14],
+  "extensions": ["packages/module_demo"],
+  "startModule": "web_moduledemo"
+}

@@ -1,14 +1,14 @@
 import { escapeHtml } from '../html.ts';
-import type { ButtonGroups, DocHeaderData, ModuleLayoutParts } from './types.ts';
+import { type ButtonGroups, type DocHeaderData, groupButtons, type ModuleLayoutParts } from './types.ts';
 
 /**
  * Module layout and docheader of TYPO3 13.4, mirroring `backend/Resources/Private/Layouts/Module.html`,
- * `Partials/DocHeader.html` and `Partials/ButtonBar.html` (v13.4.39). Menus and flash messages follow in phase 1b.
+ * `Partials/DocHeader.html` and `Partials/ButtonBar.html` (v13.4.39). Docheader menus are not supported yet.
  */
 
 /** `DocHeaderComponent` @13 adds no buttons or breadcrumb on its own. */
 export function docHeaderDefaults(): DocHeaderData {
-  return { breadcrumb: null, buttons: { left: [], right: [] } };
+  return { breadcrumb: null, buttons: [] };
 }
 
 /** `Partials/ButtonBar.html` */
@@ -27,6 +27,7 @@ function buttonBar(groups: ButtonGroups): string {
 }
 
 export function docHeader(data: DocHeaderData): string {
+  const buttons = groupButtons(data.buttons);
   return `<div class="module-loading-indicator"></div>
 <div class="module-docheader t3js-module-docheader">
     <div class="module-docheader-bar module-docheader-bar-navigation t3js-module-docheader-bar t3js-module-docheader-bar-navigation">
@@ -37,10 +38,10 @@ export function docHeader(data: DocHeaderData): string {
     </div>
     <div class="module-docheader-bar module-docheader-bar-buttons t3js-module-docheader-bar t3js-module-docheader-bar-buttons">
         <div class="module-docheader-bar-column-left">
-            ${buttonBar(data.buttons.left)}
+            ${buttonBar(buttons.left)}
         </div>
         <div class="module-docheader-bar-column-right">
-            ${buttonBar(data.buttons.right)}
+            ${buttonBar(buttons.right)}
         </div>
     </div>
 </div>`;
@@ -51,6 +52,7 @@ export function moduleLayout(parts: ModuleLayoutParts): string {
 <div class="module " data-module-id="" data-module-name="${escapeHtml(parts.moduleName)}">
     ${docHeader(parts.docHeader)}
     <div class="module-body t3js-module-body">
+        ${parts.flashMessages}
         ${parts.content}
     </div>
 </div>

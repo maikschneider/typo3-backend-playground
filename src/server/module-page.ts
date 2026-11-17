@@ -11,7 +11,9 @@ import {
   mergeImportMaps,
   resolveExtPath,
 } from '../project/importmap.ts';
-import { type Extension, type Module, type Project, ProjectError } from '../project/project.ts';
+import { type Extension, type Module, type PageData, type Project, ProjectError } from '../project/project.ts';
+import { flashMessages, inputButton, linkButton, severities } from '../shell/components.ts';
+import type { PlacedButton } from '../shell/types.ts';
 import { Icons } from './icons.ts';
 import { Labels } from './labels.ts';
 
@@ -96,10 +98,90 @@ export interface RenderedPage {
   unsupported: string[];
 }
 
+/** `LanguageService::sL()`: an `LLL:EXT:` reference becomes its label, anything else stays as is. */
+function translate(value: string, labels: Labels, where: string): string {
+  const match = /^LLL:(EXT:[^:]+):(.+)$/.exec(value);
+  if (!match) return value;
+  const label = labels.label(match[1] ?? '', match[2] ?? '');
+  if (label === null) throw new ProjectError(`${where}: label ${value} not found`);
+  return label;
+}
+
+/** The buttons of `playground/pages/<module>.json#docHeader`, validated like `ButtonBar::addButton()`. */
+export function docHeaderButtons(context: PageContext, page: PageData, file: string): PlacedButton[] {
+  return (page.docHeader?.buttons ?? []).map((button, index) => {
+    const where = `${file}: docHeader.buttons[${index}]`;
+    const text = (value: unknown, key: string): string => {
+      if (value === undefined) return '';
+      if (typeof value !== 'string') throw new ProjectError(`${where}.${key} must be a string`);
+      return value;
+    };
+    const position = button.position ?? 'left';
+    const group = button.group ?? 1;
+    if (position !== 'left' && position !== 'right') throw new ProjectError(`${where}.position must be left or right`);
+    if (!Number.isInteger(group)) throw new ProjectError(`${where}.group must be an integer`);
+    const dataAttributes = button.dataAttributes ?? {};
+    if (typeof dataAttributes !== 'object' || Array.isArray(dataAttributes)) {
+      throw new ProjectError(`${where}.dataAttributes must be an object`);
+    }
+    const title = translate(text(button.title, 'title'), context.labels, `${where}.title`);
+    const icon = text(button.icon, 'icon');
+    const properties = {
+      title,
+      icon: icon === '' ? '' : context.icons.markup(icon, 'small', null, 'default', null),
+      showLabelText: button.showLabelText === true,
+      classes: text(button.classes, 'classes'),
+      dataAttributes: Object.fromEntries(Object.entries(dataAttributes).map(([name, value]) => [name, String(value)])),
+      disabled: button.disabled === true,
+    };
+    let html: string;
+    if (button.type === 'link') {
+      const href = text(button.href, 'href');
+      // LinkButton::isValid(); ButtonBar::addButton() throws otherwise
+      if (href.trim() === '' || title.trim() === '' || icon === '') {
+        throw new ProjectError(`${where}: a link button needs "href", "title" and "icon" (core throws otherwise)`);
+      }
+      html = linkButton(context.major, { ...properties, href, role: text(button.role, 'role') || 'button' });
+    } else if (button.type === 'input') {
+      const name = text(button.name, 'name');
+      const value = text(button.value, 'value');
+      if (name.trim() === '' || value.trim() === '' || title.trim() === '' || icon === '') {
+        throw new ProjectError(
+          `${where}: an input button needs "name", "value", "title" and "icon" (core throws otherwise)`,
+        );
+      }
+      html = inputButton({ ...properties, name, value, form: text(button.form, 'form') });
+    } else {
+      throw new ProjectError(`${where}.type must be "link" or "input"`);
+    }
+    return { position, group, html };
+  });
+}
+
+/** `playground/pages/<module>.json#flashMessages` as `<f:flashMessages>` renders them. */
+export function pageFlashMessages(context: PageContext, page: PageData, file: string): string {
+  const messages = (page.flashMessages ?? []).map((message, index) => {
+    const where = `${file}: flashMessages[${index}]`;
+    if (!(message.severity in severities)) {
+      throw new ProjectError(`${where}.severity must be one of ${Object.keys(severities).join(', ')}`);
+    }
+    if (typeof message.message !== 'string') throw new ProjectError(`${where}.message must be a string`);
+    return {
+      severity: message.severity,
+      title: translate(message.title ?? '', context.labels, `${where}.title`),
+      message: translate(message.message, context.labels, `${where}.message`),
+    };
+  });
+  return flashMessages(context.major, messages, (identifier) =>
+    context.icons.markup(identifier, 'small', null, 'default', null),
+  );
+}
+
 export async function renderModulePage(context: PageContext, module: Module, options: { dev: boolean }) {
   const { major, labels } = context;
   const adapter = adapterFor(major);
   const page = context.project.page(module.identifier);
+  const pageFile = `playground/pages/${module.identifier}.json`;
   const templatesDir = join(module.extension.dir, 'Resources/Private');
   const templateFile = join(templatesDir, 'Templates', `${page.template}.html`);
   if (!existsSync(templateFile)) {
@@ -118,24 +200,28 @@ export async function renderModulePage(context: PageContext, module: Module, opt
       const file = join(templatesDir, kind, `${name}.html`);
       return existsSync(file) ? { source: readFileSync(file, 'utf8'), file } : null;
     },
-    moduleLayout: (renderSection) =>
-      adapter.moduleLayout({
+    moduleLayout: (renderSection) => {
+      const defaults = adapter.docHeaderDefaults({
+        moduleIdentifier: module.identifier,
+        moduleTitle: moduleTitle(module, labels),
+        moduleIcon: typeof module.config.iconIdentifier === 'string' ? module.config.iconIdentifier : null,
+        url: `/${major}/typo3${module.path}`,
+        label: (reference) => {
+          const match = /^LLL:(EXT:[^:]+):(.+)$/.exec(reference);
+          return (match && labels.label(match[1] ?? '', match[2] ?? '')) ?? '';
+        },
+        icon: (identifier) => context.icons.markup(identifier, 'small', null, 'default', null),
+      });
+      return adapter.moduleLayout({
         moduleName: module.identifier,
-        docHeader: adapter.docHeaderDefaults({
-          moduleIdentifier: module.identifier,
-          moduleTitle: moduleTitle(module, labels),
-          moduleIcon: typeof module.config.iconIdentifier === 'string' ? module.config.iconIdentifier : null,
-          url: `/${major}/typo3${module.path}`,
-          label: (reference) => {
-            const match = /^LLL:(EXT:[^:]+):(.+)$/.exec(reference);
-            return (match && labels.label(match[1] ?? '', match[2] ?? '')) ?? '';
-          },
-          icon: (identifier) => context.icons.markup(identifier, 'small', null, 'default', null),
-        }),
+        // The controller's buttons come before the ones core adds in docHeaderContent()
+        docHeader: { ...defaults, buttons: [...docHeaderButtons(context, page, pageFile), ...defaults.buttons] },
+        flashMessages: pageFlashMessages(context, page, pageFile),
         before: renderSection('Before'),
         content: renderSection('Content'),
         after: renderSection('After'),
-      }),
+      });
+    },
     pageRenderer,
     unsupported: new Set(),
     warnings: [],
