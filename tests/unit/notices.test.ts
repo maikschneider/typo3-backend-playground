@@ -77,6 +77,19 @@ describe('third-party notices', () => {
     ]);
   });
 
+  it('maps the Contrib names of older tags and skips every @ckeditor/* dependency', () => {
+    const dir = make(
+      { '@ckeditor/ckeditor5-core': '^47.0.0', interactjs: '^1' },
+      { '@ckeditor/ckeditor5-core': '47.0.0', interactjs: '1.10.27', tablesort: '5.3.0', 'mark.js': '8.11.1' },
+      ['interact.js', 'tablesort.dotsep.js', 'tablesort.number.js', 'mark.js'],
+    );
+    assert.deepEqual(bundledPackages(dir), [
+      { name: 'interactjs', version: '1.10.27' },
+      { name: 'mark.js', version: '8.11.1' },
+      { name: 'tablesort', version: '5.3.0' },
+    ]);
+  });
+
   it('G7: fails on a Contrib file that matches no locked package', () => {
     const dir = make({ jquery: '^3.7.0' }, { jquery: '3.7.1' }, ['jquery.js', 'vendored-by-hand.js']);
     assert.throws(() => bundledPackages(dir), /Contrib\/ bundles vendored-by-hand, which Build\/package-lock\.json/);

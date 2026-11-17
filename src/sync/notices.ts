@@ -75,6 +75,11 @@ function contribNames(source: string): string[] {
   return names;
 }
 
+/** `notShipped` names ending in `*` match by prefix. */
+function matchesEntry(entry: string, name: string): boolean {
+  return entry.endsWith('*') ? name.startsWith(entry.slice(0, -1)) : entry === name;
+}
+
 /**
  * The runtime dependencies of `Build/package.json`, plus every `Contrib/` entry (CodeMirror's `crelt`,
  * `style-mod`, `@lezer/css` … are vendored without being direct dependencies), minus `notShipped`.
@@ -89,7 +94,7 @@ export function bundledPackages(source: string): { name: string; version: string
     packages: Record<string, { version?: string }>;
   };
   const contrib = contribNames(source);
-  const shipped = notShipped.filter(({ name }) => contrib.includes(name));
+  const shipped = notShipped.filter((entry) => contrib.some((name) => matchesEntry(entry.name, name)));
   if (shipped.length > 0) {
     throw new Error(`notShipped lists ${shipped.map(({ name }) => name).join(', ')}, but Contrib/ bundles it`);
   }
@@ -101,7 +106,7 @@ export function bundledPackages(source: string): { name: string; version: string
   }
   const names = new Set([...Object.keys(dependencies), ...contrib]);
   return [...names]
-    .filter((name) => !notShipped.some((entry) => entry.name === name))
+    .filter((name) => !notShipped.some((entry) => matchesEntry(entry.name, name)))
     .sort()
     .map((name) => {
       const version = packages[`node_modules/${name}`]?.version;

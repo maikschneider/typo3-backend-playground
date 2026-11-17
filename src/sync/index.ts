@@ -6,7 +6,7 @@ import { composeImportMap } from '../project/importmap.ts';
 import { findLabelDomains, labelModule } from '../project/label-domains.ts';
 import { readPhpConfig } from '../project/php-config.ts';
 import { readXlf } from '../project/xlf.ts';
-import { prune, sysexts } from './config.ts';
+import { minimumTags, prune, sysexts } from './config.ts';
 import { checkoutRef, fetchRef, git } from './fetch.ts';
 import { thirdPartyNotices } from './notices.ts';
 
@@ -22,7 +22,8 @@ export interface Manifest {
   tag: string;
   sourceSha: string | null;
   sysexts: string[];
-  features: { virtualLabels: boolean; topWindowUtility: boolean };
+  /** What adapters and the smoke key on instead of the major (PLAN.md 3.2). */
+  features: { virtualLabels: boolean; topWindowUtility: boolean; multiStepWizard: boolean };
   /** Label files the real backend's top frame puts into `TYPO3.lang` (`BackendController`). */
   topFrameLabelFiles: string[];
 }
@@ -64,11 +65,34 @@ function xlfFiles(dir: string): string[] {
     .map((entry) => join(entry.parentPath, entry.name))
     .sort();
 }
+/** `[major, minor, patch]` of a release tag (`v13.4.20`), null for a branch (`main`). */
+function tagVersion(ref: string): [number, number, number] | null {
+  const match = /^v(\d+)\.(\d+)\.(\d+)$/.exec(ref);
+  return match ? [Number(match[1]), Number(match[2]), Number(match[3])] : null;
+}
+
+/** Refuses a tag of another major or older than `minimumTags`; branches (`main`) pass, for the nightly early warning. */
+export function assertSupportedRef(major: Major, ref: string): void {
+  const version = tagVersion(ref);
+  if (version === null) return;
+  if (version[0] !== major) {
+    throw new Error(`${ref} is not a TYPO3 ${major} tag`);
+  }
+  const minimum = minimumTags[major];
+  const [, minMinor = 0, minPatch = 0] = tagVersion(minimum) ?? [];
+  if (version[1] < minMinor || (version[1] === minMinor && version[2] < minPatch)) {
+    throw new Error(
+      `TYPO3 ${ref} is older than ${minimum}, the oldest supported tag of TYPO3 ${major} (see minimumTags in src/sync/config.ts)`,
+    );
+  }
+}
+
 /**
  * `ref` defaults to the pin. Another tag or a branch (`main` for the nightly early warning, PLAN.md 7)
  * builds the major's slot from that ref instead; the pin itself is never changed here.
  */
 export async function sync(major: Major, source: string, ref: string = pinnedTag(major)): Promise<Manifest> {
+  assertSupportedRef(major, ref);
   let sourceSha: string | null = null;
   if (existsSync(join(source, '.git'))) {
     const actual = checkoutRef(source);
@@ -142,6 +166,8 @@ export async function sync(major: Major, source: string, ref: string = pinnedTag
     features: {
       virtualLabels,
       topWindowUtility: existsSync(join(out, 'public/core/JavaScript/utility/top-window.js')),
+      // Removed in 15.0 without a replacement (Breaking-109998-RemovedJQuery.rst)
+      multiStepWizard: existsSync(join(out, 'public/backend/JavaScript/multi-step-wizard.js')),
     },
     topFrameLabelFiles: topFrameLabelFiles(source),
   };
@@ -172,6 +198,7 @@ if (import.meta.main) {
   }
   for (const major of majorsToSync) {
     const ref = values.ref ?? pinnedTag(major);
+    assertSupportedRef(major, ref);
     const source = values.source ?? fetchRef(ref, join(packageRoot, '.cache'));
     const manifest = await sync(major, source, ref);
     console.log(`synced TYPO3 ${manifest.typo3} from ${source} → ${relative(process.cwd(), typo3Dir(major))}`);
