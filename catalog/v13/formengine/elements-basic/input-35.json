@@ -1,0 +1,36 @@
+{
+  "table": "tx_styleguide_elements_basic",
+  "uid": 1,
+  "field": "input_35",
+  "tca": {
+    "label": "input_35",
+    "description": "valuePicker append",
+    "config": {
+      "type": "input",
+      "size": 20,
+      "eval": "trim",
+      "valuePicker": {
+        "mode": "append",
+        "items": [
+          [
+            "spring",
+            "Spring"
+          ],
+          [
+            "summer",
+            "Summer"
+          ],
+          [
+            "autumn",
+            "Autumn"
+          ],
+          [
+            "winter",
+            "Winter"
+          ]
+        ]
+      }
+    }
+  },
+  "instructions": []
+}

@@ -1,0 +1,16 @@
+{
+  "table": "tx_styleguide_elements_basic",
+  "uid": 1,
+  "field": "inputdatetime_22",
+  "tca": {
+    "label": "inputdatetime_22",
+    "description": "dbType=date format=date nullable=true",
+    "config": {
+      "type": "datetime",
+      "dbType": "date",
+      "format": "date",
+      "nullable": true
+    }
+  },
+  "instructions": []
+}

@@ -1,0 +1,43 @@
+{
+  "table": "tx_styleguide_elements_basic",
+  "uid": 1,
+  "field": "link_6",
+  "tca": {
+    "label": "link_6",
+    "description": "valuePicker",
+    "config": {
+      "type": "link",
+      "valuePicker": {
+        "items": [
+          {
+            "label": "TYPO3.org",
+            "value": "https://typo3.org"
+          },
+          {
+            "label": "TYPO3.com",
+            "value": "https://typo3.com"
+          }
+        ]
+      },
+      "softref": "typolink"
+    }
+  },
+  "instructions": [
+    {
+      "type": "javaScriptModuleInstruction",
+      "payload": {
+        "name": "@typo3/backend/form-engine/field-control/link-popup.js",
+        "exportName": null,
+        "flags": 2,
+        "items": [
+          {
+            "type": "instance",
+            "args": [
+              "#t3js-formengine-fieldcontrol-uniqid0001"
+            ]
+          }
+        ]
+      }
+    }
+  ]
+}

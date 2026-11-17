@@ -1,0 +1,14 @@
+{
+  "table": "tx_styleguide_elements_basic",
+  "uid": 1,
+  "field": "input_5",
+  "tca": {
+    "label": "input_5",
+    "description": "eval=alphanum",
+    "config": {
+      "type": "input",
+      "eval": "alphanum"
+    }
+  },
+  "instructions": []
+}

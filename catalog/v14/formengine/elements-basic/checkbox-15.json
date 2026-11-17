@@ -1,0 +1,37 @@
+{
+  "table": "tx_styleguide_elements_basic",
+  "uid": 1,
+  "field": "checkbox_15",
+  "tca": {
+    "label": "checkbox_15",
+    "description": "cols=6",
+    "config": {
+      "type": "check",
+      "items": [
+        {
+          "label": "foo1"
+        },
+        {
+          "label": "foo2"
+        },
+        {
+          "label": "foo3"
+        },
+        {
+          "label": "foo4"
+        },
+        {
+          "label": "foo5"
+        },
+        {
+          "label": "foo6"
+        },
+        {
+          "label": "foo7"
+        }
+      ],
+      "cols": "6"
+    }
+  },
+  "instructions": []
+}

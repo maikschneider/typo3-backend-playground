@@ -1,0 +1,14 @@
+{
+  "table": "tx_styleguide_elements_basic",
+  "uid": 1,
+  "field": "text_18",
+  "tca": {
+    "label": "text_18",
+    "description": "nullable=true",
+    "config": {
+      "type": "text",
+      "nullable": true
+    }
+  },
+  "instructions": []
+}

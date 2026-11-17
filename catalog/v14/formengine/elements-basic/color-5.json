@@ -1,0 +1,15 @@
+{
+  "table": "tx_styleguide_elements_basic",
+  "uid": 1,
+  "field": "color_5",
+  "tca": {
+    "label": "color_5 opacity",
+    "description": "type=color opacity",
+    "config": {
+      "type": "color",
+      "size": 10,
+      "opacity": true
+    }
+  },
+  "instructions": []
+}

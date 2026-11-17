@@ -1,0 +1,43 @@
+{
+  "table": "tx_styleguide_elements_select",
+  "uid": 1,
+  "field": "select_checkbox_6",
+  "tca": {
+    "label": "select_checkbox_5 dividers",
+    "config": {
+      "type": "select",
+      "renderType": "selectCheckBox",
+      "items": [
+        {
+          "label": "div 1",
+          "value": "--div--"
+        },
+        {
+          "label": "foo 1",
+          "value": 1
+        },
+        {
+          "label": "foo 2",
+          "value": 2
+        },
+        {
+          "label": "foo 3",
+          "value": 3
+        },
+        {
+          "label": "div 2",
+          "value": "--div--"
+        },
+        {
+          "label": "foo 4",
+          "value": 4
+        },
+        {
+          "label": "foo 5",
+          "value": 5
+        }
+      ]
+    }
+  },
+  "instructions": []
+}

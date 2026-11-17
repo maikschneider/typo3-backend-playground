@@ -1,0 +1,57 @@
+{
+  "table": "tx_styleguide_elements_select",
+  "uid": 1,
+  "field": "select_singlebox_3",
+  "tca": {
+    "label": "select_singlebox_3",
+    "description": "itemGroups",
+    "config": {
+      "type": "select",
+      "renderType": "selectSingleBox",
+      "items": [
+        {
+          "label": "item 1",
+          "value": 1,
+          "group": "group1"
+        },
+        {
+          "label": "item 2",
+          "value": 2,
+          "group": "group1"
+        },
+        {
+          "label": "item 3",
+          "value": 3,
+          "group": "group3"
+        },
+        {
+          "label": "item 4",
+          "value": 3
+        }
+      ],
+      "itemGroups": {
+        "group1": "Group 1 with items",
+        "group2": "Group 2 with no items",
+        "group3": "Group 3 with items"
+      }
+    }
+  },
+  "instructions": [
+    {
+      "type": "javaScriptModuleInstruction",
+      "payload": {
+        "name": "@typo3/backend/form-engine/field-control/reset-selection.js",
+        "exportName": null,
+        "flags": 2,
+        "items": [
+          {
+            "type": "instance",
+            "args": [
+              "#t3js-formengine-fieldcontrol-uniqid0001"
+            ]
+          }
+        ]
+      }
+    }
+  ]
+}

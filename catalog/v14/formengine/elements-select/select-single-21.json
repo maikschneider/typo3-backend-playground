@@ -1,0 +1,73 @@
+{
+  "table": "tx_styleguide_elements_select",
+  "uid": 1,
+  "field": "select_single_21",
+  "tca": {
+    "label": "select_single_21",
+    "description": "itemGroups, foreign_table",
+    "config": {
+      "type": "select",
+      "renderType": "selectSingle",
+      "allowNonIdValues": true,
+      "items": [
+        {
+          "label": "static item 1",
+          "value": "static-1",
+          "group": "group1"
+        },
+        {
+          "label": "static item 2",
+          "value": "static-2",
+          "group": "group1"
+        },
+        {
+          "label": "static item 3",
+          "value": "static-3",
+          "group": "undefined"
+        }
+      ],
+      "itemGroups": {
+        "group1": "Group 1 with items",
+        "group2": "Group 2 with no items",
+        "group3": "Group 3 from foreign table",
+        "group4": "LLL:EXT:styleguide/Resources/Private/Language/locallang.xlf:itemGroupLabel"
+      },
+      "foreign_table": "tx_styleguide_elements_select_single_21_foreign",
+      "foreign_table_item_group": "item_group",
+      "relationship": "manyToOne",
+      "maxitems": 1
+    }
+  },
+  "instructions": [
+    {
+      "type": "javaScriptModuleInstruction",
+      "payload": {
+        "name": "@typo3/backend/form-engine/element/select-single-element.js",
+        "exportName": null,
+        "flags": 2,
+        "items": [
+          {
+            "type": "invoke",
+            "method": "initializeOnReady",
+            "args": [
+              "#tceforms-select-uniqid0001",
+              {
+                "onChange": [
+                  {
+                    "name": "typo3-backend-form-update-value",
+                    "data": {
+                      "tableName": "tx_styleguide_elements_select",
+                      "identifier": "1",
+                      "fieldName": "select_single_21",
+                      "elementName": "data[tx_styleguide_elements_select][1][select_single_21]"
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ]
+}

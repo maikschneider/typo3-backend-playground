@@ -1,0 +1,16 @@
+{
+  "table": "tx_styleguide_elements_basic",
+  "uid": 1,
+  "field": "inputdatetime_27",
+  "tca": {
+    "label": "inputdatetime_27",
+    "description": "format=date readOnly nullable=true",
+    "config": {
+      "type": "datetime",
+      "format": "date",
+      "readOnly": true,
+      "nullable": true
+    }
+  },
+  "instructions": []
+}

@@ -1,0 +1,65 @@
+{
+  "table": "tx_styleguide_elements_select",
+  "uid": 1,
+  "field": "country_3",
+  "tca": {
+    "label": "Country 3",
+    "description": "labelField=localizedOfficialName,filter",
+    "config": {
+      "type": "country",
+      "labelField": "localizedOfficialName",
+      "filter": {
+        "onlyCountries": [
+          "DE",
+          "AT",
+          "CH",
+          "FR",
+          "IT",
+          "HU",
+          "US",
+          "GR",
+          "ES"
+        ],
+        "excludeCountries": [
+          "DE",
+          "ES"
+        ]
+      },
+      "sortItems": {
+        "label": "asc"
+      }
+    }
+  },
+  "instructions": [
+    {
+      "type": "javaScriptModuleInstruction",
+      "payload": {
+        "name": "@typo3/backend/form-engine/element/select-country-element.js",
+        "exportName": null,
+        "flags": 2,
+        "items": [
+          {
+            "type": "invoke",
+            "method": "initializeOnReady",
+            "args": [
+              "#tceforms-select-uniqid0001",
+              {
+                "onChange": [
+                  {
+                    "name": "typo3-backend-form-update-value",
+                    "data": {
+                      "tableName": "tx_styleguide_elements_select",
+                      "identifier": "1",
+                      "fieldName": "country_3",
+                      "elementName": "data[tx_styleguide_elements_select][1][country_3]"
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ]
+}

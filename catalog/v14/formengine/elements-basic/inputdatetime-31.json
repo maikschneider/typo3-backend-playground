@@ -1,0 +1,15 @@
+{
+  "table": "tx_styleguide_elements_basic",
+  "uid": 1,
+  "field": "inputdatetime_31",
+  "tca": {
+    "label": "inputdatetime_31",
+    "description": "default=0, nullable=true",
+    "config": {
+      "type": "datetime",
+      "default": 0,
+      "nullable": true
+    }
+  },
+  "instructions": []
+}

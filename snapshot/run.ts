@@ -2,7 +2,7 @@ import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, statSync, wri
 import { dirname, join, relative } from 'node:path';
 import { parseArgs } from 'node:util';
 import { isMajor } from '../src/paths.ts';
-import { crawl } from './crawl.ts';
+import { crawl, type EditFormRecord } from './crawl.ts';
 import { Instance, repoRoot } from './instance.ts';
 import { normalizeUniqueIds, stringifyJson } from './normalize.ts';
 
@@ -32,6 +32,15 @@ if (!tag) throw new Error(`No pin for TYPO3 ${major} in typo3-versions.json`);
 
 const log = (line: string) => console.log(`[snapshot ${major}] ${line}`);
 const seconds = (since: number) => `${Math.round((Date.now() - since) / 1000)} s`;
+/**
+ * Recorded edit forms (PLAN.md 5.3): the compose fixture (new and edit document, its record created here) and the
+ * styleguide records with the field types compose doesn't build (catalog lookups).
+ */
+const editForms = [
+  { name: 'fixture', table: 'tx_tbpfixture_item', create: true },
+  { name: 'elements-basic', table: 'tx_styleguide_elements_basic', create: false },
+  { name: 'elements-select', table: 'tx_styleguide_elements_select', create: false },
+];
 const instance = new Instance({
   major,
   tag,
@@ -54,6 +63,13 @@ try {
     password: instance.adminPassword,
     normalize: { major, assets: instance.assetDirectories(), ownExtensions: ['tbp_fixture'] },
     log,
+    editForms: editForms.map(({ name, table, create }) => {
+      const record = JSON.parse(
+        instance.output(`${instance.typo3} tbp-fixture:record ${table}${create ? ' --create' : ''}`),
+      ) as { uid: number | null; tca: EditFormRecord['tca'] };
+      if (record.uid === null) throw new Error(`No ${table} record to record the edit form of`);
+      return { name, table, uid: record.uid, tca: record.tca, documents: create };
+    }),
   });
   log(`crawled ${fragments.length} fragments in ${seconds(crawlStarted)}`);
   for (const [file, content] of files) files.set(file, normalizeUniqueIds(content, new Date(started), new Date()));
@@ -98,9 +114,20 @@ function compare(target: string, files: Map<string, string>): string[] {
   for (const [file, content] of files) {
     const path = join(target, file);
     if (!existsSync(path)) differences.push(`new: ${file}`);
-    else if (readFileSync(path, 'utf8') !== content) differences.push(`changed: ${file}`);
+    else if (readFileSync(path, 'utf8') !== content)
+      differences.push(`changed: ${file}${firstDifference(readFileSync(path, 'utf8'), content)}`);
   }
   return differences.sort();
+}
+
+/** The first line that differs, so a flaky recording can be traced from a CI log. */
+function firstDifference(committed: string, recorded: string): string {
+  const a = committed.split('\n');
+  const b = recorded.split('\n');
+  const line = a.findIndex((text, index) => text !== b[index]);
+  const at = line === -1 ? a.length : line;
+  const short = (text: string | undefined) => (text ?? '(end of file)').trim().slice(0, 200);
+  return ` (line ${at + 1}: committed ${short(a[at])} | recorded ${short(b[at])})`;
 }
 
 function listFiles(dir: string): string[] {

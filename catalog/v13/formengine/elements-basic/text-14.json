@@ -1,0 +1,16 @@
+{
+  "table": "tx_styleguide_elements_basic",
+  "uid": 1,
+  "field": "text_14",
+  "tca": {
+    "label": "text_14",
+    "description": "placeholder=__row|text_12, mode=useOrOverridePlaceholder, nullable=true",
+    "config": {
+      "type": "text",
+      "placeholder": "__row|text_12",
+      "nullable": true,
+      "mode": "useOrOverridePlaceholder"
+    }
+  },
+  "instructions": []
+}

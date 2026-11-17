@@ -1,0 +1,26 @@
+{
+  "table": "tx_styleguide_elements_basic",
+  "uid": 1,
+  "field": "checkbox_3",
+  "tca": {
+    "label": "checkbox_3",
+    "description": "three checkboxes, two with labels, one without",
+    "config": {
+      "type": "check",
+      "items": [
+        {
+          "label": "foo"
+        },
+        {
+          "label": ""
+        },
+        {
+          "label": "foobar",
+          "iconIdentifierChecked": "content-beside-text-img-below-center",
+          "iconIdentifierUnchecked": "content-beside-text-img-below-center"
+        }
+      ]
+    }
+  },
+  "instructions": []
+}

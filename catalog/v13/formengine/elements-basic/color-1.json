@@ -1,0 +1,14 @@
+{
+  "table": "tx_styleguide_elements_basic",
+  "uid": 1,
+  "field": "color_1",
+  "tca": {
+    "label": "color_1",
+    "description": "type=color",
+    "config": {
+      "type": "color",
+      "size": 10
+    }
+  },
+  "instructions": []
+}

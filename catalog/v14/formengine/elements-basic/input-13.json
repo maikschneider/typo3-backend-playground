@@ -1,0 +1,14 @@
+{
+  "table": "tx_styleguide_elements_basic",
+  "uid": 1,
+  "field": "input_13",
+  "tca": {
+    "label": "input_13",
+    "description": "eval=nospace",
+    "config": {
+      "type": "input",
+      "eval": "nospace"
+    }
+  },
+  "instructions": []
+}

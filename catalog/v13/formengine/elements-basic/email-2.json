@@ -1,0 +1,15 @@
+{
+  "table": "tx_styleguide_elements_basic",
+  "uid": 1,
+  "field": "email_2",
+  "tca": {
+    "label": "email_2",
+    "description": "readOnly",
+    "config": {
+      "type": "email",
+      "readOnly": true,
+      "softref": "email[subst]"
+    }
+  },
+  "instructions": []
+}

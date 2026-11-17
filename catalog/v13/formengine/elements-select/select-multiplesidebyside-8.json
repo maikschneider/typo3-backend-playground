@@ -1,0 +1,35 @@
+{
+  "table": "tx_styleguide_elements_select",
+  "uid": 1,
+  "field": "select_multiplesidebyside_8",
+  "tca": {
+    "label": "select_multiplesidebyside_8 foreign_table mm",
+    "config": {
+      "type": "select",
+      "renderType": "selectMultipleSideBySide",
+      "foreign_table": "tx_styleguide_staticdata",
+      "MM": "tx_styleguide_elements_select_multiplesidebyside_8_mm",
+      "size": 3,
+      "autoSizeMax": 10
+    }
+  },
+  "instructions": [
+    {
+      "type": "javaScriptModuleInstruction",
+      "payload": {
+        "name": "@typo3/backend/form-engine/element/select-multiple-side-by-side-element.js",
+        "exportName": null,
+        "flags": 2,
+        "items": [
+          {
+            "type": "instance",
+            "args": [
+              "tceforms-multiselect-uniqid0001",
+              "tceforms-multiselect-uniqid0002"
+            ]
+          }
+        ]
+      }
+    }
+  ]
+}

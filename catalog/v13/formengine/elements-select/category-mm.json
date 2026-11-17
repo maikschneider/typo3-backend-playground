@@ -1,0 +1,25 @@
+{
+  "table": "tx_styleguide_elements_select",
+  "uid": 1,
+  "field": "category_mm",
+  "tca": {
+    "label": "category_mm",
+    "exclude": false,
+    "config": {
+      "type": "category",
+      "foreign_table": "sys_category",
+      "size": 20,
+      "foreign_table_where": " AND {#sys_category}.{#sys_language_uid} IN (-1, 0)",
+      "relationship": "manyToMany",
+      "maxitems": 99999,
+      "default": 0,
+      "MM": "sys_category_record_mm",
+      "MM_opposite_field": "items",
+      "MM_match_fields": {
+        "tablenames": "tx_styleguide_elements_select",
+        "fieldname": "category_mm"
+      }
+    }
+  },
+  "instructions": []
+}

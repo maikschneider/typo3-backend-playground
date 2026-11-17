@@ -1,0 +1,22 @@
+{
+  "table": "tx_styleguide_elements_basic",
+  "uid": 1,
+  "field": "email_5",
+  "tca": {
+    "label": "email_5",
+    "description": "valuePicker",
+    "config": {
+      "type": "email",
+      "valuePicker": {
+        "items": [
+          [
+            "Example email",
+            "info@example.org"
+          ]
+        ]
+      },
+      "softref": "email[subst]"
+    }
+  },
+  "instructions": []
+}

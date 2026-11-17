@@ -1,0 +1,18 @@
+{
+  "table": "tx_styleguide_elements_basic",
+  "uid": 1,
+  "field": "number_3",
+  "tca": {
+    "label": "number_3",
+    "description": "default=0 range lower=-2 range upper=2",
+    "config": {
+      "type": "number",
+      "range": {
+        "lower": -2,
+        "upper": 2
+      },
+      "default": 0
+    }
+  },
+  "instructions": []
+}

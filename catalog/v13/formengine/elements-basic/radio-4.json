@@ -1,0 +1,27 @@
+{
+  "table": "tx_styleguide_elements_basic",
+  "uid": 1,
+  "field": "radio_4",
+  "tca": {
+    "label": "radio_4",
+    "description": "string values",
+    "config": {
+      "type": "radio",
+      "items": [
+        {
+          "label": "nofoo (empty)",
+          "value": ""
+        },
+        {
+          "label": "foo",
+          "value": "foo"
+        },
+        {
+          "label": "bar",
+          "value": "bar"
+        }
+      ]
+    }
+  },
+  "instructions": []
+}

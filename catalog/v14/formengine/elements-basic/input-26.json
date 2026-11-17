@@ -1,0 +1,14 @@
+{
+  "table": "tx_styleguide_elements_basic",
+  "uid": 1,
+  "field": "input_26",
+  "tca": {
+    "label": "input_26",
+    "description": "default=\"input_26\", value for input_27 and input_28",
+    "config": {
+      "type": "input",
+      "default": "input_26"
+    }
+  },
+  "instructions": []
+}

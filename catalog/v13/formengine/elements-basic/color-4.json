@@ -1,0 +1,15 @@
+{
+  "table": "tx_styleguide_elements_basic",
+  "uid": 1,
+  "field": "color_4",
+  "tca": {
+    "label": "color_4 nullable",
+    "description": "type=color nullable",
+    "config": {
+      "type": "color",
+      "size": 10,
+      "nullable": true
+    }
+  },
+  "instructions": []
+}

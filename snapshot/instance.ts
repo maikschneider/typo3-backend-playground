@@ -141,7 +141,7 @@ export class Instance {
   }
 
   install(): void {
-    const typo3 = `${this.php} vendor/bin/typo3`;
+    const typo3 = this.typo3;
     this.shell(`${this.php} "$(command -v composer)" install --no-interaction --no-progress`);
     this.shell(
       `${typo3} setup --no-interaction --force --driver=sqlite --admin-username=admin ` +
@@ -203,6 +203,20 @@ export class Instance {
       if (extKey) map[hash] = extKey;
     }
     return map;
+  }
+
+  /** Runs a command in the instance directory and returns its standard output. */
+  output(command: string): string {
+    const result = this.options.docker
+      ? spawnSync('docker', ['exec', this.container, 'bash', '-c', command], { encoding: 'utf8' })
+      : spawnSync('bash', ['-c', command], { cwd: this.dir, encoding: 'utf8' });
+    if (result.status !== 0) throw new Error(`Failed (exit ${result.status}): ${command}\n${result.stderr}`);
+    return result.stdout;
+  }
+
+  /** `vendor/bin/typo3` with the instance's PHP binary. */
+  get typo3(): string {
+    return `${this.php} vendor/bin/typo3`;
   }
 
   private shell(command: string, env: Record<string, string> = {}): void {

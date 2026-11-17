@@ -1,0 +1,23 @@
+{
+  "table": "tx_styleguide_elements_basic",
+  "uid": 1,
+  "field": "number_4",
+  "tca": {
+    "label": "number_4",
+    "description": "slider step=10 width=200",
+    "config": {
+      "type": "number",
+      "size": 5,
+      "range": {
+        "lower": -90,
+        "upper": 90
+      },
+      "default": 0,
+      "slider": {
+        "step": 10,
+        "width": 200
+      }
+    }
+  },
+  "instructions": []
+}

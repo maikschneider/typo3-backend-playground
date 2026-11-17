@@ -1,0 +1,30 @@
+{
+  "table": "tx_styleguide_elements_basic",
+  "uid": 1,
+  "field": "checkbox_6",
+  "tca": {
+    "label": "checkbox_6",
+    "description": "itemsProcFunc and itemsProcessors",
+    "config": {
+      "type": "check",
+      "items": [
+        {
+          "label": "foo"
+        },
+        {
+          "label": "bar"
+        }
+      ],
+      "itemsProcFunc": "TYPO3\\CMS\\Styleguide\\UserFunctions\\FormEngine\\TypeCheckbox8ItemsProcFunc->itemsProcFunc",
+      "itemsProcessors": {
+        "100": {
+          "class": "TYPO3\\CMS\\Styleguide\\UserFunctions\\FormEngine\\TypeCheckbox8ItemsProcessor",
+          "parameters": {
+            "extra": "extraValue"
+          }
+        }
+      }
+    }
+  },
+  "instructions": []
+}

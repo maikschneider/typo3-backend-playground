@@ -1,0 +1,17 @@
+{
+  "table": "tx_styleguide_elements_basic",
+  "uid": 1,
+  "field": "inputdatetime_11",
+  "tca": {
+    "label": "inputdatetime_11",
+    "description": "default=0, range.lower=1627208536",
+    "config": {
+      "type": "datetime",
+      "default": 0,
+      "range": {
+        "lower": 1627208536
+      }
+    }
+  },
+  "instructions": []
+}

@@ -24,24 +24,32 @@ export interface NormalizeContext {
 
 /** Rewrites one URL-ish string; also handles the JSON-escaped form (`\/`, `\u0026`). */
 export function normalizeString(value: string, context: NormalizeContext): string {
-  return value
-    .replace(/https?:(\\?\/){2}127\.0\.0\.1:\d+/g, '')
-    .replace(/(\\?\/)_assets\1([0-9a-f]{32})\1/g, (match, slash: string, hash: string) => {
-      const extKey = context.assets[hash];
-      if (extKey === undefined) return match;
-      const path = context.ownExtensions.includes(extKey)
-        ? ['', '_ext', extKey, '']
-        : ['', '_t3', String(context.major), 'public', extKey, ''];
-      return path.join(slash);
-    })
-    .replace(/([?&]|\\u0026|&amp;)(token|bust)=[0-9a-f]+(?=$|[&"'\\#\s])/g, '$1')
-    .replace(/(\.[a-z0-9]+)\?\d{10}(?=$|["'\\#\s&])/g, '$1')
-    .replace(/([?&]|\\u0026|&amp;)(?:&amp;|&|\\u0026)/g, '$1')
-    .replace(/(?:[?&]|\\u0026|&amp;)(?=$|["'\\#\s])/g, '')
-    .replace(/(^|["'(\s]|\\")((?:\\?\/)typo3(?:\\?\/))/g, (_match, before: string, path: string) => {
-      const slash = path.startsWith('\\') ? '\\/' : '/';
-      return `${before}${slash}${context.major}${path}`;
-    });
+  return (
+    value
+      .replace(/https?:(\\?\/){2}127\.0\.0\.1:\d+/g, '')
+      .replace(/(\\?\/)_assets\1([0-9a-f]{32})\1/g, (match, slash: string, hash: string) => {
+        const extKey = context.assets[hash];
+        if (extKey === undefined) return match;
+        const path = context.ownExtensions.includes(extKey)
+          ? ['', '_ext', extKey, '']
+          : ['', '_t3', String(context.major), 'public', extKey, ''];
+        return path.join(slash);
+      })
+      .replace(/([?&]|\\u0026|&amp;)(token|bust)=[0-9a-f]+(?=$|[&"'\\#\s])/g, '$1')
+      // The same parameters inside URL-encoded return URLs, and HMACs of the instance's encryption key
+      .replace(/token(?:%3D|%253D)[0-9a-f]{20,}(?:%26|%2526)?/g, '')
+      .replace(/((?:hmac|Hash)(?:%5D|\])=)[0-9a-f]{40}/g, '$1{hmac}')
+      // md5 hashes over a NEW record id or a URL with token: tab ids of edit forms, window names
+      .replace(/DTM-[0-9a-f]{32}/g, 'DTM-{md5}')
+      .replace(/(,true,&quot;)[0-9a-f]{32}(?=&quot;)/g, '$1{md5}')
+      .replace(/(\.[a-z0-9]+)\?\d{10}(?=$|["'\\#\s&])/g, '$1')
+      .replace(/([?&]|\\u0026|&amp;)(?:&amp;|&|\\u0026)/g, '$1')
+      .replace(/(?:[?&]|\\u0026|&amp;)(?=$|["'\\#\s])/g, '')
+      .replace(/(^|["'(\s]|\\")((?:\\?\/)typo3(?:\\?\/))/g, (_match, before: string, path: string) => {
+        const slash = path.startsWith('\\') ? '\\/' : '/';
+        return `${before}${slash}${context.major}${path}`;
+      })
+  );
 }
 
 /** Deep copy of a JSON value with every string normalized. */

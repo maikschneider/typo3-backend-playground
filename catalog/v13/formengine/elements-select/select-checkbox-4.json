@@ -1,0 +1,25 @@
+{
+  "table": "tx_styleguide_elements_select",
+  "uid": 1,
+  "field": "select_checkbox_4",
+  "tca": {
+    "label": "select_checkbox_4 readOnly description",
+    "description": "field description",
+    "config": {
+      "type": "select",
+      "renderType": "selectCheckBox",
+      "readOnly": true,
+      "items": [
+        {
+          "label": "foo 1",
+          "value": 1
+        },
+        {
+          "label": "foo 2",
+          "value": 2
+        }
+      ]
+    }
+  },
+  "instructions": []
+}

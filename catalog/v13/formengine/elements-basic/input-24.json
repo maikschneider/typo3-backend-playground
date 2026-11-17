@@ -1,0 +1,14 @@
+{
+  "table": "tx_styleguide_elements_basic",
+  "uid": 1,
+  "field": "input_24",
+  "tca": {
+    "label": "input_24",
+    "description": "eval=year",
+    "config": {
+      "type": "input",
+      "eval": "year"
+    }
+  },
+  "instructions": []
+}

@@ -1,0 +1,17 @@
+{
+  "table": "tx_styleguide_elements_basic",
+  "uid": 1,
+  "field": "checkbox_7",
+  "tca": {
+    "label": "checkbox_7",
+    "description": "eval=maximumRecordsChecked, table wide",
+    "config": {
+      "type": "check",
+      "eval": "maximumRecordsChecked",
+      "validation": {
+        "maximumRecordsChecked": 1
+      }
+    }
+  },
+  "instructions": []
+}

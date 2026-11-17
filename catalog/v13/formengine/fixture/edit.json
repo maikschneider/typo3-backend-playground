@@ -1,0 +1,199 @@
+{
+  "settings": {
+    "FormEngine": {
+      "formName": "editform"
+    },
+    "DateTimePicker": {
+      "DateFormat": [
+        "yyyy'-'MM'-'dd",
+        "yyyy'-'MM'-'dd HH':'mm"
+      ]
+    }
+  },
+  "lang": {
+    "FormEngine.noRecordTitle": "No title",
+    "FormEngine.fieldsChanged": "There are unsaved changes in the form!\nDo you want to continue WITHOUT saving",
+    "FormEngine.fieldsMissing": "The fields marked with an exclamation mark are not yet correctly filled in. Please complete them properly.",
+    "FormEngine.maxItemsAllowed": "A maximum of {0} child records are allowed.",
+    "FormEngine.refreshRequiredTitle": "Refresh required",
+    "FormEngine.refreshRequiredContent": "This change will affect which fields are available in the form. Would you like to save now in order to refresh the display",
+    "FormEngine.refreshRequiredCancel": "Keep editing",
+    "FormEngine.refreshRequiredConfirm": "Save and refresh",
+    "FormEngine.remainingCharacters": "Remaining characters: {0}",
+    "FormEngine.minCharactersLeft": "Characters missing: {0}",
+    "labels.contextMenu.open": "Open context menu",
+    "label.confirm.delete_record.content": "Are you sure you want to delete the record '%s'",
+    "label.confirm.delete_record.title": "Delete this record",
+    "buttons.confirm.delete_record.no": "Cancel",
+    "buttons.confirm.delete_record.yes": "Delete record (!)",
+    "button.ok": "OK",
+    "button.cancel": "Cancel",
+    "deleteItem": "Delete",
+    "deleteWarning": "Are you sure you want to delete this record",
+    "undoLastChange": "Undo/Redo last change (%s ago)",
+    "recordHistory": "View record change history",
+    "editWholeRecord": "Edit whole record",
+    "openDocs": "OPEN DOCUMENTS",
+    "noDocuments": "No open documents",
+    "noDocuments_msg": "There are no open documents available to edit.",
+    "noDocuments_msg2": "You can go to %s to find the page or the record you wish to edit.",
+    "noDocuments_msg3": "You can select one of your most recently edited records from this list",
+    "noDocuments_pagemodule": "the Web>Page module",
+    "noDocuments_OR": "or",
+    "noDocuments_listmodule": "the Web>List module",
+    "noEditForm": "Edit form could not be loaded",
+    "noEditForm.message": "The edit form could not be loaded for the requested records. This might be due to insufficient permissions.",
+    "noFieldsEditForm": "No fields to edit",
+    "noFieldsEditForm.message": "There are no editable fields available for the requested record. This might be due to insufficient permissions or a configuration mismatch.",
+    "buttons.confirm.duplicate_record_changed.cancel": "Cancel",
+    "button.confirm.duplicate_record_changed.no": "No, just duplicate the original",
+    "buttons.confirm.duplicate_record_changed.yes": "Yes, save and duplicate this record",
+    "buttons.confirm.close_without_save.yes": "Yes, discard my changes",
+    "buttons.confirm.close_without_save.no": "No, I will continue editing",
+    "buttons.confirm.save_and_close": "Save and close",
+    "label.confirm.duplicate_record_changed.title": "Do you want to save before duplicating this record",
+    "label.confirm.duplicate_record_changed.content": "You currently have unsaved changes. Do you want to save your changes before duplicating this record",
+    "label.confirm.new_record_changed.title": "Do you want to save before adding",
+    "label.confirm.new_record_changed.content": "You need to save your changes before creating a new record. Do you want to save and create now",
+    "buttons.confirm.new_record_changed.cancel": "Cancel",
+    "buttons.confirm.new_record_changed.no": "No, just add",
+    "buttons.confirm.new_record_changed.yes": "Yes, save and create now",
+    "label.confirm.view_record_changed.title": "Do you want to save before viewing",
+    "label.confirm.view_record_changed.content": "You currently have unsaved changes. You can either discard these changes or save and view them.",
+    "label.confirm.view_record_changed.invalid_form": "The form appears to be invalid, therefore \"Save changes and view\" is not available.",
+    "label.confirm.view_record_changed.content.is-new-page": "You need to save your changes before viewing the page. Do you want to save and view them now",
+    "buttons.confirm.view_record_changed.cancel": "Cancel",
+    "buttons.confirm.view_record_changed.no-save": "View without changes",
+    "buttons.confirm.view_record_changed.save": "Save changes and view",
+    "label.confirm.close_without_save.title": "Do you want to close without saving",
+    "label.confirm.close_without_save.content": "You currently have unsaved changes. Are you sure you want to discard these changes",
+    "buttons.confirm.delete_file.no": "Cancel",
+    "buttons.confirm.delete_file.yes": "Yes, delete this file",
+    "buttons.confirm.delete_folder.yes": "Yes, delete this folder",
+    "buttons.confirm.delete_elements.no": "Cancel",
+    "buttons.confirm.delete_elements.yes": "Yes, delete these elements",
+    "label.alert.save_with_error.title": "You have errors in your form!",
+    "label.alert.save_with_error.content": "Please check the form, there is at least one error in your form.",
+    "buttons.alert.save_with_error.ok": "OK",
+    "buttons.reviewFailedValidationFields": "Review fields with failed validations",
+    "buttons.pageTsConfig": "PageTS Config",
+    "notification.record_saved.title.singular": "Record saved",
+    "notification.record_saved.title.plural": "Records saved",
+    "notification.record_saved.message": "Record \"%s\" has been successfully saved.",
+    "notification.mass_saving.message": "%s records have been successfully saved.",
+    "search.find_record": "Find records",
+    "search.no_records_found": "No records found",
+    "flexform.section.delete.title": "Delete this container",
+    "flexform.section.delete.message": "Are you sure you want to delete this container",
+    "tcatree.findItem": "Filter by item",
+    "tcatree.expandAll": "Expand all",
+    "tcatree.collapseAll": "Collapse all",
+    "tcatree.toggleHideUnchecked": "Toggle hide unchecked",
+    "file_upload.php.pagetitle": "Upload files",
+    "file_upload.php.submit": "Upload files",
+    "file_upload.dropzonehint.title": "Drag  drop to upload files",
+    "file_upload.dropzonehint.message": "Drop your files here, or <u>click, browse  choose files</u>",
+    "file_upload.dropzone.close": "Close file upload area",
+    "file_upload.select-and-submit": "Select  upload files",
+    "file_upload.maxFileSizeExceeded": "File \"{0}\" exceeds maximum file size of {1}!",
+    "file_upload.fileNotAllowed": "Filename \"{0}\" is not allowed!",
+    "file_upload.fileExtensionExpected": "Upload failed! A file with \"{0}\" extension is expected!",
+    "file_upload.fileExtensionDisallowed": "Upload failed! The file extension must not be \"{0}\"!",
+    "file_upload.uploadFailed": "Upload of file \"{0}\" failed!",
+    "file_upload.uploadSucceeded": "File has been uploaded.",
+    "file_upload.upload-in-progress": "File upload in progress...",
+    "file_upload.upload-progress-info": "Uploading file {0} out of {1} files.",
+    "file_upload.upload-finished": "Upload complete! Filelist reloading...",
+    "file_upload.overwriteExistingFiles": "Shall existing files be overwritten",
+    "file_upload.header.originalFile": "Original file",
+    "file_upload.header.uploadedFile": "Uploaded file",
+    "file_upload.header.action": "Action",
+    "file_upload.existingfiles.title": "Some files exist already",
+    "file_upload.existingfiles.description": "Some files you wanted to upload exist already on the system. Please select what you want to do with each file.",
+    "file_upload.actions.skip": "Skip the file",
+    "file_upload.actions.rename": "Rename",
+    "file_upload.actions.override": "Overwrite",
+    "file_upload.actions.use_existing": "Use existing file",
+    "file_upload.actions.all.label": "Alternatively, choose a mass action",
+    "file_upload.actions.all.empty": "Please choose",
+    "file_upload.actions.all.skip": "Skip all files",
+    "file_upload.actions.all.rename": "Rename all files",
+    "file_upload.actions.all.override": "Overwrite all files",
+    "file_upload.actions.all.use_existing": "Use existing files",
+    "file_upload.button.cancel": "Cancel",
+    "file_upload.button.continue": "Continue with selected actions",
+    "file_upload.reload.filelist": "Reload filelist",
+    "file_upload.reload.filelist.message": "To enable the controls, the filelist has to be reloaded.",
+    "file_upload.reload.filelist.actions.dismiss": "Dismiss",
+    "file_upload.reload.filelist.actions.reload": "Reload",
+    "copyToClipboard.title": "Copy %s to clipboard",
+    "copyToClipboard.success": "Copied to clipboard",
+    "copyToClipboard.error": "Could not be copied to clipboard"
+  },
+  "instructions": [
+    {
+      "type": "javaScriptModuleInstruction",
+      "payload": {
+        "name": "@typo3/backend/form-engine/element/select-single-element.js",
+        "exportName": null,
+        "flags": 2,
+        "items": [
+          {
+            "type": "invoke",
+            "method": "initializeOnReady",
+            "args": [
+              "#tceforms-select-uniqid0001",
+              {
+                "onChange": [
+                  {
+                    "name": "typo3-backend-form-update-value",
+                    "data": {
+                      "tableName": "tx_tbpfixture_item",
+                      "identifier": "4711",
+                      "fieldName": "category",
+                      "elementName": "data[tx_tbpfixture_item][4711][category]"
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "type": "javaScriptModuleInstruction",
+      "payload": {
+        "name": "@typo3/backend/form-engine/field-control/link-popup.js",
+        "exportName": null,
+        "flags": 2,
+        "items": [
+          {
+            "type": "instance",
+            "args": [
+              "#t3js-formengine-fieldcontrol-uniqid0002"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "type": "javaScriptModuleInstruction",
+      "payload": {
+        "name": "@typo3/backend/form-engine.js",
+        "exportName": null,
+        "flags": 2,
+        "items": [
+          {
+            "type": "invoke",
+            "method": "initialize",
+            "args": [
+              "/13/typo3/wizard/record/browse",
+              "doSave"
+            ]
+          }
+        ]
+      }
+    }
+  ]
+}

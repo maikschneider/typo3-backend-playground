@@ -1,0 +1,19 @@
+{
+  "table": "tx_styleguide_elements_basic",
+  "uid": 1,
+  "field": "checkbox_17",
+  "tca": {
+    "label": "checkbox_17",
+    "description": "renderType=checkboxToggle single",
+    "config": {
+      "type": "check",
+      "renderType": "checkboxToggle",
+      "items": [
+        {
+          "label": "foo"
+        }
+      ]
+    }
+  },
+  "instructions": []
+}

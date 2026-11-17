@@ -1,0 +1,14 @@
+{
+  "table": "tx_styleguide_elements_basic",
+  "uid": 1,
+  "field": "input_11",
+  "tca": {
+    "label": "input_11",
+    "description": "eval=lower",
+    "config": {
+      "type": "input",
+      "eval": "lower"
+    }
+  },
+  "instructions": []
+}

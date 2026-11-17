@@ -1,0 +1,37 @@
+{
+  "table": "tx_styleguide_elements_basic",
+  "uid": 1,
+  "field": "checkbox_16",
+  "tca": {
+    "label": "checkbox_16",
+    "description": "cols=inline",
+    "config": {
+      "type": "check",
+      "items": [
+        {
+          "label": "Mo"
+        },
+        {
+          "label": "Tu"
+        },
+        {
+          "label": "We"
+        },
+        {
+          "label": "Th"
+        },
+        {
+          "label": "Fr"
+        },
+        {
+          "label": "Sa"
+        },
+        {
+          "label": "Su"
+        }
+      ],
+      "cols": "inline"
+    }
+  },
+  "instructions": []
+}

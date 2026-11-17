@@ -1,0 +1,18 @@
+{
+  "table": "tx_styleguide_elements_basic",
+  "uid": 1,
+  "field": "inputdatetime_34",
+  "tca": {
+    "label": "inputdatetime_34",
+    "description": "default=0, range.lower=1627208536 [2021-07-25T10:22:16Z], range.upper=1729755199 [2024-10-24T07:33:19Z]",
+    "config": {
+      "type": "datetime",
+      "default": 0,
+      "range": {
+        "lower": 1627208536,
+        "upper": 1729755199
+      }
+    }
+  },
+  "instructions": []
+}

@@ -1,0 +1,317 @@
+<div class="module module-layout-normal " data-module-id data-module-name="record_edit">
+  <div class="module-loading-indicator">
+  </div>
+  <div class="module-docheader-wrapper">
+    <div class="module-docheader module-docheader-navigation t3js-module-docheader-navigation">
+      <div class="module-docheader-column">
+        <typo3-backend-content-navigation-toggle action="expand" class="btn btn-sm btn-icon btn-default btn-borderless" hidden>
+        </typo3-backend-content-navigation-toggle>
+      </div>
+      <div class="module-docheader-column module-docheader-column-breadcrumb">
+        <typo3-breadcrumb label="Breadcrumb" nodes="[{&quot;identifier&quot;:&quot;0&quot;,&quot;label&quot;:&quot;TYPO3 playground snapshot&quot;,&quot;icon&quot;:&quot;apps-pagetree-root&quot;,&quot;iconOverlay&quot;:null,&quot;url&quot;:null,&quot;forceShowIcon&quot;:false},{&quot;identifier&quot;:&quot;new-tx_tbpfixture_item&quot;,&quot;label&quot;:&quot;Create new&quot;,&quot;icon&quot;:&quot;tcarecords-tx_tbpfixture_item-default&quot;,&quot;iconOverlay&quot;:&quot;overlay-new&quot;,&quot;url&quot;:null,&quot;forceShowIcon&quot;:false}]">
+        </typo3-breadcrumb>
+      </div>
+      <div class="module-docheader-column">
+      </div>
+    </div>
+    <div aria-busy="true" class="module-docheader module-docheader-buttons t3js-module-docheader-buttons" inert>
+      <div class="module-docheader-column module-docheader-column-grow">
+        <div aria-label class="btn-toolbar" role="toolbar">
+          <a class="btn btn-sm btn-default t3js-editform-close" href="#" role="button" title="Close">
+            <span aria-hidden="true" class="t3js-icon icon icon-size-small icon-state-default icon-actions-close" data-identifier="actions-close">
+              <span class="icon-markup">
+                <svg class="icon-color">
+                  <use xlink:href="/_t3/14/public/core/Icons/T3Icons/sprites/actions.svg#actions-close">
+                  </use>
+                </svg>
+              </span>
+            </span>
+            Close
+          </a>
+          <button class="btn btn-sm btn-default " form="EditDocumentController" name="_savedok" title="Save" value="1">
+            <span aria-hidden="true" class="t3js-icon icon icon-size-small icon-state-default icon-actions-document-save" data-identifier="actions-document-save">
+              <span class="icon-markup">
+                <svg class="icon-color">
+                  <use xlink:href="/_t3/14/public/core/Icons/T3Icons/sprites/actions.svg#actions-save">
+                  </use>
+                </svg>
+              </span>
+            </span>
+            Save
+          </button>
+        </div>
+      </div>
+      <div class="module-docheader-column">
+        <div aria-label class="btn-toolbar" role="toolbar">
+          <a class="btn btn-sm btn-default " data-dispatch-action="TYPO3.WindowManager.localOpen" data-dispatch-args="[&amp;quot;\/typo3\/record\/edit?edit%5Btx_tbpfixture_item%5D%5B0%5D=new\u0026returnUrl=\/_t3\/14\/public\/backend\/Html\/Close.html&amp;quot;,true,&amp;quot;{md5}&amp;quot;,&amp;quot;width=670,height=500,status=0,menubar=0,scrollbars=1,resizable=1&amp;quot;]" href="#" role="button" title="Open in new window">
+            <span aria-hidden="true" class="t3js-icon icon icon-size-small icon-state-default icon-actions-window-open" data-identifier="actions-window-open">
+              <span class="icon-markup">
+                <svg class="icon-color">
+                  <use xlink:href="/_t3/14/public/core/Icons/T3Icons/sprites/actions.svg#actions-window-open">
+                  </use>
+                </svg>
+              </span>
+            </span>
+          </a>
+          <a class="btn btn-sm btn-default " href="/14/typo3/record/edit?edit%5Btx_tbpfixture_item%5D%5B0%5D=new" role="button" title="Reload">
+            <span aria-hidden="true" class="t3js-icon icon icon-size-small icon-state-default icon-actions-refresh" data-identifier="actions-refresh">
+              <span class="icon-markup">
+                <svg class="icon-color">
+                  <use xlink:href="/_t3/14/public/core/Icons/T3Icons/sprites/actions.svg#actions-refresh">
+                  </use>
+                </svg>
+              </span>
+            </span>
+          </a>
+          <div class="btn-group">
+            <button aria-expanded="false" aria-label="Share" class="btn btn-sm btn-default dropdown-toggle" data-bs-toggle="dropdown" title="Share" type="button">
+              <span aria-hidden="true" class="t3js-icon icon icon-size-small icon-state-default icon-actions-share-alt" data-identifier="actions-share-alt">
+                <span class="icon-markup">
+                  <svg class="icon-color">
+                    <use xlink:href="/_t3/14/public/core/Icons/T3Icons/sprites/actions.svg#actions-share-alt">
+                    </use>
+                  </svg>
+                </span>
+              </span>
+            </button>
+            <ul class="dropdown-menu">
+              <li>
+                <typo3-backend-bookmark-button arguments="{&quot;edit&quot;:{&quot;tx_tbpfixture_item&quot;:[&quot;new&quot;]}}" class="dropdown-item dropdown-item-spaced" display-name="Create new Fixture item" route="record_edit">
+                </typo3-backend-bookmark-button>
+              </li>
+              <li>
+                <typo3-copy-to-clipboard class="dropdown-item dropdown-item-spaced" text="/14/typo3/record/edit?edit%5Btx_tbpfixture_item%5D%5B0%5D=new" title="Copy URL of this record">
+                  <span aria-hidden="true" class="t3js-icon icon icon-size-small icon-state-default icon-actions-link" data-identifier="actions-link">
+                    <span class="icon-markup">
+                      <svg class="icon-color">
+                        <use xlink:href="/_t3/14/public/core/Icons/T3Icons/sprites/actions.svg#actions-link">
+                        </use>
+                      </svg>
+                    </span>
+                  </span>
+                  Copy URL of this record
+                </typo3-copy-to-clipboard>
+              </li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="module-body t3js-module-body">
+    <div class="module-body-container t3js-module-body-container">
+      <div class="ui-block" id="t3js-ui-block">
+        <span aria-hidden="true" class="t3js-icon icon icon-size-large icon-state-default icon-spinner-circle icon-spin" data-identifier="spinner-circle">
+          <span class="icon-markup">
+            <svg class="icon-color">
+              <use xlink:href="/_t3/14/public/core/Icons/T3Icons/sprites/spinner.svg#spinner-circle">
+              </use>
+            </svg>
+          </span>
+        </span>
+      </div>
+      <div class="typo3-messages-container" role="alert">
+      </div>
+      <form action="/14/typo3/record/edit?edit%5Btx_tbpfixture_item%5D%5B0%5D=new&amp;returnUrl=/typo3/module/web/layout" enctype="multipart/form-data" id="EditDocumentController" method="post" name="editform">
+        <h1>
+          Create new Fixture item
+        </h1>
+        <div class="typo3-TCEforms is-new">
+          <div class="tab-wrapper">
+            <ul class="nav nav-tabs" data-store-last-tab="1" id="tabs-DTM-{md5}" role="tablist">
+              <li class="nav-item" role="presentation">
+                <button aria-controls="DTM-{md5}-1" class="nav-link active" data-typo3-tab="#DTM-{md5}-1" role="tab" title type="button">
+                  General
+                </button>
+              </li>
+              <li class="nav-item" role="presentation">
+                <button aria-controls="DTM-{md5}-2" class="nav-link " data-typo3-tab="#DTM-{md5}-2" role="tab" title type="button">
+                  Details
+                </button>
+              </li>
+            </ul>
+            <div class="tab-content">
+              <div class="tab-pane active" id="DTM-{md5}-1" role="tabpanel">
+                <h2 class="visually-hidden">
+                  General
+                </h2>
+                <fieldset class="form-section">
+                  <div class="form-group t3js-formengine-validation-marker t3js-formengine-palette-field">
+                    <label class="form-label t3js-formengine-label" for="formengine-input-uniqid0001">
+                      Title
+                    </label>
+                    <div class="form-description">
+                      Shown in lists.
+                    </div>
+                    <div class="formengine-field-item t3js-formengine-field-item">
+                      <div class="form-control-wrap" style="max-width: 480px">
+                        <div class="form-wizards-wrap">
+                          <div class="form-wizards-item-element">
+                            <input class="form-control form-control-clearable t3js-clearable" data-formengine-input-name="data[tx_tbpfixture_item][NEWuniqid0002][title]" data-formengine-input-params="{&quot;field&quot;:&quot;data[tx_tbpfixture_item][NEWuniqid0002][title]&quot;}" data-formengine-validation-rules="[{&quot;type&quot;:&quot;required&quot;}]" id="formengine-input-uniqid0001" maxlength="100" type="text">
+                            <input name="data[tx_tbpfixture_item][NEWuniqid0002][title]" type="hidden" value>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </fieldset>
+                <fieldset class="form-section">
+                  <div class="form-group t3js-formengine-validation-marker t3js-formengine-palette-field">
+                    <label class="form-label t3js-formengine-label" for="formengine-textarea-uniqid0003">
+                      Description
+                    </label>
+                    <typo3-formengine-element-text class="formengine-field-item t3js-formengine-field-item" recordfieldid="formengine-textarea-uniqid0003">
+                      <div class="form-control-wrap">
+                        <div class="form-wizards-wrap">
+                          <div class="form-wizards-item-element">
+                            <textarea class="form-control t3js-formengine-textarea formengine-textarea" data-formengine-field-change-event="change" data-formengine-field-change-items="[{&quot;name&quot;:&quot;typo3-backend-form-update-value&quot;,&quot;data&quot;:{&quot;tableName&quot;:&quot;tx_tbpfixture_item&quot;,&quot;identifier&quot;:&quot;NEWuniqid0002&quot;,&quot;fieldName&quot;:&quot;description&quot;,&quot;elementName&quot;:&quot;data[tx_tbpfixture_item][NEWuniqid0002][description]&quot;}}]" data-formengine-input-name="data[tx_tbpfixture_item][NEWuniqid0002][description]" data-formengine-validation-rules="[]" id="formengine-textarea-uniqid0003" name="data[tx_tbpfixture_item][NEWuniqid0002][description]" rows="5" wrap="virtual">
+                            </textarea>
+                          </div>
+                        </div>
+                      </div>
+                    </typo3-formengine-element-text>
+                  </div>
+                </fieldset>
+                <fieldset class="form-section">
+                  <div class="form-group t3js-formengine-validation-marker t3js-formengine-palette-field">
+                    <fieldset>
+                      <legend class="form-label t3js-formengine-label">
+                        Featured
+                      </legend>
+                      <div class="formengine-field-item t3js-formengine-field-item">
+                        <div class="form-wizards-wrap">
+                          <div class="form-wizards-item-element">
+                            <div class="form-check form-switch">
+                              <input class="form-check-input" data-formengine-field-change-event="click" data-formengine-field-change-items="[{&quot;name&quot;:&quot;typo3-backend-form-update-bitmask&quot;,&quot;data&quot;:{&quot;position&quot;:0,&quot;total&quot;:1,&quot;invert&quot;:false,&quot;elementName&quot;:&quot;data[tx_tbpfixture_item][NEWuniqid0002][featured]&quot;}},{&quot;name&quot;:&quot;typo3-backend-form-update-value&quot;,&quot;data&quot;:{&quot;tableName&quot;:&quot;tx_tbpfixture_item&quot;,&quot;identifier&quot;:&quot;NEWuniqid0002&quot;,&quot;fieldName&quot;:&quot;featured&quot;,&quot;elementName&quot;:&quot;data[tx_tbpfixture_item][NEWuniqid0002][featured]&quot;}}]" data-formengine-input-name="data[tx_tbpfixture_item][NEWuniqid0002][featured]" data-invert-state-display="false" id="formengine-check-toggle-uniqid0004-0" role="switch" type="checkbox" value="1">
+                              <label class="form-check-label" for="formengine-check-toggle-uniqid0004-0">
+                                <span class="visually-hidden">
+                                  Featured
+                                </span>
+                              </label>
+                            </div>
+                            <input name="data[tx_tbpfixture_item][NEWuniqid0002][featured]" type="hidden" value="0">
+                          </div>
+                        </div>
+                      </div>
+                    </fieldset>
+                  </div>
+                </fieldset>
+              </div>
+              <div class="tab-pane" id="DTM-{md5}-2" role="tabpanel">
+                <h2 class="visually-hidden">
+                  Details
+                </h2>
+                <fieldset class="form-section">
+                  <div class="form-group t3js-formengine-validation-marker t3js-formengine-palette-field">
+                    <label class="form-label t3js-formengine-label" for="tceforms-select-uniqid0005">
+                      Category
+                    </label>
+                    <div class="formengine-field-item t3js-formengine-field-item">
+                      <div class="form-control-wrap">
+                        <div class="form-wizards-wrap">
+                          <div class="form-wizards-item-element">
+                            <select class="form-select form-control-adapt" data-formengine-input-name="data[tx_tbpfixture_item][NEWuniqid0002][category]" data-formengine-validation-rules="[{&quot;type&quot;:&quot;select&quot;,&quot;minItems&quot;:0,&quot;maxItems&quot;:99999}]" id="tceforms-select-uniqid0005" name="data[tx_tbpfixture_item][NEWuniqid0002][category]">
+                              <option data-icon selected="selected" value>
+                                None
+                              </option>
+                              <option data-icon value="news">
+                                News
+                              </option>
+                              <option data-icon value="event">
+                                Event
+                              </option>
+                            </select>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </fieldset>
+                <fieldset class="form-section">
+                  <div class="form-group t3js-formengine-validation-marker t3js-formengine-palette-field">
+                    <label class="form-label t3js-formengine-label" for="formengine-input-uniqid0006">
+                      Release date
+                    </label>
+                    <typo3-formengine-element-datetime class="formengine-field-item t3js-formengine-field-item" recordfieldid="formengine-input-uniqid0006">
+                      <div class="form-control-wrap" style="max-width: 204px">
+                        <div class="form-wizards-wrap">
+                          <div class="form-wizards-item-element">
+                            <div class="input-group">
+                              <input class="form-control form-control-clearable" data-date-type="date" data-formengine-input-name="data[tx_tbpfixture_item][NEWuniqid0002][release]" data-formengine-input-params="{&quot;field&quot;:&quot;data[tx_tbpfixture_item][NEWuniqid0002][release]&quot;,&quot;evalList&quot;:&quot;date&quot;}" data-formengine-validation-rules="[]" data-input-type="datetimepicker" id="formengine-input-uniqid0006" type="text">
+                              <input name="data[tx_tbpfixture_item][NEWuniqid0002][release]" type="hidden" value>
+                              <button aria-label="Open date picker" class="btn btn-default" data-action-focus="#formengine-input-uniqid0006" data-global-event="click" type="button">
+                                <span aria-hidden="true" class="t3js-icon icon icon-size-small icon-state-default icon-actions-edit-pick-date" data-identifier="actions-edit-pick-date">
+                                  <span class="icon-markup">
+                                    <svg class="icon-color">
+                                      <use xlink:href="/_t3/14/public/core/Icons/T3Icons/sprites/actions.svg#actions-calendar-alternative">
+                                      </use>
+                                    </svg>
+                                  </span>
+                                </span>
+                              </button>
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+                    </typo3-formengine-element-datetime>
+                  </div>
+                </fieldset>
+                <fieldset class="form-section">
+                  <div class="form-group t3js-formengine-validation-marker t3js-formengine-palette-field">
+                    <label class="form-label t3js-formengine-label" for="formengine-input-uniqid0007">
+                      Link
+                    </label>
+                    <typo3-formengine-element-link class="formengine-field-item t3js-formengine-field-item" recordfieldid="formengine-input-uniqid0007">
+                      <div class="form-control-wrap" style="max-width: 480px">
+                        <div class="form-wizards-wrap">
+                          <div class="form-wizards-item-element">
+                            <div class="input-group t3js-form-field-link">
+                              <span class="t3js-form-field-link-icon input-group-text">
+                              </span>
+                              <input class="form-control form-control-explanation t3js-form-field-link-explanation" hidden readonly title value>
+                              <input class="form-control form-control-clearable t3js-clearable t3js-form-field-link-input" data-formengine-input-name="data[tx_tbpfixture_item][NEWuniqid0002][link]" data-formengine-input-params="{&quot;field&quot;:&quot;data[tx_tbpfixture_item][NEWuniqid0002][link]&quot;,&quot;evalList&quot;:&quot;trim&quot;}" data-formengine-validation-rules="[]" id="formengine-input-uniqid0007" type="text">
+                              <input name="data[tx_tbpfixture_item][NEWuniqid0002][link]" type="hidden" value>
+                              <button class="btn btn-default t3js-form-field-link-explanation-toggle" disabled title="Toggle link explanation" type="button">
+                                <span aria-hidden="true" class="t3js-icon icon icon-size-small icon-state-default icon-actions-version-workspaces-preview-link" data-identifier="actions-version-workspaces-preview-link">
+                                  <span class="icon-markup">
+                                    <svg class="icon-color">
+                                      <use xlink:href="/_t3/14/public/core/Icons/T3Icons/sprites/actions.svg#actions-eye-link">
+                                      </use>
+                                    </svg>
+                                  </span>
+                                </span>
+                              </button>
+                            </div>
+                          </div>
+                          <div class="form-wizards-item-aside form-wizards-item-aside--field-control">
+                            <div class="input-group">
+                              <a aria-label="Open link wizard" class="btn btn-default" data-item-name="data[tx_tbpfixture_item][NEWuniqid0002][link]" href="/14/typo3/wizard/link/browse?P%5Bparams%5D%5BallowedTypes%5D=page,url&amp;P%5Btable%5D=tx_tbpfixture_item&amp;P%5Buid%5D=NEWuniqid0002&amp;P%5Bpid%5D=0&amp;P%5Bfield%5D=link&amp;P%5BformName%5D=editform&amp;P%5BitemName%5D=data%5Btx_tbpfixture_item%5D%5BNEWuniqid0002%5D%5Blink%5D&amp;P%5Bhmac%5D={hmac}&amp;P%5BfieldChangeFunc%5D%5B0%5D%5Bname%5D=typo3-backend-form-update-value&amp;P%5BfieldChangeFunc%5D%5B0%5D%5Bdata%5D%5BtableName%5D=tx_tbpfixture_item&amp;P%5BfieldChangeFunc%5D%5B0%5D%5Bdata%5D%5Bidentifier%5D=NEWuniqid0002&amp;P%5BfieldChangeFunc%5D%5B0%5D%5Bdata%5D%5BfieldName%5D=link&amp;P%5BfieldChangeFunc%5D%5B0%5D%5Bdata%5D%5BelementName%5D=data%5Btx_tbpfixture_item%5D%5BNEWuniqid0002%5D%5Blink%5D&amp;P%5BfieldChangeFuncHash%5D={hmac}" id="t3js-formengine-fieldcontrol-uniqid0008">
+                                <span aria-hidden="true" class="t3js-icon icon icon-size-small icon-state-default icon-actions-wizard-link" data-identifier="actions-wizard-link" title="Link">
+                                  <span class="icon-markup">
+                                    <svg class="icon-color">
+                                      <use xlink:href="/_t3/14/public/core/Icons/T3Icons/sprites/actions.svg#actions-link">
+                                      </use>
+                                    </svg>
+                                  </span>
+                                </span>
+                              </a>
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+                    </typo3-formengine-element-link>
+                  </div>
+                </fieldset>
+              </div>
+            </div>
+          </div>
+        </div>
+        <input name="data[tx_tbpfixture_item][NEWuniqid0002][pid]" type="hidden" value="0">
+        <input name="returnUrl" type="hidden" value="/14/typo3/module/web/layout">
+        <input name="popViewId" type="hidden" value="0">
+        <input name="closeDoc" type="hidden" value="0">
+        <input name="returnNewPageId" type="hidden" value="0">
+      </form>
+    </div>
+  </div>
+</div>

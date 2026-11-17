@@ -1040,6 +1040,1413 @@
       "title": "Page tree"
     },
     {
+      "id": "formengine/elements-basic/checkbox-1",
+      "kind": "formengine-field",
+      "file": "formengine/elements-basic/checkbox-1.html",
+      "title": "checkbox_1 (check)",
+      "meta": "formengine/elements-basic/checkbox-1.json"
+    },
+    {
+      "id": "formengine/elements-basic/checkbox-10",
+      "kind": "formengine-field",
+      "file": "formengine/elements-basic/checkbox-10.html",
+      "title": "checkbox_10 (check)",
+      "meta": "formengine/elements-basic/checkbox-10.json"
+    },
+    {
+      "id": "formengine/elements-basic/checkbox-11",
+      "kind": "formengine-field",
+      "file": "formengine/elements-basic/checkbox-11.html",
+      "title": "checkbox_11 (check)",
+      "meta": "formengine/elements-basic/checkbox-11.json"
+    },
+    {
+      "id": "formengine/elements-basic/checkbox-12",
+      "kind": "formengine-field",
+      "file": "formengine/elements-basic/checkbox-12.html",
+      "title": "checkbox_12 (check)",
+      "meta": "formengine/elements-basic/checkbox-12.json"
+    },
+    {
+      "id": "formengine/elements-basic/checkbox-13",
+      "kind": "formengine-field",
+      "file": "formengine/elements-basic/checkbox-13.html",
+      "title": "checkbox_13 (check)",
+      "meta": "formengine/elements-basic/checkbox-13.json"
+    },
+    {
+      "id": "formengine/elements-basic/checkbox-14",
+      "kind": "formengine-field",
+      "file": "formengine/elements-basic/checkbox-14.html",
+      "title": "checkbox_14 (check)",
+      "meta": "formengine/elements-basic/checkbox-14.json"
+    },
+    {
+      "id": "formengine/elements-basic/checkbox-15",
+      "kind": "formengine-field",
+      "file": "formengine/elements-basic/checkbox-15.html",
+      "title": "checkbox_15 (check)",
+      "meta": "formengine/elements-basic/checkbox-15.json"
+    },
+    {
+      "id": "formengine/elements-basic/checkbox-16",
+      "kind": "formengine-field",
+      "file": "formengine/elements-basic/checkbox-16.html",
+      "title": "checkbox_16 (check)",
+      "meta": "formengine/elements-basic/checkbox-16.json"
+    },
+    {
+      "id": "formengine/elements-basic/checkbox-17",
+      "kind": "formengine-field",
+      "file": "formengine/elements-basic/checkbox-17.html",
+      "title": "checkbox_17 (check/checkboxToggle)",
+      "meta": "formengine/elements-basic/checkbox-17.json"
+    },
+    {
+      "id": "formengine/elements-basic/checkbox-18",
+      "kind": "formengine-field",
+      "file": "formengine/elements-basic/checkbox-18.html",
+      "title": "checkbox_18 (check/checkboxToggle)",
+      "meta": "formengine/elements-basic/checkbox-18.json"
+    },
+    {
+      "id": "formengine/elements-basic/checkbox-19",
+      "kind": "formengine-field",
+      "file": "formengine/elements-basic/checkbox-19.html",
+      "title": "checkbox_19 (check/checkboxLabeledToggle)",
+      "meta": "formengine/elements-basic/checkbox-19.json"
+    },
+    {
+      "id": "formengine/elements-basic/checkbox-2",
+      "kind": "formengine-field",
+      "file": "formengine/elements-basic/checkbox-2.html",
+      "title": "checkbox_2 (check)",
+      "meta": "formengine/elements-basic/checkbox-2.json"
+    },
+    {
+      "id": "formengine/elements-basic/checkbox-20",
+      "kind": "formengine-field",
+      "file": "formengine/elements-basic/checkbox-20.html",
+      "title": "checkbox_20 (check/checkboxLabeledToggle)",
+      "meta": "formengine/elements-basic/checkbox-20.json"
+    },
+    {
+      "id": "formengine/elements-basic/checkbox-21",
+      "kind": "formengine-field",
+      "file": "formengine/elements-basic/checkbox-21.html",
+      "title": "checkbox_21 (check/checkboxLabeledToggle)",
+      "meta": "formengine/elements-basic/checkbox-21.json"
+    },
+    {
+      "id": "formengine/elements-basic/checkbox-24",
+      "kind": "formengine-field",
+      "file": "formengine/elements-basic/checkbox-24.html",
+      "title": "checkbox_24 (check/checkboxToggle)",
+      "meta": "formengine/elements-basic/checkbox-24.json"
+    },
+    {
+      "id": "formengine/elements-basic/checkbox-25",
+      "kind": "formengine-field",
+      "file": "formengine/elements-basic/checkbox-25.html",
+      "title": "checkbox_25 (check/checkboxToggle)",
+      "meta": "formengine/elements-basic/checkbox-25.json"
+    },
+    {
+      "id": "formengine/elements-basic/checkbox-26",
+      "kind": "formengine-field",
+      "file": "formengine/elements-basic/checkbox-26.html",
+      "title": "checkbox_26 (check/checkboxLabeledToggle)",
+      "meta": "formengine/elements-basic/checkbox-26.json"
+    },
+    {
+      "id": "formengine/elements-basic/checkbox-27",
+      "kind": "formengine-field",
+      "file": "formengine/elements-basic/checkbox-27.html",
+      "title": "checkbox_27 (check/checkboxToggle)",
+      "meta": "formengine/elements-basic/checkbox-27.json"
+    },
+    {
+      "id": "formengine/elements-basic/checkbox-3",
+      "kind": "formengine-field",
+      "file": "formengine/elements-basic/checkbox-3.html",
+      "title": "checkbox_3 (check)",
+      "meta": "formengine/elements-basic/checkbox-3.json"
+    },
+    {
+      "id": "formengine/elements-basic/checkbox-4",
+      "kind": "formengine-field",
+      "file": "formengine/elements-basic/checkbox-4.html",
+      "title": "checkbox_4 (check)",
+      "meta": "formengine/elements-basic/checkbox-4.json"
+    },
+    {
+      "id": "formengine/elements-basic/checkbox-6",
+      "kind": "formengine-field",
+      "file": "formengine/elements-basic/checkbox-6.html",
+      "title": "checkbox_6 (check)",
+      "meta": "formengine/elements-basic/checkbox-6.json"
+    },
+    {
+      "id": "formengine/elements-basic/checkbox-7",
+      "kind": "formengine-field",
+      "file": "formengine/elements-basic/checkbox-7.html",
+      "title": "checkbox_7 (check)",
+      "meta": "formengine/elements-basic/checkbox-7.json"
+    },
+    {
+      "id": "formengine/elements-basic/checkbox-8",
+      "kind": "formengine-field",
+      "file": "formengine/elements-basic/checkbox-8.html",
+      "title": "checkbox_8 (check)",
+      "meta": "formengine/elements-basic/checkbox-8.json"
+    },
+    {
+      "id": "formengine/elements-basic/checkbox-9",
+      "kind": "formengine-field",
+      "file": "formengine/elements-basic/checkbox-9.html",
+      "title": "checkbox_9 (check)",
+      "meta": "formengine/elements-basic/checkbox-9.json"
+    },
+    {
+      "id": "formengine/elements-basic/color-1",
+      "kind": "formengine-field",
+      "file": "formengine/elements-basic/color-1.html",
+      "title": "color_1 (color)",
+      "meta": "formengine/elements-basic/color-1.json"
+    },
+    {
+      "id": "formengine/elements-basic/color-2",
+      "kind": "formengine-field",
+      "file": "formengine/elements-basic/color-2.html",
+      "title": "color_2 (color)",
+      "meta": "formengine/elements-basic/color-2.json"
+    },
+    {
+      "id": "formengine/elements-basic/color-3",
+      "kind": "formengine-field",
+      "file": "formengine/elements-basic/color-3.html",
+      "title": "color_3 (color)",
+      "meta": "formengine/elements-basic/color-3.json"
+    },
+    {
+      "id": "formengine/elements-basic/color-4",
+      "kind": "formengine-field",
+      "file": "formengine/elements-basic/color-4.html",
+      "title": "color_4 nullable (color)",
+      "meta": "formengine/elements-basic/color-4.json"
+    },
+    {
+      "id": "formengine/elements-basic/color-5",
+      "kind": "formengine-field",
+      "file": "formengine/elements-basic/color-5.html",
+      "title": "color_5 opacity (color)",
+      "meta": "formengine/elements-basic/color-5.json"
+    },
+    {
+      "id": "formengine/elements-basic/color-palpreset",
+      "kind": "formengine-field",
+      "file": "formengine/elements-basic/color-palpreset.html",
+      "title": "color_palpreset with limited palette (color)",
+      "meta": "formengine/elements-basic/color-palpreset.json"
+    },
+    {
+      "id": "formengine/elements-basic/email-1",
+      "kind": "formengine-field",
+      "file": "formengine/elements-basic/email-1.html",
+      "title": "email_1 (email)",
+      "meta": "formengine/elements-basic/email-1.json"
+    },
+    {
+      "id": "formengine/elements-basic/email-2",
+      "kind": "formengine-field",
+      "file": "formengine/elements-basic/email-2.html",
+      "title": "email_2 (email)",
+      "meta": "formengine/elements-basic/email-2.json"
+    },
+    {
+      "id": "formengine/elements-basic/email-3",
+      "kind": "formengine-field",
+      "file": "formengine/elements-basic/email-3.html",
+      "title": "email_3 (email)",
+      "meta": "formengine/elements-basic/email-3.json"
+    },
+    {
+      "id": "formengine/elements-basic/email-4",
+      "kind": "formengine-field",
+      "file": "formengine/elements-basic/email-4.html",
+      "title": "email_4 (email)",
+      "meta": "formengine/elements-basic/email-4.json"
+    },
+    {
+      "id": "formengine/elements-basic/email-5",
+      "kind": "formengine-field",
+      "file": "formengine/elements-basic/email-5.html",
+      "title": "email_5 (email)",
+      "meta": "formengine/elements-basic/email-5.json"
+    },
+    {
+      "id": "formengine/elements-basic/input-1",
+      "kind": "formengine-field",
+      "file": "formengine/elements-basic/input-1.html",
+      "title": "input_1 description (input)",
+      "meta": "formengine/elements-basic/input-1.json"
+    },
+    {
+      "id": "formengine/elements-basic/input-10",
+      "kind": "formengine-field",
+      "file": "formengine/elements-basic/input-10.html",
+      "title": "input_10 (input)",
+      "meta": "formengine/elements-basic/input-10.json"
+    },
+    {
+      "id": "formengine/elements-basic/input-11",
+      "kind": "formengine-field",
+      "file": "formengine/elements-basic/input-11.html",
+      "title": "input_11 (input)",
+      "meta": "formengine/elements-basic/input-11.json"
+    },
+    {
+      "id": "formengine/elements-basic/input-12",
+      "kind": "formengine-field",
+      "file": "formengine/elements-basic/input-12.html",
+      "title": "input_12 (input)",
+      "meta": "formengine/elements-basic/input-12.json"
+    },
+    {
+      "id": "formengine/elements-basic/input-13",
+      "kind": "formengine-field",
+      "file": "formengine/elements-basic/input-13.html",
+      "title": "input_13 (input)",
+      "meta": "formengine/elements-basic/input-13.json"
+    },
+    {
+      "id": "formengine/elements-basic/input-14",
+      "kind": "formengine-field",
+      "file": "formengine/elements-basic/input-14.html",
+      "title": "input_14 (input)",
+      "meta": "formengine/elements-basic/input-14.json"
+    },
+    {
+      "id": "formengine/elements-basic/input-15",
+      "kind": "formengine-field",
+      "file": "formengine/elements-basic/input-15.html",
+      "title": "input_15 (input)",
+      "meta": "formengine/elements-basic/input-15.json"
+    },
+    {
+      "id": "formengine/elements-basic/input-19",
+      "kind": "formengine-field",
+      "file": "formengine/elements-basic/input-19.html",
+      "title": "input_19 (input)",
+      "meta": "formengine/elements-basic/input-19.json"
+    },
+    {
+      "id": "formengine/elements-basic/input-2",
+      "kind": "formengine-field",
+      "file": "formengine/elements-basic/input-2.html",
+      "title": "input_2 (input)",
+      "meta": "formengine/elements-basic/input-2.json"
+    },
+    {
+      "id": "formengine/elements-basic/input-21",
+      "kind": "formengine-field",
+      "file": "formengine/elements-basic/input-21.html",
+      "title": "input_21 (input)",
+      "meta": "formengine/elements-basic/input-21.json"
+    },
+    {
+      "id": "formengine/elements-basic/input-22",
+      "kind": "formengine-field",
+      "file": "formengine/elements-basic/input-22.html",
+      "title": "input_22 (input)",
+      "meta": "formengine/elements-basic/input-22.json"
+    },
+    {
+      "id": "formengine/elements-basic/input-23",
+      "kind": "formengine-field",
+      "file": "formengine/elements-basic/input-23.html",
+      "title": "input_23 (input)",
+      "meta": "formengine/elements-basic/input-23.json"
+    },
+    {
+      "id": "formengine/elements-basic/input-26",
+      "kind": "formengine-field",
+      "file": "formengine/elements-basic/input-26.html",
+      "title": "input_26 (input)",
+      "meta": "formengine/elements-basic/input-26.json"
+    },
+    {
+      "id": "formengine/elements-basic/input-27",
+      "kind": "formengine-field",
+      "file": "formengine/elements-basic/input-27.html",
+      "title": "input_27 (input)",
+      "meta": "formengine/elements-basic/input-27.json"
+    },
+    {
+      "id": "formengine/elements-basic/input-28",
+      "kind": "formengine-field",
+      "file": "formengine/elements-basic/input-28.html",
+      "title": "input_28 (input)",
+      "meta": "formengine/elements-basic/input-28.json"
+    },
+    {
+      "id": "formengine/elements-basic/input-3",
+      "kind": "formengine-field",
+      "file": "formengine/elements-basic/input-3.html",
+      "title": "input_3 (input)",
+      "meta": "formengine/elements-basic/input-3.json"
+    },
+    {
+      "id": "formengine/elements-basic/input-33",
+      "kind": "formengine-field",
+      "file": "formengine/elements-basic/input-33.html",
+      "title": "input_33 (input)",
+      "meta": "formengine/elements-basic/input-33.json"
+    },
+    {
+      "id": "formengine/elements-basic/input-4",
+      "kind": "formengine-field",
+      "file": "formengine/elements-basic/input-4.html",
+      "title": "input_4 (input)",
+      "meta": "formengine/elements-basic/input-4.json"
+    },
+    {
+      "id": "formengine/elements-basic/input-40",
+      "kind": "formengine-field",
+      "file": "formengine/elements-basic/input-40.html",
+      "title": "input_40 (input)",
+      "meta": "formengine/elements-basic/input-40.json"
+    },
+    {
+      "id": "formengine/elements-basic/input-41",
+      "kind": "formengine-field",
+      "file": "formengine/elements-basic/input-41.html",
+      "title": "input_41 (input)",
+      "meta": "formengine/elements-basic/input-41.json"
+    },
+    {
+      "id": "formengine/elements-basic/input-42",
+      "kind": "formengine-field",
+      "file": "formengine/elements-basic/input-42.html",
+      "title": "input_42 (input)",
+      "meta": "formengine/elements-basic/input-42.json"
+    },
+    {
+      "id": "formengine/elements-basic/input-43",
+      "kind": "formengine-field",
+      "file": "formengine/elements-basic/input-43.html",
+      "title": "input_43 (input)",
+      "meta": "formengine/elements-basic/input-43.json"
+    },
+    {
+      "id": "formengine/elements-basic/input-5",
+      "kind": "formengine-field",
+      "file": "formengine/elements-basic/input-5.html",
+      "title": "input_5 (input)",
+      "meta": "formengine/elements-basic/input-5.json"
+    },
+    {
+      "id": "formengine/elements-basic/inputdatetime-1",
+      "kind": "formengine-field",
+      "file": "formengine/elements-basic/inputdatetime-1.html",
+      "title": "inputdatetime_1 (datetime)",
+      "meta": "formengine/elements-basic/inputdatetime-1.json"
+    },
+    {
+      "id": "formengine/elements-basic/inputdatetime-10",
+      "kind": "formengine-field",
+      "file": "formengine/elements-basic/inputdatetime-10.html",
+      "title": "inputdatetime_10 (datetime)",
+      "meta": "formengine/elements-basic/inputdatetime-10.json"
+    },
+    {
+      "id": "formengine/elements-basic/inputdatetime-11",
+      "kind": "formengine-field",
+      "file": "formengine/elements-basic/inputdatetime-11.html",
+      "title": "inputdatetime_11 (datetime)",
+      "meta": "formengine/elements-basic/inputdatetime-11.json"
+    },
+    {
+      "id": "formengine/elements-basic/inputdatetime-12",
+      "kind": "formengine-field",
+      "file": "formengine/elements-basic/inputdatetime-12.html",
+      "title": "inputdatetime_12 (datetime)",
+      "meta": "formengine/elements-basic/inputdatetime-12.json"
+    },
+    {
+      "id": "formengine/elements-basic/inputdatetime-13",
+      "kind": "formengine-field",
+      "file": "formengine/elements-basic/inputdatetime-13.html",
+      "title": "inputdatetime_13 (datetime)",
+      "meta": "formengine/elements-basic/inputdatetime-13.json"
+    },
+    {
+      "id": "formengine/elements-basic/inputdatetime-2",
+      "kind": "formengine-field",
+      "file": "formengine/elements-basic/inputdatetime-2.html",
+      "title": "inputdatetime_2 (datetime)",
+      "meta": "formengine/elements-basic/inputdatetime-2.json"
+    },
+    {
+      "id": "formengine/elements-basic/inputdatetime-21",
+      "kind": "formengine-field",
+      "file": "formengine/elements-basic/inputdatetime-21.html",
+      "title": "inputdatetime_21 (datetime)",
+      "meta": "formengine/elements-basic/inputdatetime-21.json"
+    },
+    {
+      "id": "formengine/elements-basic/inputdatetime-22",
+      "kind": "formengine-field",
+      "file": "formengine/elements-basic/inputdatetime-22.html",
+      "title": "inputdatetime_22 (datetime)",
+      "meta": "formengine/elements-basic/inputdatetime-22.json"
+    },
+    {
+      "id": "formengine/elements-basic/inputdatetime-23",
+      "kind": "formengine-field",
+      "file": "formengine/elements-basic/inputdatetime-23.html",
+      "title": "inputdatetime_23 (datetime)",
+      "meta": "formengine/elements-basic/inputdatetime-23.json"
+    },
+    {
+      "id": "formengine/elements-basic/inputdatetime-24",
+      "kind": "formengine-field",
+      "file": "formengine/elements-basic/inputdatetime-24.html",
+      "title": "inputdatetime_24 (datetime)",
+      "meta": "formengine/elements-basic/inputdatetime-24.json"
+    },
+    {
+      "id": "formengine/elements-basic/inputdatetime-25",
+      "kind": "formengine-field",
+      "file": "formengine/elements-basic/inputdatetime-25.html",
+      "title": "inputdatetime_25 (datetime)",
+      "meta": "formengine/elements-basic/inputdatetime-25.json"
+    },
+    {
+      "id": "formengine/elements-basic/inputdatetime-26",
+      "kind": "formengine-field",
+      "file": "formengine/elements-basic/inputdatetime-26.html",
+      "title": "inputdatetime_26 (datetime)",
+      "meta": "formengine/elements-basic/inputdatetime-26.json"
+    },
+    {
+      "id": "formengine/elements-basic/inputdatetime-27",
+      "kind": "formengine-field",
+      "file": "formengine/elements-basic/inputdatetime-27.html",
+      "title": "inputdatetime_27 (datetime)",
+      "meta": "formengine/elements-basic/inputdatetime-27.json"
+    },
+    {
+      "id": "formengine/elements-basic/inputdatetime-28",
+      "kind": "formengine-field",
+      "file": "formengine/elements-basic/inputdatetime-28.html",
+      "title": "inputdatetime_28 (datetime)",
+      "meta": "formengine/elements-basic/inputdatetime-28.json"
+    },
+    {
+      "id": "formengine/elements-basic/inputdatetime-29",
+      "kind": "formengine-field",
+      "file": "formengine/elements-basic/inputdatetime-29.html",
+      "title": "inputdatetime_29 (datetime)",
+      "meta": "formengine/elements-basic/inputdatetime-29.json"
+    },
+    {
+      "id": "formengine/elements-basic/inputdatetime-3",
+      "kind": "formengine-field",
+      "file": "formengine/elements-basic/inputdatetime-3.html",
+      "title": "inputdatetime_3 (datetime)",
+      "meta": "formengine/elements-basic/inputdatetime-3.json"
+    },
+    {
+      "id": "formengine/elements-basic/inputdatetime-30",
+      "kind": "formengine-field",
+      "file": "formengine/elements-basic/inputdatetime-30.html",
+      "title": "inputdatetime_30 (datetime)",
+      "meta": "formengine/elements-basic/inputdatetime-30.json"
+    },
+    {
+      "id": "formengine/elements-basic/inputdatetime-31",
+      "kind": "formengine-field",
+      "file": "formengine/elements-basic/inputdatetime-31.html",
+      "title": "inputdatetime_31 (datetime)",
+      "meta": "formengine/elements-basic/inputdatetime-31.json"
+    },
+    {
+      "id": "formengine/elements-basic/inputdatetime-32",
+      "kind": "formengine-field",
+      "file": "formengine/elements-basic/inputdatetime-32.html",
+      "title": "inputdatetime_32 (datetime)",
+      "meta": "formengine/elements-basic/inputdatetime-32.json"
+    },
+    {
+      "id": "formengine/elements-basic/inputdatetime-33",
+      "kind": "formengine-field",
+      "file": "formengine/elements-basic/inputdatetime-33.html",
+      "title": "inputdatetime_33 (datetime)",
+      "meta": "formengine/elements-basic/inputdatetime-33.json"
+    },
+    {
+      "id": "formengine/elements-basic/inputdatetime-34",
+      "kind": "formengine-field",
+      "file": "formengine/elements-basic/inputdatetime-34.html",
+      "title": "inputdatetime_34 (datetime)",
+      "meta": "formengine/elements-basic/inputdatetime-34.json"
+    },
+    {
+      "id": "formengine/elements-basic/inputdatetime-35",
+      "kind": "formengine-field",
+      "file": "formengine/elements-basic/inputdatetime-35.html",
+      "title": "inputdatetime_35 (datetime)",
+      "meta": "formengine/elements-basic/inputdatetime-35.json"
+    },
+    {
+      "id": "formengine/elements-basic/inputdatetime-36",
+      "kind": "formengine-field",
+      "file": "formengine/elements-basic/inputdatetime-36.html",
+      "title": "inputdatetime_36 (datetime)",
+      "meta": "formengine/elements-basic/inputdatetime-36.json"
+    },
+    {
+      "id": "formengine/elements-basic/inputdatetime-37",
+      "kind": "formengine-field",
+      "file": "formengine/elements-basic/inputdatetime-37.html",
+      "title": "inputdatetime_37 (datetime)",
+      "meta": "formengine/elements-basic/inputdatetime-37.json"
+    },
+    {
+      "id": "formengine/elements-basic/inputdatetime-38",
+      "kind": "formengine-field",
+      "file": "formengine/elements-basic/inputdatetime-38.html",
+      "title": "inputdatetime_38 (datetime)",
+      "meta": "formengine/elements-basic/inputdatetime-38.json"
+    },
+    {
+      "id": "formengine/elements-basic/inputdatetime-39",
+      "kind": "formengine-field",
+      "file": "formengine/elements-basic/inputdatetime-39.html",
+      "title": "inputdatetime_39 (datetime)",
+      "meta": "formengine/elements-basic/inputdatetime-39.json"
+    },
+    {
+      "id": "formengine/elements-basic/inputdatetime-4",
+      "kind": "formengine-field",
+      "file": "formengine/elements-basic/inputdatetime-4.html",
+      "title": "inputdatetime_4 (datetime)",
+      "meta": "formengine/elements-basic/inputdatetime-4.json"
+    },
+    {
+      "id": "formengine/elements-basic/inputdatetime-5",
+      "kind": "formengine-field",
+      "file": "formengine/elements-basic/inputdatetime-5.html",
+      "title": "inputdatetime_5 (datetime)",
+      "meta": "formengine/elements-basic/inputdatetime-5.json"
+    },
+    {
+      "id": "formengine/elements-basic/inputdatetime-6",
+      "kind": "formengine-field",
+      "file": "formengine/elements-basic/inputdatetime-6.html",
+      "title": "inputdatetime_6 (datetime)",
+      "meta": "formengine/elements-basic/inputdatetime-6.json"
+    },
+    {
+      "id": "formengine/elements-basic/inputdatetime-7",
+      "kind": "formengine-field",
+      "file": "formengine/elements-basic/inputdatetime-7.html",
+      "title": "inputdatetime_7 (datetime)",
+      "meta": "formengine/elements-basic/inputdatetime-7.json"
+    },
+    {
+      "id": "formengine/elements-basic/inputdatetime-8",
+      "kind": "formengine-field",
+      "file": "formengine/elements-basic/inputdatetime-8.html",
+      "title": "inputdatetime_8 (datetime)",
+      "meta": "formengine/elements-basic/inputdatetime-8.json"
+    },
+    {
+      "id": "formengine/elements-basic/inputdatetime-9",
+      "kind": "formengine-field",
+      "file": "formengine/elements-basic/inputdatetime-9.html",
+      "title": "inputdatetime_9 (datetime)",
+      "meta": "formengine/elements-basic/inputdatetime-9.json"
+    },
+    {
+      "id": "formengine/elements-basic/json-1",
+      "kind": "formengine-field",
+      "file": "formengine/elements-basic/json-1.html",
+      "title": "json_1 (json)",
+      "meta": "formengine/elements-basic/json-1.json"
+    },
+    {
+      "id": "formengine/elements-basic/json-2",
+      "kind": "formengine-field",
+      "file": "formengine/elements-basic/json-2.html",
+      "title": "json_2 (json)",
+      "meta": "formengine/elements-basic/json-2.json"
+    },
+    {
+      "id": "formengine/elements-basic/language-1",
+      "kind": "formengine-field",
+      "file": "formengine/elements-basic/language-1.html",
+      "title": "language_1 (language)",
+      "meta": "formengine/elements-basic/language-1.json"
+    },
+    {
+      "id": "formengine/elements-basic/link-1",
+      "kind": "formengine-field",
+      "file": "formengine/elements-basic/link-1.html",
+      "title": "link_1 (link)",
+      "meta": "formengine/elements-basic/link-1.json"
+    },
+    {
+      "id": "formengine/elements-basic/link-2",
+      "kind": "formengine-field",
+      "file": "formengine/elements-basic/link-2.html",
+      "title": "link_2 (link)",
+      "meta": "formengine/elements-basic/link-2.json"
+    },
+    {
+      "id": "formengine/elements-basic/link-3",
+      "kind": "formengine-field",
+      "file": "formengine/elements-basic/link-3.html",
+      "title": "link_3 (link)",
+      "meta": "formengine/elements-basic/link-3.json"
+    },
+    {
+      "id": "formengine/elements-basic/link-4",
+      "kind": "formengine-field",
+      "file": "formengine/elements-basic/link-4.html",
+      "title": "link_4 (link)",
+      "meta": "formengine/elements-basic/link-4.json"
+    },
+    {
+      "id": "formengine/elements-basic/link-5",
+      "kind": "formengine-field",
+      "file": "formengine/elements-basic/link-5.html",
+      "title": "link_5 (link)",
+      "meta": "formengine/elements-basic/link-5.json"
+    },
+    {
+      "id": "formengine/elements-basic/link-6",
+      "kind": "formengine-field",
+      "file": "formengine/elements-basic/link-6.html",
+      "title": "link_6 (link)",
+      "meta": "formengine/elements-basic/link-6.json"
+    },
+    {
+      "id": "formengine/elements-basic/number-1",
+      "kind": "formengine-field",
+      "file": "formengine/elements-basic/number-1.html",
+      "title": "number_1 (number)",
+      "meta": "formengine/elements-basic/number-1.json"
+    },
+    {
+      "id": "formengine/elements-basic/number-2",
+      "kind": "formengine-field",
+      "file": "formengine/elements-basic/number-2.html",
+      "title": "number_2 (number)",
+      "meta": "formengine/elements-basic/number-2.json"
+    },
+    {
+      "id": "formengine/elements-basic/number-3",
+      "kind": "formengine-field",
+      "file": "formengine/elements-basic/number-3.html",
+      "title": "number_3 (number)",
+      "meta": "formengine/elements-basic/number-3.json"
+    },
+    {
+      "id": "formengine/elements-basic/number-4",
+      "kind": "formengine-field",
+      "file": "formengine/elements-basic/number-4.html",
+      "title": "number_4 (number)",
+      "meta": "formengine/elements-basic/number-4.json"
+    },
+    {
+      "id": "formengine/elements-basic/number-5",
+      "kind": "formengine-field",
+      "file": "formengine/elements-basic/number-5.html",
+      "title": "number_5 (number)",
+      "meta": "formengine/elements-basic/number-5.json"
+    },
+    {
+      "id": "formengine/elements-basic/number-7",
+      "kind": "formengine-field",
+      "file": "formengine/elements-basic/number-7.html",
+      "title": "number_7 (number)",
+      "meta": "formengine/elements-basic/number-7.json"
+    },
+    {
+      "id": "formengine/elements-basic/number-8",
+      "kind": "formengine-field",
+      "file": "formengine/elements-basic/number-8.html",
+      "title": "number_8 (number)",
+      "meta": "formengine/elements-basic/number-8.json"
+    },
+    {
+      "id": "formengine/elements-basic/password-1",
+      "kind": "formengine-field",
+      "file": "formengine/elements-basic/password-1.html",
+      "title": "password_1 (password)",
+      "meta": "formengine/elements-basic/password-1.json"
+    },
+    {
+      "id": "formengine/elements-basic/password-2",
+      "kind": "formengine-field",
+      "file": "formengine/elements-basic/password-2.html",
+      "title": "password_2 (password)",
+      "meta": "formengine/elements-basic/password-2.json"
+    },
+    {
+      "id": "formengine/elements-basic/password-3",
+      "kind": "formengine-field",
+      "file": "formengine/elements-basic/password-3.html",
+      "title": "password_3 (password)",
+      "meta": "formengine/elements-basic/password-3.json"
+    },
+    {
+      "id": "formengine/elements-basic/password-4",
+      "kind": "formengine-field",
+      "file": "formengine/elements-basic/password-4.html",
+      "title": "password_4 (password)",
+      "meta": "formengine/elements-basic/password-4.json"
+    },
+    {
+      "id": "formengine/elements-basic/password-5",
+      "kind": "formengine-field",
+      "file": "formengine/elements-basic/password-5.html",
+      "title": "password_5 (password)",
+      "meta": "formengine/elements-basic/password-5.json"
+    },
+    {
+      "id": "formengine/elements-basic/password-6",
+      "kind": "formengine-field",
+      "file": "formengine/elements-basic/password-6.html",
+      "title": "password_6 (password)",
+      "meta": "formengine/elements-basic/password-6.json"
+    },
+    {
+      "id": "formengine/elements-basic/password-7",
+      "kind": "formengine-field",
+      "file": "formengine/elements-basic/password-7.html",
+      "title": "password_7 (password)",
+      "meta": "formengine/elements-basic/password-7.json"
+    },
+    {
+      "id": "formengine/elements-basic/password-8",
+      "kind": "formengine-field",
+      "file": "formengine/elements-basic/password-8.html",
+      "title": "password_8 (password)",
+      "meta": "formengine/elements-basic/password-8.json"
+    },
+    {
+      "id": "formengine/elements-basic/password-9",
+      "kind": "formengine-field",
+      "file": "formengine/elements-basic/password-9.html",
+      "title": "password_9 (password)",
+      "meta": "formengine/elements-basic/password-9.json"
+    },
+    {
+      "id": "formengine/elements-basic/radio-1",
+      "kind": "formengine-field",
+      "file": "formengine/elements-basic/radio-1.html",
+      "title": "radio_1 (radio)",
+      "meta": "formengine/elements-basic/radio-1.json"
+    },
+    {
+      "id": "formengine/elements-basic/radio-2",
+      "kind": "formengine-field",
+      "file": "formengine/elements-basic/radio-2.html",
+      "title": "radio_2 (radio)",
+      "meta": "formengine/elements-basic/radio-2.json"
+    },
+    {
+      "id": "formengine/elements-basic/radio-3",
+      "kind": "formengine-field",
+      "file": "formengine/elements-basic/radio-3.html",
+      "title": "radio_3 (radio)",
+      "meta": "formengine/elements-basic/radio-3.json"
+    },
+    {
+      "id": "formengine/elements-basic/radio-4",
+      "kind": "formengine-field",
+      "file": "formengine/elements-basic/radio-4.html",
+      "title": "radio_4 (radio)",
+      "meta": "formengine/elements-basic/radio-4.json"
+    },
+    {
+      "id": "formengine/elements-basic/radio-5",
+      "kind": "formengine-field",
+      "file": "formengine/elements-basic/radio-5.html",
+      "title": "radio_5 (radio)",
+      "meta": "formengine/elements-basic/radio-5.json"
+    },
+    {
+      "id": "formengine/elements-basic/radio-6",
+      "kind": "formengine-field",
+      "file": "formengine/elements-basic/radio-6.html",
+      "title": "radio_6 (radio)",
+      "meta": "formengine/elements-basic/radio-6.json"
+    },
+    {
+      "id": "formengine/elements-basic/sys-language-uid",
+      "kind": "formengine-field",
+      "file": "formengine/elements-basic/sys-language-uid.html",
+      "title": "Language (language)",
+      "meta": "formengine/elements-basic/sys-language-uid.json"
+    },
+    {
+      "id": "formengine/elements-basic/text-1",
+      "kind": "formengine-field",
+      "file": "formengine/elements-basic/text-1.html",
+      "title": "text_1 (text)",
+      "meta": "formengine/elements-basic/text-1.json"
+    },
+    {
+      "id": "formengine/elements-basic/text-10",
+      "kind": "formengine-field",
+      "file": "formengine/elements-basic/text-10.html",
+      "title": "text_10 (text)",
+      "meta": "formengine/elements-basic/text-10.json"
+    },
+    {
+      "id": "formengine/elements-basic/text-11",
+      "kind": "formengine-field",
+      "file": "formengine/elements-basic/text-11.html",
+      "title": "text_11 (text)",
+      "meta": "formengine/elements-basic/text-11.json"
+    },
+    {
+      "id": "formengine/elements-basic/text-12",
+      "kind": "formengine-field",
+      "file": "formengine/elements-basic/text-12.html",
+      "title": "text_12 (input)",
+      "meta": "formengine/elements-basic/text-12.json"
+    },
+    {
+      "id": "formengine/elements-basic/text-13",
+      "kind": "formengine-field",
+      "file": "formengine/elements-basic/text-13.html",
+      "title": "text_13 (text)",
+      "meta": "formengine/elements-basic/text-13.json"
+    },
+    {
+      "id": "formengine/elements-basic/text-14",
+      "kind": "formengine-field",
+      "file": "formengine/elements-basic/text-14.html",
+      "title": "text_14 (text)",
+      "meta": "formengine/elements-basic/text-14.json"
+    },
+    {
+      "id": "formengine/elements-basic/text-15",
+      "kind": "formengine-field",
+      "file": "formengine/elements-basic/text-15.html",
+      "title": "text_15 (text)",
+      "meta": "formengine/elements-basic/text-15.json"
+    },
+    {
+      "id": "formengine/elements-basic/text-16",
+      "kind": "formengine-field",
+      "file": "formengine/elements-basic/text-16.html",
+      "title": "text_16 (text)",
+      "meta": "formengine/elements-basic/text-16.json"
+    },
+    {
+      "id": "formengine/elements-basic/text-17",
+      "kind": "formengine-field",
+      "file": "formengine/elements-basic/text-17.html",
+      "title": "text_17 (text/textTable)",
+      "meta": "formengine/elements-basic/text-17.json"
+    },
+    {
+      "id": "formengine/elements-basic/text-18",
+      "kind": "formengine-field",
+      "file": "formengine/elements-basic/text-18.html",
+      "title": "text_18 (text)",
+      "meta": "formengine/elements-basic/text-18.json"
+    },
+    {
+      "id": "formengine/elements-basic/text-19",
+      "kind": "formengine-field",
+      "file": "formengine/elements-basic/text-19.html",
+      "title": "text_19 (text/textTable)",
+      "meta": "formengine/elements-basic/text-19.json"
+    },
+    {
+      "id": "formengine/elements-basic/text-2",
+      "kind": "formengine-field",
+      "file": "formengine/elements-basic/text-2.html",
+      "title": "text_2 (text)",
+      "meta": "formengine/elements-basic/text-2.json"
+    },
+    {
+      "id": "formengine/elements-basic/text-20",
+      "kind": "formengine-field",
+      "file": "formengine/elements-basic/text-20.html",
+      "title": "text_20 (text/belayoutwizard)",
+      "meta": "formengine/elements-basic/text-20.json"
+    },
+    {
+      "id": "formengine/elements-basic/text-3",
+      "kind": "formengine-field",
+      "file": "formengine/elements-basic/text-3.html",
+      "title": "text_3 (text)",
+      "meta": "formengine/elements-basic/text-3.json"
+    },
+    {
+      "id": "formengine/elements-basic/text-4",
+      "kind": "formengine-field",
+      "file": "formengine/elements-basic/text-4.html",
+      "title": "text_4 (text)",
+      "meta": "formengine/elements-basic/text-4.json"
+    },
+    {
+      "id": "formengine/elements-basic/text-5",
+      "kind": "formengine-field",
+      "file": "formengine/elements-basic/text-5.html",
+      "title": "text_5 (text)",
+      "meta": "formengine/elements-basic/text-5.json"
+    },
+    {
+      "id": "formengine/elements-basic/text-6",
+      "kind": "formengine-field",
+      "file": "formengine/elements-basic/text-6.html",
+      "title": "text_6 (text)",
+      "meta": "formengine/elements-basic/text-6.json"
+    },
+    {
+      "id": "formengine/elements-basic/text-7",
+      "kind": "formengine-field",
+      "file": "formengine/elements-basic/text-7.html",
+      "title": "text_7 (text)",
+      "meta": "formengine/elements-basic/text-7.json"
+    },
+    {
+      "id": "formengine/elements-basic/text-9",
+      "kind": "formengine-field",
+      "file": "formengine/elements-basic/text-9.html",
+      "title": "text_9 (text)",
+      "meta": "formengine/elements-basic/text-9.json"
+    },
+    {
+      "id": "formengine/elements-basic/user-1",
+      "kind": "formengine-field",
+      "file": "formengine/elements-basic/user-1.html",
+      "title": "user_1 (user/user1Element)",
+      "meta": "formengine/elements-basic/user-1.json"
+    },
+    {
+      "id": "formengine/elements-basic/uuid-1",
+      "kind": "formengine-field",
+      "file": "formengine/elements-basic/uuid-1.html",
+      "title": "uuid_1 (uuid)",
+      "meta": "formengine/elements-basic/uuid-1.json"
+    },
+    {
+      "id": "formengine/elements-basic/uuid-2",
+      "kind": "formengine-field",
+      "file": "formengine/elements-basic/uuid-2.html",
+      "title": "uuid_2 (uuid)",
+      "meta": "formengine/elements-basic/uuid-2.json"
+    },
+    {
+      "id": "formengine/elements-basic/uuid-3",
+      "kind": "formengine-field",
+      "file": "formengine/elements-basic/uuid-3.html",
+      "title": "uuid_3 (uuid)",
+      "meta": "formengine/elements-basic/uuid-3.json"
+    },
+    {
+      "id": "formengine/elements-select/country-3",
+      "kind": "formengine-field",
+      "file": "formengine/elements-select/country-3.html",
+      "title": "Country 3 (country)",
+      "meta": "formengine/elements-select/country-3.json"
+    },
+    {
+      "id": "formengine/elements-select/select-checkbox-1",
+      "kind": "formengine-field",
+      "file": "formengine/elements-select/select-checkbox-1.html",
+      "title": "select_checkbox_1 (select/selectCheckBox)",
+      "meta": "formengine/elements-select/select-checkbox-1.json"
+    },
+    {
+      "id": "formengine/elements-select/select-checkbox-2",
+      "kind": "formengine-field",
+      "file": "formengine/elements-select/select-checkbox-2.html",
+      "title": "select_checkbox_2 (select/selectCheckBox)",
+      "meta": "formengine/elements-select/select-checkbox-2.json"
+    },
+    {
+      "id": "formengine/elements-select/select-checkbox-3",
+      "kind": "formengine-field",
+      "file": "formengine/elements-select/select-checkbox-3.html",
+      "title": "select_checkbox_3 (select/selectCheckBox)",
+      "meta": "formengine/elements-select/select-checkbox-3.json"
+    },
+    {
+      "id": "formengine/elements-select/select-checkbox-4",
+      "kind": "formengine-field",
+      "file": "formengine/elements-select/select-checkbox-4.html",
+      "title": "select_checkbox_4 (select/selectCheckBox)",
+      "meta": "formengine/elements-select/select-checkbox-4.json"
+    },
+    {
+      "id": "formengine/elements-select/select-checkbox-5",
+      "kind": "formengine-field",
+      "file": "formengine/elements-select/select-checkbox-5.html",
+      "title": "select_checkbox_5 (select/selectCheckBox)",
+      "meta": "formengine/elements-select/select-checkbox-5.json"
+    },
+    {
+      "id": "formengine/elements-select/select-checkbox-6",
+      "kind": "formengine-field",
+      "file": "formengine/elements-select/select-checkbox-6.html",
+      "title": "select_checkbox_6 (select/selectCheckBox)",
+      "meta": "formengine/elements-select/select-checkbox-6.json"
+    },
+    {
+      "id": "formengine/elements-select/select-checkbox-7",
+      "kind": "formengine-field",
+      "file": "formengine/elements-select/select-checkbox-7.html",
+      "title": "select_checkbox_7 (select/selectCheckBox)",
+      "meta": "formengine/elements-select/select-checkbox-7.json"
+    },
+    {
+      "id": "formengine/elements-select/select-multiplesidebyside-1",
+      "kind": "formengine-field",
+      "file": "formengine/elements-select/select-multiplesidebyside-1.html",
+      "title": "select_multiplesidebyside_1 autoSizeMax=10, size=3 description (select/selectMultipleSideBySide)",
+      "meta": "formengine/elements-select/select-multiplesidebyside-1.json"
+    },
+    {
+      "id": "formengine/elements-select/select-multiplesidebyside-10",
+      "kind": "formengine-field",
+      "file": "formengine/elements-select/select-multiplesidebyside-10.html",
+      "title": "select_multiplesidebyside_1 autoSizeMax=10, size=3 description (select/selectMultipleSideBySide)",
+      "meta": "formengine/elements-select/select-multiplesidebyside-10.json"
+    },
+    {
+      "id": "formengine/elements-select/select-multiplesidebyside-2",
+      "kind": "formengine-field",
+      "file": "formengine/elements-select/select-multiplesidebyside-2.html",
+      "title": "select_multiplesidebyside_2 exclusiveKeys=1,2 (select/selectMultipleSideBySide)",
+      "meta": "formengine/elements-select/select-multiplesidebyside-2.json"
+    },
+    {
+      "id": "formengine/elements-select/select-multiplesidebyside-3",
+      "kind": "formengine-field",
+      "file": "formengine/elements-select/select-multiplesidebyside-3.html",
+      "title": "select_multiplesidebyside_3 itemListStyle, selectedListStyle (select/selectMultipleSideBySide)",
+      "meta": "formengine/elements-select/select-multiplesidebyside-3.json"
+    },
+    {
+      "id": "formengine/elements-select/select-multiplesidebyside-5",
+      "kind": "formengine-field",
+      "file": "formengine/elements-select/select-multiplesidebyside-5.html",
+      "title": "select_multiplesidebyside_5 multiSelectFilterItems (select/selectMultipleSideBySide)",
+      "meta": "formengine/elements-select/select-multiplesidebyside-5.json"
+    },
+    {
+      "id": "formengine/elements-select/select-multiplesidebyside-6",
+      "kind": "formengine-field",
+      "file": "formengine/elements-select/select-multiplesidebyside-6.html",
+      "title": "select_multiplesidebyside_6 fieldControl (select/selectMultipleSideBySide)",
+      "meta": "formengine/elements-select/select-multiplesidebyside-6.json"
+    },
+    {
+      "id": "formengine/elements-select/select-multiplesidebyside-7",
+      "kind": "formengine-field",
+      "file": "formengine/elements-select/select-multiplesidebyside-7.html",
+      "title": "select_multiplesidebyside_7 readonly description (select/selectMultipleSideBySide)",
+      "meta": "formengine/elements-select/select-multiplesidebyside-7.json"
+    },
+    {
+      "id": "formengine/elements-select/select-multiplesidebyside-8",
+      "kind": "formengine-field",
+      "file": "formengine/elements-select/select-multiplesidebyside-8.html",
+      "title": "select_multiplesidebyside_8 foreign_table mm (select/selectMultipleSideBySide)",
+      "meta": "formengine/elements-select/select-multiplesidebyside-8.json"
+    },
+    {
+      "id": "formengine/elements-select/select-multiplesidebyside-9",
+      "kind": "formengine-field",
+      "file": "formengine/elements-select/select-multiplesidebyside-9.html",
+      "title": "select_multiplesidebyside_9 relationship=manyToOne (select/selectMultipleSideBySide)",
+      "meta": "formengine/elements-select/select-multiplesidebyside-9.json"
+    },
+    {
+      "id": "formengine/elements-select/select-request-update-1",
+      "kind": "formengine-field",
+      "file": "formengine/elements-select/select-request-update-1.html",
+      "title": "select_requestUpdate_1 (select/selectSingle)",
+      "meta": "formengine/elements-select/select-request-update-1.json"
+    },
+    {
+      "id": "formengine/elements-select/select-single-1",
+      "kind": "formengine-field",
+      "file": "formengine/elements-select/select-single-1.html",
+      "title": "select_single_1 two items, long text description (select/selectSingle)",
+      "meta": "formengine/elements-select/select-single-1.json"
+    },
+    {
+      "id": "formengine/elements-select/select-single-10",
+      "kind": "formengine-field",
+      "file": "formengine/elements-select/select-single-10.html",
+      "title": "select_single_10 size=6, three options (select/selectSingle)",
+      "meta": "formengine/elements-select/select-single-10.json"
+    },
+    {
+      "id": "formengine/elements-select/select-single-11",
+      "kind": "formengine-field",
+      "file": "formengine/elements-select/select-single-11.html",
+      "title": "select_single_11 size=2, two options (select/selectSingle)",
+      "meta": "formengine/elements-select/select-single-11.json"
+    },
+    {
+      "id": "formengine/elements-select/select-single-12",
+      "kind": "formengine-field",
+      "file": "formengine/elements-select/select-single-12.html",
+      "title": "select_single_12 foreign_table selicon_field (select/selectSingle)",
+      "meta": "formengine/elements-select/select-single-12.json"
+    },
+    {
+      "id": "formengine/elements-select/select-single-13",
+      "kind": "formengine-field",
+      "file": "formengine/elements-select/select-single-13.html",
+      "title": "select_single_13 l10n_display=defaultAsReadonly (select/selectSingle)",
+      "meta": "formengine/elements-select/select-single-13.json"
+    },
+    {
+      "id": "formengine/elements-select/select-single-14",
+      "kind": "formengine-field",
+      "file": "formengine/elements-select/select-single-14.html",
+      "title": "select_single_14 two items readOnly description (select/selectSingle)",
+      "meta": "formengine/elements-select/select-single-14.json"
+    },
+    {
+      "id": "formengine/elements-select/select-single-15",
+      "kind": "formengine-field",
+      "file": "formengine/elements-select/select-single-15.html",
+      "title": "select_single_15 foreign_table (select/selectSingle)",
+      "meta": "formengine/elements-select/select-single-15.json"
+    },
+    {
+      "id": "formengine/elements-select/select-single-16",
+      "kind": "formengine-field",
+      "file": "formengine/elements-select/select-single-16.html",
+      "title": "select_single_16 (select/selectSingle)",
+      "meta": "formengine/elements-select/select-single-16.json"
+    },
+    {
+      "id": "formengine/elements-select/select-single-17",
+      "kind": "formengine-field",
+      "file": "formengine/elements-select/select-single-17.html",
+      "title": "select_single_16 (select/selectSingle)",
+      "meta": "formengine/elements-select/select-single-17.json"
+    },
+    {
+      "id": "formengine/elements-select/select-single-18",
+      "kind": "formengine-field",
+      "file": "formengine/elements-select/select-single-18.html",
+      "title": "select_single_18 (select/selectSingle)",
+      "meta": "formengine/elements-select/select-single-18.json"
+    },
+    {
+      "id": "formengine/elements-select/select-single-19",
+      "kind": "formengine-field",
+      "file": "formengine/elements-select/select-single-19.html",
+      "title": "select_single_19 (select/selectSingle)",
+      "meta": "formengine/elements-select/select-single-19.json"
+    },
+    {
+      "id": "formengine/elements-select/select-single-2",
+      "kind": "formengine-field",
+      "file": "formengine/elements-select/select-single-2.html",
+      "title": "select_single_2 itemsProcFunc (select/selectSingle)",
+      "meta": "formengine/elements-select/select-single-2.json"
+    },
+    {
+      "id": "formengine/elements-select/select-single-20",
+      "kind": "formengine-field",
+      "file": "formengine/elements-select/select-single-20.html",
+      "title": "select_single_20 (select/selectSingle)",
+      "meta": "formengine/elements-select/select-single-20.json"
+    },
+    {
+      "id": "formengine/elements-select/select-single-21",
+      "kind": "formengine-field",
+      "file": "formengine/elements-select/select-single-21.html",
+      "title": "select_single_21 (select/selectSingle)",
+      "meta": "formengine/elements-select/select-single-21.json"
+    },
+    {
+      "id": "formengine/elements-select/select-single-22",
+      "kind": "formengine-field",
+      "file": "formengine/elements-select/select-single-22.html",
+      "title": "select_single_22 selectIcons, items with icons and no icons (first has icon) (select/selectSingle)",
+      "meta": "formengine/elements-select/select-single-22.json"
+    },
+    {
+      "id": "formengine/elements-select/select-single-23",
+      "kind": "formengine-field",
+      "file": "formengine/elements-select/select-single-23.html",
+      "title": "select_single_23 selectIcons, items with icons and no icons (first has NO icon) (select/selectSingle)",
+      "meta": "formengine/elements-select/select-single-23.json"
+    },
+    {
+      "id": "formengine/elements-select/select-single-4",
+      "kind": "formengine-field",
+      "file": "formengine/elements-select/select-single-4.html",
+      "title": "select_single_4 items with icons (select/selectSingle)",
+      "meta": "formengine/elements-select/select-single-4.json"
+    },
+    {
+      "id": "formengine/elements-select/select-single-5",
+      "kind": "formengine-field",
+      "file": "formengine/elements-select/select-single-5.html",
+      "title": "select_single_5 selectIcons, items with icons (select/selectSingle)",
+      "meta": "formengine/elements-select/select-single-5.json"
+    },
+    {
+      "id": "formengine/elements-select/select-single-7",
+      "kind": "formengine-field",
+      "file": "formengine/elements-select/select-single-7.html",
+      "title": "select_single_7 fileFolder, dummy first entry, selectIcons (select/selectSingle)",
+      "meta": "formengine/elements-select/select-single-7.json"
+    },
+    {
+      "id": "formengine/elements-select/select-single-8",
+      "kind": "formengine-field",
+      "file": "formengine/elements-select/select-single-8.html",
+      "title": "select_single_8 drop down with empty div (select/selectSingle)",
+      "meta": "formengine/elements-select/select-single-8.json"
+    },
+    {
+      "id": "formengine/elements-select/select-singlebox-1",
+      "kind": "formengine-field",
+      "file": "formengine/elements-select/select-singlebox-1.html",
+      "title": "select_singlebox_1 description (select/selectSingleBox)",
+      "meta": "formengine/elements-select/select-singlebox-1.json"
+    },
+    {
+      "id": "formengine/elements-select/select-singlebox-2",
+      "kind": "formengine-field",
+      "file": "formengine/elements-select/select-singlebox-2.html",
+      "title": "select_singlebox_2 readOnly description (select/selectSingleBox)",
+      "meta": "formengine/elements-select/select-singlebox-2.json"
+    },
+    {
+      "id": "formengine/elements-select/select-singlebox-3",
+      "kind": "formengine-field",
+      "file": "formengine/elements-select/select-singlebox-3.html",
+      "title": "select_singlebox_3 (select/selectSingleBox)",
+      "meta": "formengine/elements-select/select-singlebox-3.json"
+    },
+    {
+      "id": "formengine/elements-select/select-tree-1",
+      "kind": "formengine-field",
+      "file": "formengine/elements-select/select-tree-1.html",
+      "title": "select_tree_1 (select/selectTree)",
+      "meta": "formengine/elements-select/select-tree-1.json"
+    },
+    {
+      "id": "formengine/elements-select/select-tree-2",
+      "kind": "formengine-field",
+      "file": "formengine/elements-select/select-tree-2.html",
+      "title": "select_tree_2 (select/selectTree)",
+      "meta": "formengine/elements-select/select-tree-2.json"
+    },
+    {
+      "id": "formengine/elements-select/select-tree-3",
+      "kind": "formengine-field",
+      "file": "formengine/elements-select/select-tree-3.html",
+      "title": "select_tree_3 (select/selectTree)",
+      "meta": "formengine/elements-select/select-tree-3.json"
+    },
+    {
+      "id": "formengine/elements-select/select-tree-4",
+      "kind": "formengine-field",
+      "file": "formengine/elements-select/select-tree-4.html",
+      "title": "select_tree_4 (select/selectTree)",
+      "meta": "formengine/elements-select/select-tree-4.json"
+    },
+    {
+      "id": "formengine/elements-select/select-tree-5",
+      "kind": "formengine-field",
+      "file": "formengine/elements-select/select-tree-5.html",
+      "title": "select_tree_5 (select/selectTree)",
+      "meta": "formengine/elements-select/select-tree-5.json"
+    },
+    {
+      "id": "formengine/elements-select/select-tree-7",
+      "kind": "formengine-field",
+      "file": "formengine/elements-select/select-tree-7.html",
+      "title": "select_tree_7 (select/selectTree)",
+      "meta": "formengine/elements-select/select-tree-7.json"
+    },
+    {
+      "id": "formengine/elements-select/sys-language-uid",
+      "kind": "formengine-field",
+      "file": "formengine/elements-select/sys-language-uid.html",
+      "title": "Language (language)",
+      "meta": "formengine/elements-select/sys-language-uid.json"
+    },
+    {
+      "id": "formengine/fixture/category",
+      "kind": "formengine-field",
+      "file": "formengine/fixture/category.html",
+      "title": "Category (select/selectSingle)",
+      "meta": "formengine/fixture/category.json"
+    },
+    {
+      "id": "formengine/fixture/description",
+      "kind": "formengine-field",
+      "file": "formengine/fixture/description.html",
+      "title": "Description (text)",
+      "meta": "formengine/fixture/description.json"
+    },
+    {
+      "id": "formengine/fixture/edit",
+      "kind": "formengine-document",
+      "file": "formengine/fixture/edit.html",
+      "title": "tx_tbpfixture_item (edit)",
+      "meta": "formengine/fixture/edit.json"
+    },
+    {
+      "id": "formengine/fixture/featured",
+      "kind": "formengine-field",
+      "file": "formengine/fixture/featured.html",
+      "title": "featured (check/checkboxToggle)",
+      "meta": "formengine/fixture/featured.json"
+    },
+    {
+      "id": "formengine/fixture/link",
+      "kind": "formengine-field",
+      "file": "formengine/fixture/link.html",
+      "title": "Link (link)",
+      "meta": "formengine/fixture/link.json"
+    },
+    {
+      "id": "formengine/fixture/new",
+      "kind": "formengine-document",
+      "file": "formengine/fixture/new.html",
+      "title": "tx_tbpfixture_item (new)",
+      "meta": "formengine/fixture/new.json"
+    },
+    {
+      "id": "formengine/fixture/release",
+      "kind": "formengine-field",
+      "file": "formengine/fixture/release.html",
+      "title": "Release date (datetime)",
+      "meta": "formengine/fixture/release.json"
+    },
+    {
+      "id": "formengine/fixture/title",
+      "kind": "formengine-field",
+      "file": "formengine/fixture/title.html",
+      "title": "Title (input)",
+      "meta": "formengine/fixture/title.json"
+    },
+    {
       "id": "frame/main",
       "kind": "frame",
       "file": "frame/main.html"

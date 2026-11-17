@@ -1,0 +1,15 @@
+{
+  "table": "tx_tbpfixture_item",
+  "uid": 4711,
+  "field": "title",
+  "tca": {
+    "label": "LLL:EXT:tbp_fixture/Resources/Private/Language/locallang_db.xlf:item.title",
+    "description": "LLL:EXT:tbp_fixture/Resources/Private/Language/locallang_db.xlf:item.title.description",
+    "config": {
+      "type": "input",
+      "max": 100,
+      "required": true
+    }
+  },
+  "instructions": []
+}

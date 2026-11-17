@@ -1,0 +1,14 @@
+{
+  "table": "tx_styleguide_elements_basic",
+  "uid": 1,
+  "field": "color_palpreset",
+  "tca": {
+    "label": "color_palpreset with limited palette",
+    "description": "type=color",
+    "config": {
+      "type": "color",
+      "size": 10
+    }
+  },
+  "instructions": []
+}

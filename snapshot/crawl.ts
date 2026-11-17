@@ -30,13 +30,36 @@ export interface CrawlOptions {
   password: string;
   normalize: NormalizeContext;
   log: (line: string) => void;
+  /** Edit forms to record (`formengine/`): the compose fixture first, then styleguide tables */
+  editForms: EditFormRecord[];
+}
+
+/** A table whose edit form is recorded, with its processed TCA and the uid of the recorded record. */
+export interface EditFormRecord {
+  /** Directory below `formengine/`, e.g. `fixture` or `elements-basic` */
+  name: string;
+  table: string;
+  uid: number;
+  tca: { columns?: Record<string, { label?: string; config?: Record<string, unknown> }> };
+  /** Also record the form of a new record and the edit form's document (compose wrapper) */
+  documents: boolean;
 }
 
 export interface Fragment {
   id: string;
-  kind: 'frame' | 'settings' | 'module-menu' | 'page-tree' | 'module' | 'component';
+  kind:
+    | 'frame'
+    | 'settings'
+    | 'module-menu'
+    | 'page-tree'
+    | 'module'
+    | 'component'
+    | 'formengine-document'
+    | 'formengine-field';
   file: string;
   title?: string;
+  /** JSON next to the fragment: origin, TCA and JavaScript instructions */
+  meta?: string;
 }
 
 export const fixtureModule = 'web_tbpfixture';
@@ -46,6 +69,8 @@ const componentsModule = 'styleguide_components';
  * exception page, debug output (PHP object ids, absolute paths) and dates relative to the current time.
  */
 const skippedComponents = ['componentsOverview', 'exception', 'developerTools', 'datetime'];
+/** Field fragments above this size aren't recorded (a styleguide country select lists every country). */
+const maxFieldBytes = 64 * 1024;
 
 export async function crawl(options: CrawlOptions): Promise<{ files: Map<string, string>; fragments: Fragment[] }> {
   const files = new Map<string, string>();
@@ -127,6 +152,71 @@ export async function crawl(options: CrawlOptions): Promise<{ files: Map<string,
           { id, kind: 'component', file: `${id}.html`, title: section.title },
           serializeHtml(normalizeNodes(section.nodes, options.normalize)),
         );
+      }
+    }
+
+    // FormEngine: record_edit documents (compose wrappers) and one fragment per field (PLAN.md 5.2, 5.3)
+    const token = await recordEditToken(context.request, options.url, modules);
+    const editUrl = (table: string, uid: number | string, command: 'edit' | 'new') =>
+      `/typo3/record/edit?token=${token}&edit%5B${table}%5D%5B${uid}%5D=${command}`;
+    for (const record of options.editForms) {
+      const commands: ('edit' | 'new')[] = record.documents ? ['edit', 'new'] : ['edit'];
+      for (const command of commands) {
+        const raw = await get(
+          context.request,
+          options.url,
+          editUrl(record.table, command === 'new' ? 0 : record.uid, command),
+          'iframe',
+        );
+        if (record.documents) {
+          const id = `formengine/${record.name}/${command}`;
+          add(
+            {
+              id,
+              kind: 'formengine-document',
+              file: `${id}.html`,
+              title: `${record.table} (${command})`,
+              meta: `${id}.json`,
+            },
+            bodyHtml(parseHtml(raw), options.normalize),
+          );
+          files.set(`${id}.json`, json(editFormHead(parseHtml(raw))));
+        }
+        if (command !== 'edit') continue;
+        const { instructions } = editFormHead(parseHtml(raw));
+        for (const row of fieldRows(parseHtml(raw), record.table, record.uid)) {
+          const column = record.tca.columns?.[row.field] ?? {};
+          const config = column.config ?? {};
+          const type = [config.type, config.renderType].filter((part) => typeof part === 'string').join('/');
+          const id = `formengine/${record.name}/${kebab(row.field)}`;
+          const html = serializeHtml(normalizeNodes([row.node], options.normalize));
+          // Flex forms are containers of fields, and country lists hold every country: too big for the package
+          if (config.type === 'flex' || html.length > maxFieldBytes) {
+            options.log(`formengine: ${id} (${type}, ${html.length} bytes) skipped`);
+            continue;
+          }
+          const marker = `data[${record.table}][${record.uid}][${row.field}]`;
+          add(
+            { id, kind: 'formengine-field', file: `${id}.html`, title: `${row.label} (${type})`, meta: `${id}.json` },
+            html,
+          );
+          files.set(
+            `${id}.json`,
+            json({
+              table: record.table,
+              uid: record.uid,
+              field: row.field,
+              tca: column,
+              instructions: instructions.filter((instruction) => {
+                const text = JSON.stringify(instruction);
+                return (
+                  text.includes(marker) ||
+                  row.ids.some((elementId) => text.includes(`"${elementId}"`) || text.includes(`"#${elementId}"`))
+                );
+              }),
+            }),
+          );
+        }
       }
     }
     await context.close();
@@ -218,6 +308,97 @@ function headInfo(nodes: HtmlNode[]) {
       .map((script) => script.attributes.get('src') ?? ''),
     javaScriptModuleInstructions: instructions,
   };
+}
+
+/**
+ * The token of `record_edit` (the route redirects to the login without one), read from an edit link of the list
+ * module on the root page, where the fixture record lives.
+ */
+async function recordEditToken(
+  request: APIRequestContext,
+  base: string,
+  modules: Record<string, { link?: string }>,
+): Promise<string> {
+  const link = (modules.records ?? modules.web_list)?.link;
+  if (!link) throw new Error('No list module (records/web_list) in the module menu');
+  const html = await get(request, base, `${link}&id=0`, 'iframe');
+  const token = /record\/edit\?token=([0-9a-f]+)/.exec(html)?.[1];
+  if (!token) throw new Error('No record_edit link in the list module of the root page');
+  return token;
+}
+
+export interface EditFormHead {
+  /** What `FormResultCompiler`/`FormResultHandler` add to `TYPO3.settings` */
+  settings: Record<string, unknown>;
+  /** Inline `TYPO3.lang` of the edit form */
+  lang: Record<string, string>;
+  /** Items of the page's `java-script-item-handler.js` script (`JavaScriptModuleInstruction`s and more) */
+  instructions: unknown[];
+}
+
+const editFormSettings = ['FormEngine', 'FormEngineInline', 'DateConfiguration', 'DateTimePicker'];
+
+/** Settings, labels and JavaScript instructions of a raw `record_edit` document. */
+export function editFormHead(nodes: HtmlNode[]): EditFormHead {
+  const head = find(nodes, (node) => node.name === 'head');
+  if (!head) throw new Error('No <head> element');
+  const texts = findAll(head.children, (node) => node.name === 'script').map((script) => ({
+    src: script.attributes.get('src') ?? '',
+    text: script.children[0]?.type === 'text' ? script.children[0].value : '',
+  }));
+  const inline = texts.find((script) => script.text.startsWith('Object.assign(globalThis, '))?.text;
+  if (!inline) throw new Error('No inline TYPO3 settings script');
+  const globals = JSON.parse(inline.slice('Object.assign(globalThis, '.length, inline.lastIndexOf(')'))) as {
+    TYPO3?: { settings?: Record<string, unknown>; lang?: Record<string, string> };
+  };
+  const settings = globals.TYPO3?.settings ?? {};
+  const handler = texts.find((script) => /\/java-script-item-handler\.js(\?|$)/.test(script.src))?.text ?? '';
+  const payload = /\/\*\s*(\[[\s\S]*\])\s*\*\//.exec(handler)?.[1];
+  return {
+    settings: Object.fromEntries(editFormSettings.filter((key) => key in settings).map((key) => [key, settings[key]])),
+    lang: globals.TYPO3?.lang ?? {},
+    instructions: payload ? (JSON.parse(payload) as unknown[]) : [],
+  };
+}
+
+/**
+ * One row per top-level field of a record: the `.form-group` FormEngine renders around label and element (inside
+ * a `fieldset.form-section`, or a palette row), with the ids of its elements.
+ */
+export function fieldRows(
+  nodes: HtmlNode[],
+  table: string,
+  uid: number,
+): { field: string; label: string; node: ElementNode; ids: string[] }[] {
+  const prefix = `data[${table}][${uid}][`;
+  const rows: { field: string; label: string; node: ElementNode; ids: string[] }[] = [];
+  const fieldOf = (row: ElementNode): string | null => {
+    const input = find(row.children, (node) =>
+      (node.attributes.get('data-formengine-input-name') ?? node.attributes.get('name') ?? '').startsWith(prefix),
+    );
+    const name = input?.attributes.get('data-formengine-input-name') ?? input?.attributes.get('name') ?? '';
+    return name === '' ? null : name.slice(prefix.length, name.indexOf(']', prefix.length));
+  };
+  const visit = (list: HtmlNode[]) => {
+    for (const node of list) {
+      if (node.type !== 'element') continue;
+      const field =
+        hasClass(node, 'form-group') && hasClass(node, 't3js-formengine-palette-field') ? fieldOf(node) : null;
+      if (field === null) {
+        visit(node.children);
+        continue;
+      }
+      const label = find(node.children, (child) => child.name === 'label' && hasClass(child, 'form-label'));
+      rows.push({
+        field,
+        label: label ? textOf(label) : field,
+        node,
+        ids: findAll([node], (child) => child.attributes.has('id')).map((child) => child.attributes.get('id') ?? ''),
+      });
+    }
+  };
+  visit(nodes);
+  return rows;
 }
 
 /** Children of `.styleguide-content` grouped by `<h2>`; content before the first one is the page intro. */

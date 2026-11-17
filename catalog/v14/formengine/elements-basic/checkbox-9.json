@@ -1,0 +1,22 @@
+{
+  "table": "tx_styleguide_elements_basic",
+  "uid": 1,
+  "field": "checkbox_9",
+  "tca": {
+    "label": "checkbox_9",
+    "description": "readonly=1",
+    "config": {
+      "type": "check",
+      "readOnly": 1,
+      "items": [
+        {
+          "label": "foo1"
+        },
+        {
+          "label": "foo2"
+        }
+      ]
+    }
+  },
+  "instructions": []
+}
