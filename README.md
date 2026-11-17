@@ -45,6 +45,10 @@ cp -r skills/typo3-backend-playground ~/.claude/skills/
 
 `tbp serve --frame` and `tbp shot <module-id> --frame --typo3 13,14` open modules inside the backend frame recorded in real TYPO3: topbar, module menu with the prototype's modules, page tree with recorded styleguide pages (override with `playground/page-tree.json`), deep links and browser history. There is no PHP, login or persistence behind it; core modules show placeholders, and live search, context menus and drag/drop are disabled. The project's `AGENTS.md` has the details.
 
+## Click dummies
+
+`tbp export --base /my-repo/ --out site` turns a prototype into a static site that runs from any static web server, for example GitHub Pages: the backend frame, the module pages and the mocks, answered in the browser, with a small demo state and a "Reset demo" button. Scenarios in `playground/scenarios/` add a guided tour (text and highlight per step, deep link per step), and `tbp shot --scenario <name> --typo3 13,14` turns a tour into one PNG per step. `examples/showcase` is a complete example. The project's `AGENTS.md` has the format.
+
 ## Development
 
 Toolchain, TYPO3 sync, snapshot job and catalog, port test and publishing: [docs/maintaining.md](docs/maintaining.md).

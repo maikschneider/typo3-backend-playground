@@ -577,6 +577,13 @@ Nothing is published without Maik's OK. "Publish" below means *after* that OK. `
 - `tbp export` (static site, fetch-shim mocks, demo state, `--base`), scenarios with a presenter overlay, `shot --scenario`, `examples/showcase/`. Design: section 11.
 - **Acceptance:** the export of `examples/showcase` served by a plain static server below `/typo3-backend-playground/` runs the whole scenario on 13 and 14 with a clean console; state survives module switches; Reset restores the start; next/prev/deep link per step work; `shot --scenario` PNGs for 13 + 14; `port-check` clean on all recipes and the showcase.
 - **Depends on:** phase 4 (frame), phase 6.
+- `[as-built]` Done on `feat/p7-click-dummies` as designed in section 11, with these findings:
+  - `~labels/<domain>` resolves to a URL without `.js`, which only a server answers as JavaScript. The export adds one import map entry per label domain that points to the `.js` file (an exact entry beats the `~labels/` prefix).
+  - Core's Persistent storage can load the user settings with a **synchronous** `XMLHttpRequest` (`loadFromServer()`, seen on deep-link reloads), which a fetch shim can't answer. The export writes `{}` as a file at that route, which is what `serve` answers.
+  - A TYPO3 14 modal is a modal `<dialog>`: everything outside it is inert, popovers included (checked in Chromium). The presenter moves into the open dialog while there is one, so its buttons stay usable.
+  - Core's page tree selects a node only for `click` events with `detail` 1; tour clicks are dispatched as such. Expand state comes from local storage, not from `expanded` in the node data, so the showcase tour reveals nodes with the tree search instead of toggles.
+  - Card deviations: no `--frame` flag (an export always has the frame), no GIF/MP4. Reset without a tour reloads the current module, with a tour step 1.
+  - Evidence: `tests/unit/export.test.ts` (URLs below the base, file list without PHP/xlf/templates/page JSON, label entries, scenario validation, browser module collection), `tests/unit/project.test.ts` (demo state in `serve`), `port-check` clean on the showcase, `tests/e2e/export/showcase.test.ts` (export below `/typo3-backend-playground/` served by the plain static server: whole tour, deep link + back + keys, state across module switches and reloads, Reset; 13 and 14, clean console). Also run once by hand from `python3 -m http.server` with the built CLI: all 7 steps ready on 13 and 14, no console error or failed request.
 
 ### Phase 5 (after 1.0, D2): FormEngine (custom element + edit-form mockups)
 - Recipe `formengine-element`; edit-form compose (5.3); FormEngine JS initialization on composed forms.

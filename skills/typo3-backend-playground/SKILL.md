@@ -11,6 +11,7 @@ Prototype TYPO3 13.4 and 14.3 backend modules, modals, wizards and web component
 
 - A new backend module, a modal or multi-step wizard, an AJAX action, or a lit web component for the TYPO3 backend.
 - You want screenshots of TYPO3 13 and 14 side by side before writing PHP.
+- A click dummy: a static site with a guided tour that shows a backend workflow before it is built (pitches, demos).
 - Not for FormEngine fields or TCA edit forms (not supported yet), frontend plugins, or anything that needs real records.
 
 ## Quick start
@@ -37,6 +38,19 @@ Pick the closest one; each is a complete project with a `PORTING.md`.
 | `lit-element` | a lit web component (light DOM, reactive properties, core progress bar) that saves through AJAX | `checklist.js`, `Templates/Checklist/Index.html` | `tbp shot web_<key> --click '#<key-with-dashes>-item-2' --click '#<key-with-dashes>-item-3' --wait '.alert-success'` |
 
 `tbp new` renames every spelling of the recipe's extension key: `--ext acme/demo` gives module `web_demo`, JS prefix `@acme/demo/`, ids and CSS classes `demo-…`, label keys `demo.…`.
+
+## Click dummies
+
+```sh
+tbp export --base /my-repo/ --out site --serve   # static site: frame, module pages, core assets, mocks in the browser
+tbp shot --scenario <name> --typo3 13,14         # one PNG per tour step (slides)
+```
+
+- The site runs from any static web server below `--base`, not from `file://`.
+- `playground/state.json` is the demo state; `.mjs` mocks get it as the second argument (`(request, state) => ({ body })`) and may change it. Load data that changes through an AJAX route: pages are rendered once.
+- `playground/scenarios/<name>.json`: `{"title", "steps": [{"title", "text", "module", "params", "actions", "highlight"}]}`, actions `click`, `fill` + `value`, `check`, `wait` (module iframe first, then the top frame; no shadow roots). Deep link: `/<13|14>/typo3/?tour=<name>&step=<n>`.
+- Core's page tree selects a node only on a click with `detail` 1: the tour's `click` sends that. Use the tree search (`#toolbarSearch`) to reveal a node; toggles depend on the stored expand state.
+- Start from `examples/showcase` in the package (module + wizard + page tree + tour).
 
 ## Copy core markup instead of guessing
 
@@ -70,6 +84,7 @@ The catalog holds markup recorded in real TYPO3 13 and 14: styleguide components
 3. `tbp shot <module-id> --typo3 13,14` for every state you changed (`--click` and `--wait` reach modals; `--frame` shows the module in the backend frame with menu and page tree). It exits non-zero on a console error or failed request.
 4. Look at both PNGs in `shots/`. Fix, repeat.
 5. Keep the PHP stubs, the page JSON and the mocks in sync: the stubs are what gets ported.
+6. Click dummies: `tbp shot --scenario <name> --typo3 13,14` exits 0; look at every slide.
 
 ## Porting checklist
 
