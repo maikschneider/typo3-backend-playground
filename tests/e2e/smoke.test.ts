@@ -18,6 +18,7 @@ describe('tbp smoke', () => {
         '<typo3-backend-icon>',
         'MultiStepWizard',
         'console',
+        'frame',
       ]),
     );
   });

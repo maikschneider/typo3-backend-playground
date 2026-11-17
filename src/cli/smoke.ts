@@ -115,7 +115,7 @@ async function check(name: string, step: () => Promise<string>): Promise<SmokeCh
   try {
     return { name, ok: true, detail: await step() };
   } catch (error) {
-    return { name, ok: false, detail: (error as Error).message.split('\n')[0] ?? String(error) };
+    return { name, ok: false, detail: (error as Error).message ?? String(error) };
   }
 }
 
@@ -252,6 +252,33 @@ async function smokeMajor(browser: Browser, server: PlaygroundServer, major: Maj
   return { major, typo3: adapterFor(major).manifest.typo3, checks };
 }
 
+async function frameCheck(browser: Browser, server: PlaygroundServer, major: Major): Promise<SmokeCheck> {
+  return check('frame', async () => {
+    const context = await browser.newContext();
+    try {
+      const page = await context.newPage();
+      const errors: string[] = [];
+      page.on('pageerror', (error) => errors.push(error.message));
+      page.on('console', (message) => {
+        if (message.type() === 'error') errors.push(message.text());
+      });
+      await page.goto(`${server.url}/${major}/typo3/module/web/frame`, { waitUntil: 'networkidle' });
+      const module = page.frameLocator('iframe[name="list_frame"]');
+      await module.locator('.module[data-module-name="web_frame"]').waitFor(timeout);
+      await page.locator('[role="treeitem"]').nth(1).click(timeout);
+      await page.waitForURL(`**/${major}/typo3/module/web/frame?id=1`, timeout);
+      await page.waitForLoadState('networkidle');
+      await module.locator('.module[data-module-name="web_frame"]').waitFor(timeout);
+      await module.locator('a.t3js-frame-new').click(timeout);
+      await page.locator('typo3-backend-modal .modal-body').waitFor(timeout);
+      if (errors.length) throw new Error(errors.join('; '));
+      return 'menu, page tree, id routing, module iframe and top-frame modal; console clean';
+    } finally {
+      await context.close();
+    }
+  });
+}
+
 export async function smoke(majors: Major[]): Promise<SmokeResult[]> {
   const scratch = mkdtempSync(join(tmpdir(), 'tbp-smoke-'));
   try {
@@ -262,6 +289,20 @@ export async function smoke(majors: Major[]): Promise<SmokeResult[]> {
       try {
         const results: SmokeResult[] = [];
         for (const major of majors) results.push(await smokeMajor(browser, server, major));
+        const frameProject = join(scratch, 'frame');
+        createProject({ target: frameProject, recipe: 'module', extension: { vendor: 'tbp', extKey: 'frame' } });
+        const framed = await startServer(new Project(frameProject), {
+          port: 0,
+          host: '127.0.0.1',
+          dev: false,
+          frame: true,
+          log: () => {},
+        });
+        try {
+          for (const result of results) result.checks.push(await frameCheck(browser, framed, result.major));
+        } finally {
+          await framed.close();
+        }
         return results;
       } finally {
         await browser.close();

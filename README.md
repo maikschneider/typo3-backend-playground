@@ -2,7 +2,7 @@
 
 Prototype TYPO3 13 and 14 backend UIs (modules, modals, wizards) with the real compiled core CSS and JavaScript, without PHP at runtime. Prototype files are laid out like an extension, so they copy into a TYPO3 extension unchanged.
 
-> **Status: pre-release.** The package is not published yet. Module-only mode, the `wizard`, `module` and `ajax-action` recipes, `smoke`, `port-check` and the recorded catalog work, and CI runs on every PR; the design and roadmap are in [PLAN.md](PLAN.md).
+> **Status: pre-release.** The package is not published yet. Standalone and full-frame modes, the `wizard`, `module` and `ajax-action` recipes, `smoke`, `port-check` and the recorded catalog work, and CI runs on every PR; the design and roadmap are in [PLAN.md](PLAN.md).
 
 ## Quick start (from a checkout)
 
@@ -26,6 +26,14 @@ tbp catalog modal size                  # markup recorded in real TYPO3; --show 
 Recipes: `wizard` (modal → multi-step wizard → AJAX save → notification), `module` (docheader buttons, flash messages, a table, create and delete through modals and AJAX) and `ajax-action` (a button per row → `AjaxRequest` with a spinner → success or warning notification). `tbp smoke` checks the bundled core assets of both TYPO3 versions; it needs no project.
 
 `tbp` is also the bin alias of the installed package. A project's own `AGENTS.md` covers the rules for writing prototypes; each recipe's `PORTING.md` shows how to move `packages/<ext>` into a real TYPO3 project.
+
+## Backend frame
+
+Use `tbp serve --frame` or `tbp shot <module-id> --frame --typo3 13,14` to open modules inside the recorded backend frame. Standalone mode remains the default. Framed screenshots are named `shots/<module-id>-frame-v13.png` and `-v14.png`; click and wait selectors search the module iframe and then the top frame (modals and notifications).
+
+The module menu combines recorded core modules with the project's `Modules.php`. Modules inherit their parent's navigation component unless `inheritNavigationComponentFromMainModule` is false (as in the wizard recipe). The module recipe inherits the page tree. Tree selection passes `id=` to the module; reload and browser back/forward preserve the deep link. Set `startModule` in `playground.json` to choose the initial module.
+
+The page tree uses recorded styleguide pages. Override it with `playground/page-tree.json`, an array of core tree nodes (`identifier`, `parentIdentifier`, `name`, `depth`, `stateIdentifier`, `icon`, `hasChildren`, `expanded`); copy the shape from `catalog/v13/frame/page-tree-data.json` or its v14 equivalent. Tree data is sample data, not TYPO3 records. Drag/drop and context actions are disabled; core modules show placeholders, live search is disabled, and unsupported backend actions answer 501. There is no PHP, login or persistence behind the frame.
 
 ## Development
 

@@ -12,7 +12,7 @@ import { type PlaygroundServer, startServer } from '../../../src/server/server.t
  * Recipe e2e setup (PLAN.md 7): `new` a recipe into a temp dir and serve it.
  * Needs `npm run sync 13 14` and a Chromium (see src/cli/browser.ts).
  */
-export function serveRecipe(recipe: string, extKey: string) {
+export function serveRecipe(recipe: string, extKey: string, options: { frame?: boolean } = {}) {
   const scratch = mkdtempSync(join(tmpdir(), `tbp-e2e-${recipe}-`));
   const state = {} as { server: PlaygroundServer; browser: Browser };
 
@@ -22,6 +22,7 @@ export function serveRecipe(recipe: string, extKey: string) {
       port: 0,
       host: '127.0.0.1',
       dev: false,
+      frame: options.frame,
       log: () => {},
     });
     state.browser = await launchChromium();

@@ -2,13 +2,14 @@ import { createReadStream, existsSync, statSync, watch } from 'node:fs';
 import { createServer, type IncomingMessage, type ServerResponse } from 'node:http';
 import type { AddressInfo } from 'node:net';
 import { extname, join, resolve, sep } from 'node:path';
-import { adapterFor, coreAjaxPrefix, recordedSettings } from '../adapters/index.ts';
+import { adapterFor, catalogFile, coreAjaxPrefix } from '../adapters/index.ts';
 import { isMajor, type Major, typo3Dir } from '../paths.ts';
 import { findLabelDomains, labelModule } from '../project/label-domains.ts';
 import type { Project } from '../project/project.ts';
 import { readXlf } from '../project/xlf.ts';
+import { coreAjaxResponse, frameModel, renderFrame, startModule, systemInformationMenu } from './frame.ts';
 import { type MockRequest, runMock } from './mocks.ts';
-import { pageContext, renderModulePage } from './module-page.ts';
+import { pageContext, renderModulePage, renderPlaceholderPage } from './module-page.ts';
 
 const mimeTypes: Record<string, string> = {
   '.js': 'text/javascript; charset=utf-8',
@@ -32,6 +33,11 @@ export interface ServerOptions {
   host: string;
   /** Inject the reload client and watch the project (serve). */
   dev: boolean;
+  /**
+   * A module URL opened as a document (address bar, reload) redirects to the backend frame with that module, like
+   * core's `BackendModuleValidator` (it checks `Sec-Fetch-Dest`). Off: module URLs render standalone.
+   */
+  frame?: boolean;
   log: (message: string) => void;
 }
 
@@ -94,11 +100,24 @@ export async function startServer(project: Project, options: ServerOptions): Pro
       })
     : null;
 
-  async function moduleRoute(major: Major, path: string, response: ServerResponse): Promise<void> {
-    const modules = await project.modules();
-    const module = modules.find((candidate) => candidate.path.replace(/\/$/, '') === path.replace(/\/$/, ''));
+  async function moduleRoute(major: Major, path: string, request: IncomingMessage, response: ServerResponse) {
+    const context = await pageContext(project, major);
+    const model = await frameModel(context);
+    const module = model.modules.find((candidate) => candidate.path.replace(/\/$/, '') === path.replace(/\/$/, ''));
     if (!module) throw new HttpError(404, `No module with path ${path} in Configuration/Backend/Modules.php`);
-    const page = await renderModulePage(await pageContext(project, major), module, { dev: options.dev });
+    if (options.frame && request.headers['sec-fetch-dest'] === 'document') {
+      // UriBuilder::buildUriWithRedirect('main', [], RouteRedirect::createFromRoute(...)): no token in the parameters
+      const query = new URL(request.url ?? '/', 'http://playground').searchParams;
+      query.delete('token');
+      const target = new URLSearchParams({ redirect: module.identifier });
+      if (query.size > 0) target.set('redirectParams', query.toString());
+      response.writeHead(303, { location: `/${major}/typo3/main?${target}` });
+      response.end();
+      return;
+    }
+    const page = module.prototype
+      ? await renderModulePage(context, module.prototype, { dev: options.dev })
+      : await renderPlaceholderPage(context, module, { dev: options.dev });
     for (const warning of page.warnings) options.log(`warning (TYPO3 ${major}): ${warning}`);
     if (page.unsupported.length > 0) {
       options.log(`info (TYPO3 ${major}): Fluid-lite doesn't render ${page.unsupported.join(', ')}`);
@@ -106,43 +125,32 @@ export async function startServer(project: Project, options: ServerOptions): Pro
     send(response, 200, 'text/html; charset=utf-8', page.html);
   }
 
+  async function frameRoute(major: Major, request: IncomingMessage, response: ServerResponse) {
+    const context = await pageContext(project, major);
+    const model = await frameModel(context);
+    const query = new URL(request.url ?? '/', 'http://playground').searchParams;
+    const module = startModule(model, project, query.get('redirect'));
+    const parameters = new URLSearchParams(query.get('redirectParams') ?? '');
+    parameters.delete('token');
+    const endpoint = `/${major}/typo3${module.path}${parameters.size > 0 ? `?${parameters}` : ''}`;
+    send(response, 200, 'text/html; charset=utf-8', await renderFrame(context, model, module, endpoint, options));
+  }
+
+  /** Core AJAX routes by their recorded path (frame settings, page tree configuration) or `_core/<id>`. */
+  function coreAjaxIdentifier(major: Major, path: string): string | null {
+    if (path.startsWith(coreAjaxPrefix)) return path.slice(coreAjaxPrefix.length);
+    const recorded = (JSON.parse(catalogFile(major, 'frame/settings.json')) as { ajaxUrls: Record<string, string> })
+      .ajaxUrls;
+    const ajaxPath = `/${major}/typo3/ajax${path}`;
+    return Object.entries(recorded).find(([, url]) => url.split('?')[0] === ajaxPath)?.[0] ?? null;
+  }
+
   async function ajaxRoute(major: Major, path: string, request: IncomingMessage, response: ServerResponse) {
     const url = new URL(request.url ?? '/', 'http://playground');
     const body = await readBody(request);
-    if (path === `${coreAjaxPrefix}icons`) {
-      const raw = url.searchParams.get('icon') ?? (body as { icon?: string } | null)?.icon;
-      const [identifier = '', size = 'small', overlay = null, state = 'default'] = JSON.parse(raw ?? '[]') as (
-        | string
-        | null
-      )[];
-      const context = await pageContext(project, major);
-      send(
-        response,
-        200,
-        'text/html; charset=utf-8',
-        context.icons.markup(identifier ?? '', size || 'small', overlay || null, state || 'default', null),
-      );
-      return;
-    }
-    if (path === `${coreAjaxPrefix}usersettings_process`) {
-      send(response, 200, 'application/json', '{}');
-      return;
-    }
-    if (path.startsWith(coreAjaxPrefix)) {
-      const identifier = path.slice(coreAjaxPrefix.length);
-      const settings = recordedSettings(major, {}) as { ajaxUrls: Record<string, string> };
-      if (!(identifier in settings.ajaxUrls))
-        throw new HttpError(404, `TYPO3 ${major} has no AJAX route ${identifier}`);
-      options.log(`warning: the core AJAX route ${identifier} is not available in the playground`);
-      send(
-        response,
-        501,
-        'application/json',
-        JSON.stringify({ error: `${identifier} is not available in the playground` }),
-      );
-      return;
-    }
     const route = (await project.ajaxRoutes()).find((candidate) => candidate.path === path);
+    const core = route ? null : coreAjaxIdentifier(major, path);
+    if (core !== null) return coreAjaxRoute(major, core, url, body, response);
     if (!route) throw new HttpError(404, `No AJAX route with path ${path} in Configuration/Backend/AjaxRoutes.php`);
     const mockRequest: MockRequest = {
       method: request.method ?? 'GET',
@@ -159,6 +167,46 @@ export async function startServer(project: Project, options: ServerOptions): Pro
     if (mock.delay > 0) await new Promise((done) => setTimeout(done, mock.delay));
     response.writeHead(mock.status, { 'content-type': 'application/json; charset=utf-8', ...mock.headers });
     response.end(typeof mock.body === 'string' ? mock.body : JSON.stringify(mock.body));
+  }
+
+  async function coreAjaxRoute(major: Major, identifier: string, url: URL, body: unknown, response: ServerResponse) {
+    if (identifier === 'icons') {
+      const raw = url.searchParams.get('icon') ?? (body as { icon?: string } | null)?.icon;
+      const [icon = '', size = 'small', overlay = null, state = 'default'] = JSON.parse(raw ?? '[]') as (
+        | string
+        | null
+      )[];
+      const context = await pageContext(project, major);
+      send(
+        response,
+        200,
+        'text/html; charset=utf-8',
+        context.icons.markup(icon ?? '', size || 'small', overlay || null, state || 'default', null),
+      );
+      return;
+    }
+    if (identifier === 'usersettings_process') {
+      send(response, 200, 'application/json', '{}');
+      return;
+    }
+    if (identifier === 'systeminformation_render') {
+      send(response, 200, 'text/html; charset=utf-8', systemInformationMenu(major));
+      return;
+    }
+    const answer = coreAjaxResponse(identifier, url.searchParams, project, major);
+    if (answer !== undefined) {
+      send(response, 200, 'application/json; charset=utf-8', JSON.stringify(answer));
+      return;
+    }
+    const settings = adapterFor(major).settings({}) as { ajaxUrls: Record<string, string> };
+    if (!(identifier in settings.ajaxUrls)) throw new HttpError(404, `TYPO3 ${major} has no AJAX route ${identifier}`);
+    options.log(`warning: the core AJAX route ${identifier} is not available in the playground`);
+    send(
+      response,
+      501,
+      'application/json',
+      JSON.stringify({ error: `${identifier} is not available in the playground` }),
+    );
   }
 
   async function labelsRoute(major: Major, domain: string, response: ServerResponse) {
@@ -179,7 +227,9 @@ export async function startServer(project: Project, options: ServerOptions): Pro
     const links = config.typo3
       .map(
         (major) =>
-          `<h2>TYPO3 ${adapterFor(major).manifest.typo3}</h2><ul>${modules
+          `<h2>TYPO3 ${adapterFor(major).manifest.typo3}</h2><ul>${
+            options.frame ? `<li><a href="/${major}/typo3/">Backend</a></li>` : ''
+          }${modules
             .map((module) => `<li><a href="/${major}/typo3${module.path}">${module.identifier}</a></li>`)
             .join('')}</ul>`,
       )
@@ -220,7 +270,11 @@ export async function startServer(project: Project, options: ServerOptions): Pro
       }
       const route = backend[2] ?? '/';
       if (route.startsWith('/ajax/')) return ajaxRoute(major, route.slice('/ajax'.length), request, response);
-      if (route.startsWith('/module/')) return moduleRoute(major, route, response);
+      if (route.startsWith('/module/')) return moduleRoute(major, route, request, response);
+      if (route === '/' || route === '/main') return frameRoute(major, request, response);
+      // StateTrackerController: an empty page the router loads to track browser history
+      if (route === '/state-tracker') return send(response, 200, 'text/html; charset=utf-8', '');
+      throw new HttpError(501, `${route} isn't available in the playground (no PHP behind the backend)`);
     }
     throw new HttpError(404, `Not found: ${path}`);
   }

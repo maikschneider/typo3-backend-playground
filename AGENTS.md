@@ -12,9 +12,18 @@ cd demo
 tbp serve                                      # http://127.0.0.1:8080/<13|14>/typo3/module/<path>, reloads on save
 tbp shot web_demo --click '#open-wizard' --wait '.modal-multi-step-wizard' --typo3 13,14
 tbp port-check                                 # static checks: does packages/ run unchanged in TYPO3?
+tbp catalog modal size                         # markup recorded in real TYPO3; --show <id> prints it
 ```
 
-`shot` writes `shots/<module-id>-v13.png` and `-v14.png` and exits non-zero on a console error (failed requests included) or a missing `--wait` selector. It needs a Chromium: a cached Playwright Chromium is found automatically, otherwise run `npx playwright-core install chromium` once. `port-check` exits non-zero on errors and names file, line and TYPO3 version. `tbp smoke` checks the package's core assets on both versions; it needs no project.
+`shot` writes `shots/<module-id>-v13.png` and `-v14.png` and exits non-zero on a console error (failed requests included) or a missing `--wait` selector. It needs a Chromium: a cached Playwright Chromium is found automatically, otherwise run `npx playwright-core install chromium` once. `port-check` exits non-zero on errors and names file, line and TYPO3 version. `tbp smoke` checks the package's core assets on both versions; it needs no project. `tbp catalog` searches the markup recorded in real TYPO3 13 and 14 (styleguide components, backend frame, docheader); copy from it instead of guessing core markup.
+
+## Backend frame
+
+Use `tbp serve --frame` or `tbp shot <module-id> --frame --typo3 13,14` to open modules inside the recorded backend frame. Standalone mode remains the default. Framed screenshots are named `shots/<module-id>-frame-v13.png` and `-v14.png`; click and wait selectors search the module iframe and then the top frame (modals and notifications).
+
+The module menu combines recorded core modules with the project's `Modules.php`. Modules inherit their parent's navigation component unless `inheritNavigationComponentFromMainModule` is false (as in the wizard recipe). The module recipe inherits the page tree. Tree selection passes `id=` to the module; reload and browser back/forward preserve the deep link. Set `startModule` in `playground.json` to choose the initial module.
+
+The page tree uses recorded styleguide pages. Override it with `playground/page-tree.json`, an array of core tree nodes (`identifier`, `parentIdentifier`, `name`, `depth`, `stateIdentifier`, `icon`, `hasChildren`, `expanded`); copy the shape from `catalog/v13/frame/page-tree-data.json` or its v14 equivalent. Tree data is sample data, not TYPO3 records. Drag/drop and context actions are disabled; core modules show placeholders, live search is disabled, and unsupported backend actions answer 501. There is no PHP, login or persistence behind the frame.
 
 ## Folders
 
@@ -35,7 +44,7 @@ Never edit the package's `dist/` (core assets).
 - Never write `top.`, `parent.` or `window.TYPO3 =`, never hard-code `/_t3/`, `/_ext/` or `/typo3/` URLs, and never put an inline `<script>` in a template. AJAX URLs come from `TYPO3.settings.ajaxUrls.<route id>`.
 - Every route in `AjaxRoutes.php` needs a mock and every mock needs a route. A route without a mock answers 501. A mock is a JSON body, an envelope `{status, headers, body, delay}`, or an `.mjs` module exporting `(request) => envelope`.
 - Labels live in xlf. Templates use full `LLL:EXT:` keys (or `extensionName`); JS reads `TYPO3.lang['<key>']` from the files listed in `labelFiles`, which works on 13 and 14. Write the key literally so `port-check` can check it. `~labels/<ext>.<domain>` imports are 14-only.
-- Docheader buttons and flash messages come from the controller, so they live in the page JSON, not in the template. A link button needs `href`, `title` and `icon`, an input button `name`, `value`, `title` and `icon`; core throws otherwise, and so does the playground. The module recipe's `PORTING.md` maps every key to its PHP call.
+- Docheader buttons and flash messages come from the controller, so they live in the page JSON, not in the template. Button types: `link`, `input`, `generic`, `dropdown` (items `item`, `radio`, `toggle`, `divider`, `header`) and `fullyRendered`. A link button needs `href`, `title` and `icon`, an input button `name`, `value`, `title` and `icon`, a generic button `label` and `icon`, a dropdown `label`, `items` and `icon` or `showLabelText`; core throws otherwise, and so does the playground. The module recipe's `PORTING.md` maps every key to its PHP call.
 - Keep the PHP stubs in sync with the page JSON and the mocks: they are what gets ported.
 - Look up core APIs in the TypeScript sources, `dist/typo3/v13/sources/` and `dist/typo3/v14/sources/` inside the package. The compiled JS is minified.
 
@@ -88,7 +97,8 @@ An argument the targeted TYPO3 version doesn't register throws, as in real Fluid
 - Every `port-check` rule has a seeded violation in `tests/unit/port-check.test.ts`; a new rule gets one too.
 - Conventional Commits. One PR per phase, base `main`.
 - Never publish to npm, push tags or create releases. `package.json` stays `"private": true` until Maik approves the first release.
-- Bot-owned paths (from phase 2/3): `typo3-versions.json`, `catalog/**`. Never hand-edit them.
+- Bot-owned paths (from phase 2/3): `typo3-versions.json`, `catalog/**`. Never hand-edit them; `npm run snapshot -- <13|14>` re-records a version (add `--docker` without host PHP, `--verify` to compare only).
+- `snapshot/fixture` is a playground project and the contract fixture extension at once: its PHP controller and `playground/pages/web_tbpfixture.json` describe the same page. Change both and re-record, then `tests/contract` must stay green on 13 and 14.
 - `tests/fixtures/**` are verbatim core files (GPL) from the tag in their path; `tests/data/**` is derived from a tag (see its README). `tests/oracle/**` is copied spike code. Fixtures and oracle are excluded from linting; don't reformat them. `tests/golden/**` are Fluid-lite goldens.
 - Shell markup (`src/shell/v13.ts`, `v14.ts`, `components.ts`) mirrors core templates and classes of the pinned tags; quote what you mirror in the doc comment.
 - `recipes/_project/guide.md` is the `AGENTS.md` that `tbp new` writes into every project; keep it in sync with the user-facing sections above.

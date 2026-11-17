@@ -1,6 +1,14 @@
 import type { APIRequestContext, Page } from 'playwright-core';
 import { launchChromium } from '../src/cli/browser.ts';
-import { type ElementNode, find, findAll, type HtmlNode, hasClass, parseHtml, serializeHtml } from './html.ts';
+import {
+  type ElementNode,
+  find,
+  findAll,
+  type HtmlNode,
+  hasClass,
+  parseHtml,
+  serializeHtml,
+} from '../src/html-tree.ts';
 import {
   type NormalizeContext,
   normalizeJson,
