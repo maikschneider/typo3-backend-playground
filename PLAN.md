@@ -641,6 +641,15 @@ Nothing is published without Maik's OK. "Publish" below means *after* that OK. `
 - `[as-built]` **P11** (branch `feat/p11-formengine`): G3 proven on both majors (9, "G3 results"), so the full path shipped: `record/edit` compose with `form-engine.js` (5.3 as-built), `be:link.newRecord`, `shot '/record/edit?…'`, and the recipe `formengine-element` (star rating `renderType`, `AbstractFormElement` subclass, `nodeRegistry`, own table TCA). Its e2e (standalone and framed, 13 and 14) leaves the required title empty (save blocked, alert, field marked), rates 4 stars, saves and finds the stored value in the reloaded form; the port test runs the same flow in real TYPO3 13.4.39 and 14.3.11 with DataHandler.
 - **Depends on:** G3, 1.0. **Fallback:** static markup only, plus the custom element's own JS; `AGENTS.md` says FormEngine JS isn't initialized.
 
+### Phase 12: final pre-1.0 review (no release)
+- Fresh critical review of the whole repo against this plan: simplicity, serve/export duplication, CLI UX, security (bind address, path traversal, Fluid-lite escaping, export contents), 13/14 correctness, docs accuracy, package contents and licenses. Fixes land in the same PR; the ranked findings and a "Ready for 1.0?" checklist for Maik are in the PR body. No version bump, tag or publish.
+- `[as-built]` (branch `chore/p12-final-review`):
+  - Fixed: `f:if` `then`/`else` and the infobox `message` were not escaped (real Fluid 13/14 escapes them); `IconSize`-unknown icon sizes were reflected unescaped by the icons route, `core:icon` and exports (now an error, like `IconSize::from()`); a malformed URL crashed `export --serve` and gave 500 in `serve` (now 400); the `serve` index page didn't escape the project name.
+  - Simplified: one browser-safe `decodeBody()` (`src/server/mock-response.ts`) for `serve` and exports (the export threw on a malformed form, serve kept it as text); helpers used only in their own module are no longer exported; `dist/sync` is not packed.
+  - CLI: `--help`/`-h` after any command; unknown commands and options exit 2 with a short hint instead of the full help or a bare parse error.
+  - Docs: every command in README, guide, skill and `docs/port-trial.md` was run (`tbp new` for all six recipes, serve, `--frame`, `record/edit`, shot with every flag, scenario, port-check, smoke, catalog, export below a sub-path). Fixed: README recipe list, the skill's wizard flow, module ids of keys with underscores, the outdated "FormEngine isn't supported" gap.
+  - Checked and kept: `serve` binds 127.0.0.1 by default; static/asset routes stay below their roots; exports contain no host paths (byte scan of a two-version export); `scriptJson` escapes `</script>`; R1 4.3 MB tarball, 19.9 MB unpacked, 4013 files.
+
 ---
 
 ## 9. Spike gates
