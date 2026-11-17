@@ -1,6 +1,6 @@
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { allowedLicenses, licensesWithText, notShipped, sysexts } from './config.ts';
+import { allowedLicenses, contribPackages, licensesWithText, notShipped, sysexts } from './config.ts';
 
 /**
  * Third-party notices and license gate G7 (PLAN.md 2.5): every library a synced sysext bundles, with
@@ -55,24 +55,30 @@ export function isAllowedLicense(license: unknown): license is string {
   return allowedLicenses.includes(expression);
 }
 
-/** `Contrib/jquery.js` → `jquery`, `Contrib/@lezer/css.js` → `@lezer/css`, `Contrib/lit/` → `lit`. */
+/**
+ * `Contrib/jquery.js` → `jquery`, `Contrib/@lezer/css.js` → `@lezer/css`, `Contrib/lit/` → `lit`,
+ * `Contrib/markjs.js` → `mark.js` (`contribPackages`). Other files (`README.txt`) are skipped.
+ */
 function contribNames(source: string): string[] {
   const names: string[] = [];
   for (const ext of sysexts) {
     const dir = join(source, 'typo3/sysext', ext, 'Resources/Public/JavaScript/Contrib');
     if (!existsSync(dir)) continue;
-    for (const entry of readdirSync(dir)) {
-      const scoped = entry.startsWith('@') ? readdirSync(join(dir, entry)).map((sub) => `${entry}/${sub}`) : [entry];
-      names.push(...scoped.map((name) => name.replace(/\.js$/, '')));
+    for (const entry of readdirSync(dir, { withFileTypes: true })) {
+      if (!entry.isDirectory() && !entry.name.endsWith('.js')) continue;
+      const scoped = entry.name.startsWith('@')
+        ? readdirSync(join(dir, entry.name)).map((sub) => `${entry.name}/${sub}`)
+        : [entry.name];
+      names.push(...scoped.map((name) => name.replace(/\.js$/, '')).map((name) => contribPackages[name] ?? name));
     }
   }
   return names;
 }
 
 /**
- * The runtime dependencies of `Build/package.json`, plus every `Contrib/` entry named like a locked
- * package (CodeMirror's `crelt`, `style-mod`, `@lezer/css` … are vendored without being direct
- * dependencies), minus `notShipped`.
+ * The runtime dependencies of `Build/package.json`, plus every `Contrib/` entry (CodeMirror's `crelt`,
+ * `style-mod`, `@lezer/css` … are vendored without being direct dependencies), minus `notShipped`.
+ * A `Contrib/` entry that matches no locked package fails (G7): its license would go unchecked.
  */
 export function bundledPackages(source: string): { name: string; version: string }[] {
   const build = join(source, 'Build');
@@ -87,10 +93,13 @@ export function bundledPackages(source: string): { name: string; version: string
   if (shipped.length > 0) {
     throw new Error(`notShipped lists ${shipped.map(({ name }) => name).join(', ')}, but Contrib/ bundles it`);
   }
-  const names = new Set([
-    ...Object.keys(dependencies),
-    ...contrib.filter((name) => packages[`node_modules/${name}`] !== undefined),
-  ]);
+  const unlocked = contrib.filter((name) => packages[`node_modules/${name}`] === undefined);
+  if (unlocked.length > 0) {
+    throw new Error(
+      `G7 license gate: Contrib/ bundles ${unlocked.join(', ')}, which Build/package-lock.json doesn't lock, so its license can't be checked. Map it to its npm package in contribPackages (src/sync/config.ts).`,
+    );
+  }
+  const names = new Set([...Object.keys(dependencies), ...contrib]);
   return [...names]
     .filter((name) => !notShipped.some((entry) => entry.name === name))
     .sort()

@@ -27,6 +27,9 @@ export const allowedLicenses = ['MIT', 'ISC', 'BSD-2-Clause', 'BSD-3-Clause', 'A
 /** Licenses whose full text has to travel with the files (OFL-1.1 section 2: fonts). */
 export const licensesWithText = ['OFL-1.1'];
 
+/** `Contrib/` entries whose name differs from their npm package. */
+export const contribPackages: Record<string, string> = { markjs: 'mark.js' };
+
 /** Runtime dependencies of `Build/package.json` that live in sysexts outside `sysexts`, so they don't ship. */
 export const notShipped: { name: string; why: string }[] = [
   { name: 'ckeditor5', why: 'rte_ckeditor' },

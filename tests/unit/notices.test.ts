@@ -59,14 +59,27 @@ describe('third-party notices', () => {
   it('lists direct dependencies and vendored Contrib packages with their locked versions', () => {
     const dir = make(
       { jquery: '^3.7.0', ckeditor5: '^49.0.0' },
-      { jquery: '3.7.1', ckeditor5: '49.1.0', crelt: '1.0.6', '@lezer/css': '1.1.9', 'dev-only': '1.0.0' },
+      {
+        jquery: '3.7.1',
+        ckeditor5: '49.1.0',
+        crelt: '1.0.6',
+        '@lezer/css': '1.1.9',
+        'mark.js': '8.11.1',
+        'dev-only': '1.0.0',
+      },
       ['jquery.js', 'crelt.js', '@lezer/css.js', 'markjs.js', 'README.txt'],
     );
     assert.deepEqual(bundledPackages(dir), [
       { name: '@lezer/css', version: '1.1.9' },
       { name: 'crelt', version: '1.0.6' },
       { name: 'jquery', version: '3.7.1' },
+      { name: 'mark.js', version: '8.11.1' },
     ]);
+  });
+
+  it('G7: fails on a Contrib file that matches no locked package', () => {
+    const dir = make({ jquery: '^3.7.0' }, { jquery: '3.7.1' }, ['jquery.js', 'vendored-by-hand.js']);
+    assert.throws(() => bundledPackages(dir), /Contrib\/ bundles vendored-by-hand, which Build\/package-lock\.json/);
   });
 
   it('fails when a dependency has no locked version', () => {
