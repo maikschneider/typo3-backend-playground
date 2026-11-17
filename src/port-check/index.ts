@@ -5,6 +5,7 @@ import { type Argument, type Expr, type Node, parseTemplate } from '../fluid-lit
 import { shortKeyError, translationReference } from '../fluid-lite/render.ts';
 import { unknownArguments, viewHelpers } from '../fluid-lite/viewhelpers.ts';
 import { type Major, typo3Dir } from '../paths.ts';
+import { resolveSpecifier } from '../project/importmap.ts';
 import type { AjaxRoute, Extension, Module, Project } from '../project/project.ts';
 import { readXlf } from '../project/xlf.ts';
 import { mockFile } from '../server/mocks.ts';
@@ -69,16 +70,6 @@ function filesBelow(dir: string, pattern: RegExp): string[] {
 }
 
 const read = (file: string): Source => ({ file, text: readFileSync(file, 'utf8') });
-
-/** Longest-prefix lookup like the browser's import map resolution. */
-export function resolveSpecifier(imports: Record<string, string>, specifier: string): string | null {
-  if (imports[specifier] !== undefined) return imports[specifier];
-  let best = '';
-  for (const key of Object.keys(imports)) {
-    if (key.endsWith('/') && specifier.startsWith(key) && key.length > best.length) best = key;
-  }
-  return best === '' ? null : `${imports[best]}${specifier.slice(best.length)}`;
-}
 
 const hardCodedUrl = /(?<![\w.:/-])\/(?:_t3|_ext|typo3)\//;
 
