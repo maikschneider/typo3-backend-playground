@@ -1,0 +1,6 @@
+{
+  "name": "lit-element-demo",
+  "typo3": [13, 14],
+  "extensions": ["packages/lit_element_demo"],
+  "startModule": "web_litelementdemo"
+}

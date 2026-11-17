@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<xliff version="1.2" xmlns="urn:oasis:names:tc:xliff:document:1.2">
+	<file source-language="en" datatype="plaintext" original="EXT:lit_element_demo/Resources/Private/Language/locallang.xlf" date="2026-01-01T00:00:00Z" product-name="lit_element_demo">
+		<header/>
+		<body>
+			<trans-unit id="heading" resname="heading">
+				<source>Release checklist</source>
+			</trans-unit>
+			<trans-unit id="intro" resname="intro">
+				<source>A lit web component renders the list. Ticking an item saves it through an AJAX route.</source>
+			</trans-unit>
+			<trans-unit id="lit_element_demo.progress" resname="lit_element_demo.progress">
+				<source>Progress</source>
+			</trans-unit>
+			<trans-unit id="lit_element_demo.hideDone" resname="lit_element_demo.hideDone">
+				<source>Hide done items</source>
+			</trans-unit>
+			<trans-unit id="lit_element_demo.allDone" resname="lit_element_demo.allDone">
+				<source>Nothing left to do.</source>
+			</trans-unit>
+			<trans-unit id="lit_element_demo.complete.title" resname="lit_element_demo.complete.title">
+				<source>Checklist complete</source>
+			</trans-unit>
+			<trans-unit id="lit_element_demo.complete.message" resname="lit_element_demo.complete.message">
+				<source>Every item is done. Ready to release.</source>
+			</trans-unit>
+			<trans-unit id="lit_element_demo.error.title" resname="lit_element_demo.error.title">
+				<source>Could not save the item</source>
+			</trans-unit>
+		</body>
+	</file>
+</xliff>
