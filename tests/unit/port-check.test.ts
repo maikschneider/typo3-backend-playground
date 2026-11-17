@@ -104,6 +104,20 @@ describe('port-check', () => {
     },
     {
       rule: 'routes-mocks',
+      seed: (dir) => {
+        edit(dir, `${ext}/Configuration/Backend/AjaxRoutes.php`, (text) =>
+          text.replace("'pc_demo_create'", "'pc_demo_ajax_create'"),
+        );
+        renameSync(
+          join(dir, 'playground/mocks/pc_demo_create.mjs'),
+          join(dir, 'playground/mocks/pc_demo_ajax_create.mjs'),
+        );
+      },
+      match: /TYPO3 13 removes every "ajax_" .* as "pc_demo_create"/,
+      majors: [13],
+    },
+    {
+      rule: 'routes-mocks',
       seed: (dir) => writeFileSync(join(dir, 'playground/mocks/orphan.json'), '{}'),
       match: /mock "orphan" has no route/,
     },

@@ -1,14 +1,14 @@
 <?php
 
-use Acme\AjaxActionDemo\Controller\CacheWarmupController;
+use Acme\WarmupDemo\Controller\CacheWarmupController;
 
 return [
-    'web_ajaxactiondemo' => [
+    'web_warmupdemo' => [
         'parent' => 'web',
         'access' => 'user',
-        'path' => '/module/web/ajax-action-demo',
-        'iconIdentifier' => 'module-ajax-action-demo',
-        'labels' => 'LLL:EXT:ajax_action_demo/Resources/Private/Language/locallang_mod.xlf',
+        'path' => '/module/web/warmup-demo',
+        'iconIdentifier' => 'module-warmup-demo',
+        'labels' => 'LLL:EXT:warmup_demo/Resources/Private/Language/locallang_mod.xlf',
         'inheritNavigationComponentFromMainModule' => false,
         'routes' => [
             '_default' => [

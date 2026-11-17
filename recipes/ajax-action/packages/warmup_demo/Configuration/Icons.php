@@ -3,8 +3,8 @@
 use TYPO3\CMS\Core\Imaging\IconProvider\SvgIconProvider;
 
 return [
-    'module-ajax-action-demo' => [
+    'module-warmup-demo' => [
         'provider' => SvgIconProvider::class,
-        'source' => 'EXT:ajax_action_demo/Resources/Public/Icons/Extension.svg',
+        'source' => 'EXT:warmup_demo/Resources/Public/Icons/Extension.svg',
     ],
 ];

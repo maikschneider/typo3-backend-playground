@@ -4,5 +4,5 @@ services:
     autoconfigure: true
     public: false
 
-  Acme\AjaxActionDemo\:
+  Acme\WarmupDemo\:
     resource: "../Classes/*"

@@ -8,7 +8,14 @@ import { type Major, typo3Dir } from '../paths.ts';
 import type { AjaxRoute, Extension, Module, Project } from '../project/project.ts';
 import { readXlf } from '../project/xlf.ts';
 import { mockFile } from '../server/mocks.ts';
-import { importMap, type PageContext, pageContext, renderModulePage, templatePath } from '../server/module-page.ts';
+import {
+  ajaxUrlKey,
+  importMap,
+  type PageContext,
+  pageContext,
+  renderModulePage,
+  templatePath,
+} from '../server/module-page.ts';
 import { lineAt, scanJs } from './js-scan.ts';
 
 /**
@@ -481,6 +488,17 @@ function checkModuleLabels(checker: Checker, context: PageContext, module: Modul
 function checkRoutesAndMocks(checker: Checker, routes: AjaxRoute[]) {
   const ids = new Set(routes.map((route) => route.identifier));
   for (const route of routes) {
+    const key = ajaxUrlKey(13, route.identifier);
+    if (checker.majors.includes(13) && key !== route.identifier) {
+      checker.add(
+        'error',
+        'routes-mocks',
+        join(route.extension.dir, 'Configuration/Backend/AjaxRoutes.php'),
+        null,
+        `route "${route.identifier}": TYPO3 13 removes every "ajax_" from AJAX route identifiers, so TYPO3.settings.ajaxUrls has it as "${key}"; rename the route`,
+        [13],
+      );
+    }
     if (mockFile(checker.project.root, route.identifier) === null) {
       checker.add(
         'error',

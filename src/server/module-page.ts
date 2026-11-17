@@ -77,11 +77,21 @@ export function importMap(context: PageContext): ImportMap {
   return mergeImportMaps(core, prototype);
 }
 
+/**
+ * The `TYPO3.settings.ajaxUrls` key of an AJAX route (`PageRenderer::addAjaxUrlsToInlineSettings()`): core registers
+ * the route as `ajax_<identifier>`; 13.4 then removes every `ajax_` (`str_replace`), 14.3 only the prefix.
+ */
+export function ajaxUrlKey(major: Major, identifier: string): string {
+  return major === 13 ? `ajax_${identifier}`.replaceAll('ajax_', '') : identifier;
+}
+
 /** The prototype's AJAX routes (`AjaxRoutes.php`); the adapter adds the core ones. */
 export async function ajaxUrls(context: PageContext): Promise<Record<string, string>> {
   const base = `/${context.major}/typo3/ajax`;
   const urls: Record<string, string> = {};
-  for (const route of await context.project.ajaxRoutes()) urls[route.identifier] = base + route.path;
+  for (const route of await context.project.ajaxRoutes()) {
+    urls[ajaxUrlKey(context.major, route.identifier)] = base + route.path;
+  }
   return urls;
 }
 

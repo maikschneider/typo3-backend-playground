@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Acme\AjaxActionDemo\Controller;
+namespace Acme\WarmupDemo\Controller;
 
 use Psr\Http\Message\ResponseInterface;
 use Psr\Http\Message\ServerRequestInterface;
@@ -20,11 +20,11 @@ final readonly class CacheWarmupController
 
     public function indexAction(ServerRequestInterface $request): ResponseInterface
     {
-        // playground/pages/web_ajaxactiondemo.json: "labelFiles"
-        $this->pageRenderer->addInlineLanguageLabelFile('EXT:ajax_action_demo/Resources/Private/Language/locallang.xlf');
+        // playground/pages/web_warmupdemo.json: "labelFiles"
+        $this->pageRenderer->addInlineLanguageLabelFile('EXT:warmup_demo/Resources/Private/Language/locallang.xlf');
 
         $view = $this->moduleTemplateFactory->create($request);
-        // playground/pages/web_ajaxactiondemo.json: "variables"
+        // playground/pages/web_warmupdemo.json: "variables"
         $view->assign('sites', [
             ['identifier' => 'main', 'title' => 'Main site', 'base' => 'https://www.example.com/', 'cachedPages' => 12],
             ['identifier' => 'shop', 'title' => 'Shop', 'base' => 'https://shop.example.com/', 'cachedPages' => 0],

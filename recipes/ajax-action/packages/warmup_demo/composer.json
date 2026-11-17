@@ -1,5 +1,5 @@
 {
-  "name": "acme/ajax-action-demo",
+  "name": "acme/warmup-demo",
   "type": "typo3-cms-extension",
   "description": "Backend module with buttons that run an AJAX action and report the result as a notification",
   "license": "GPL-2.0-or-later",
@@ -9,12 +9,12 @@
   },
   "autoload": {
     "psr-4": {
-      "Acme\\AjaxActionDemo\\": "Classes/"
+      "Acme\\WarmupDemo\\": "Classes/"
     }
   },
   "extra": {
     "typo3/cms": {
-      "extension-key": "ajax_action_demo"
+      "extension-key": "warmup_demo"
     }
   }
 }

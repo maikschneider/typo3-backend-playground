@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Acme\AjaxActionDemo\Controller;
+namespace Acme\WarmupDemo\Controller;
 
 use Psr\Http\Message\ResponseInterface;
 use Psr\Http\Message\ServerRequestInterface;
@@ -13,7 +13,7 @@ use TYPO3\CMS\Core\Http\JsonResponse;
 final readonly class CacheWarmupAjaxController
 {
     /**
-     * Same response shape as playground/mocks/ajax_action_demo_warmup.mjs.
+     * Same response shape as playground/mocks/warmup_demo_warmup.mjs.
      */
     public function warmupAction(ServerRequestInterface $request): ResponseInterface
     {

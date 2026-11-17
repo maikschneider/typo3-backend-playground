@@ -1,4 +1,4 @@
-// Answers the AJAX route ajax_action_demo_warmup like CacheWarmupAjaxController::warmupAction() will.
+// Answers the AJAX route warmup_demo_warmup like CacheWarmupAjaxController::warmupAction() will.
 const warmedUpPages = { main: 128, shop: 342 };
 
 export default (request) => {

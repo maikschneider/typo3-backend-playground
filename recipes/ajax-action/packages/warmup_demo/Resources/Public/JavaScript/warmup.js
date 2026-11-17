@@ -1,7 +1,7 @@
 /**
- * Module: @acme/ajax-action-demo/warmup.js
+ * Module: @acme/warmup-demo/warmup.js
  *
- * Each "Warm up" button posts its row's site to the AJAX route `ajax_action_demo_warmup`, shows a spinner
+ * Each "Warm up" button posts its row's site to the AJAX route `warmup_demo_warmup`, shows a spinner
  * while the request runs and reports the result as a notification.
  * Labels come from TYPO3.lang (locallang.xlf, added by the controller), which works in TYPO3 13 and 14.
  */
@@ -18,7 +18,7 @@ class CacheWarmup {
       new RegularEvent('click', (event, button) => {
         event.preventDefault();
         this.warmup(button);
-      }).delegateTo(document, '.t3js-ajax-action-demo-warmup');
+      }).delegateTo(document, '.t3js-warmup-demo-warmup');
     });
   }
 
@@ -33,24 +33,24 @@ class CacheWarmup {
     button.disabled = true;
     icon?.replaceWith(spinner);
     try {
-      const response = await new AjaxRequest(TYPO3.settings.ajaxUrls.ajax_action_demo_warmup).post({
+      const response = await new AjaxRequest(TYPO3.settings.ajaxUrls.warmup_demo_warmup).post({
         site: row.dataset.site,
       });
       const result = await response.resolve();
       if (result.success) {
         row.querySelector('.col-pages').textContent = String(result.pages);
         Notification.success(
-          TYPO3.lang['ajax_action_demo.warmed.title'],
-          TYPO3.lang['ajax_action_demo.warmed.message'].replace('%s', title).replace('%d', String(result.pages)),
+          TYPO3.lang['warmup_demo.warmed.title'],
+          TYPO3.lang['warmup_demo.warmed.message'].replace('%s', title).replace('%d', String(result.pages)),
         );
       } else {
         Notification.warning(
-          TYPO3.lang['ajax_action_demo.failed.title'],
-          TYPO3.lang['ajax_action_demo.failed.message'].replace('%s', title),
+          TYPO3.lang['warmup_demo.failed.title'],
+          TYPO3.lang['warmup_demo.failed.message'].replace('%s', title),
         );
       }
     } catch {
-      Notification.error(TYPO3.lang['ajax_action_demo.error.title']);
+      Notification.error(TYPO3.lang['warmup_demo.error.title']);
     } finally {
       spinner.replaceWith(icon ?? '');
       button.disabled = false;

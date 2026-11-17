@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <xliff version="1.2" xmlns="urn:oasis:names:tc:xliff:document:1.2">
-	<file source-language="en" datatype="plaintext" original="EXT:ajax_action_demo/Resources/Private/Language/locallang.xlf" date="2026-01-01T00:00:00Z" product-name="ajax_action_demo">
+	<file source-language="en" datatype="plaintext" original="EXT:warmup_demo/Resources/Private/Language/locallang.xlf" date="2026-01-01T00:00:00Z" product-name="warmup_demo">
 		<header/>
 		<body>
 			<trans-unit id="heading" resname="heading">
@@ -21,22 +21,22 @@
 			<trans-unit id="table.actions" resname="table.actions">
 				<source>Actions</source>
 			</trans-unit>
-			<trans-unit id="ajax_action_demo.action.warmup" resname="ajax_action_demo.action.warmup">
+			<trans-unit id="warmup_demo.action.warmup" resname="warmup_demo.action.warmup">
 				<source>Warm up</source>
 			</trans-unit>
-			<trans-unit id="ajax_action_demo.warmed.title" resname="ajax_action_demo.warmed.title">
+			<trans-unit id="warmup_demo.warmed.title" resname="warmup_demo.warmed.title">
 				<source>Cache warmed up</source>
 			</trans-unit>
-			<trans-unit id="ajax_action_demo.warmed.message" resname="ajax_action_demo.warmed.message">
+			<trans-unit id="warmup_demo.warmed.message" resname="warmup_demo.warmed.message">
 				<source>%s: %d pages cached.</source>
 			</trans-unit>
-			<trans-unit id="ajax_action_demo.failed.title" resname="ajax_action_demo.failed.title">
+			<trans-unit id="warmup_demo.failed.title" resname="warmup_demo.failed.title">
 				<source>Warmup failed</source>
 			</trans-unit>
-			<trans-unit id="ajax_action_demo.failed.message" resname="ajax_action_demo.failed.message">
+			<trans-unit id="warmup_demo.failed.message" resname="warmup_demo.failed.message">
 				<source>%s did not answer.</source>
 			</trans-unit>
-			<trans-unit id="ajax_action_demo.error.title" resname="ajax_action_demo.error.title">
+			<trans-unit id="warmup_demo.error.title" resname="warmup_demo.error.title">
 				<source>The request failed</source>
 			</trans-unit>
 		</body>
