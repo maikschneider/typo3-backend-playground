@@ -1,8 +1,12 @@
-import { mkdirSync, writeFileSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
 import { join, relative } from 'node:path';
 import type { Locator, Page } from 'playwright-core';
+import { exportSite } from '../export/export.ts';
+import { scenarioNames } from '../export/scenario.ts';
+import { serveStatic } from '../export/static-server.ts';
 import type { Major } from '../paths.ts';
-import type { Module, Project } from '../project/project.ts';
+import { type Module, type Project, ProjectError } from '../project/project.ts';
 import { startServer } from '../server/server.ts';
 import { launchChromium } from './browser.ts';
 
@@ -141,6 +145,83 @@ async function visible(page: Page, selector: string, frame: boolean, timeout: nu
     if (Date.now() > deadline) throw new Error(`${selector} is not visible after ${timeout} ms`);
     await page.waitForTimeout(100);
   }
+}
+
+export interface ScenarioShotOptions {
+  scenario: string;
+  majors: Major[];
+  viewport: { width: number; height: number };
+  out: string;
+}
+
+/**
+ * `shot --scenario` (PLAN.md 11.8): exports the project to a temp folder, serves it and steps through the tour with
+ * the presenter, one PNG per step (`<scenario>-v<major>-<nn>.png`), overlay included. A step stops the run when it
+ * fails or doesn't get ready within 60 s (the presenter replays earlier steps after a reload).
+ */
+export async function shotScenario(project: Project, options: ScenarioShotOptions): Promise<ShotResult[]> {
+  const names = scenarioNames(project.root);
+  if (!names.includes(options.scenario)) {
+    throw new ProjectError(`No scenario "${options.scenario}" in playground/scenarios (${names.join(', ') || 'none'})`);
+  }
+  const site = mkdtempSync(join(tmpdir(), 'tbp-scenario-'));
+  const results: ShotResult[] = [];
+  try {
+    await exportSite(project, { out: site, base: '/', majors: options.majors });
+    const steps = (
+      JSON.parse(readFileSync(join(site, '_playground/scenarios', `${options.scenario}.json`), 'utf8')) as {
+        steps: unknown[];
+      }
+    ).steps.length;
+    const server = await serveStatic(site, '/', { port: 0, host: '127.0.0.1' });
+    const browser = await launchChromium().catch(async (error: unknown) => {
+      await server.close();
+      throw error;
+    });
+    try {
+      mkdirSync(options.out, { recursive: true });
+      for (const major of options.majors) {
+        const context = await browser.newContext({ viewport: options.viewport });
+        const page = await context.newPage();
+        const consoleEntries: ConsoleEntry[] = [];
+        const errors: string[] = [];
+        page.on('console', (message) => {
+          consoleEntries.push({ type: message.type(), text: message.text() });
+          if (message.type() === 'error') errors.push(`console.error: ${message.text()}`);
+        });
+        page.on('pageerror', (error) => errors.push(`uncaught: ${error.message}`));
+        page.on('response', (response) => {
+          if (response.status() >= 400) errors.push(`${response.status()} ${response.url()}`);
+        });
+        const presenter = page.locator('tbp-presenter');
+        await page.goto(`${server.url}/${major}/typo3/?tour=${encodeURIComponent(options.scenario)}`);
+        for (let step = 1; step <= steps; step++) {
+          const file = join(options.out, `${options.scenario}-v${major}-${String(step).padStart(2, '0')}.png`);
+          try {
+            if (step > 1) await presenter.locator('button[data-action="next"]').click({ timeout: 10_000 });
+            await page
+              .locator(`tbp-presenter[data-step="${step}"]:is([data-status="ready"], [data-status="failed"])`)
+              .waitFor({ state: 'attached', timeout: 60_000 });
+            if ((await presenter.getAttribute('data-status')) === 'failed') {
+              errors.push(`step ${step} failed`);
+            }
+          } catch (error) {
+            errors.push(`step ${step}: ${(error as Error).message.split('\n')[0]}`);
+          }
+          await page.screenshot({ path: file });
+          results.push({ major, file, console: consoleEntries, errors: [...errors] });
+          if (errors.length > 0) break;
+        }
+        await context.close();
+      }
+    } finally {
+      await browser.close();
+      await server.close();
+    }
+  } finally {
+    rmSync(site, { recursive: true, force: true });
+  }
+  return results;
 }
 
 export function reportShot(results: ShotResult[], cwd: string): boolean {

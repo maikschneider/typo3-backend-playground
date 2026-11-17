@@ -13,6 +13,8 @@ export interface PlaygroundConfig {
   typo3: Major[];
   extensions: string[];
   startModule?: string;
+  /** Badge text of exported sites (PLAN.md 11.2), false = none; default "Prototype · sample data" */
+  badge?: string | false;
 }
 
 export interface Extension {
@@ -161,7 +163,16 @@ export class Project {
     if (!Array.isArray(config.extensions) || config.extensions.length === 0) {
       throw new ProjectError('playground.json: "extensions" must list at least one packages/<ext> folder');
     }
-    return { name: config.name ?? 'playground', typo3, extensions: config.extensions, startModule: config.startModule };
+    if (config.badge !== undefined && config.badge !== false && typeof config.badge !== 'string') {
+      throw new ProjectError('playground.json: "badge" must be a text or false');
+    }
+    return {
+      name: config.name ?? 'playground',
+      typo3,
+      extensions: config.extensions,
+      startModule: config.startModule,
+      badge: config.badge,
+    };
   }
 
   async extensions(): Promise<Extension[]> {

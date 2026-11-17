@@ -13,7 +13,7 @@ import { type DemoState, mockBody } from './mock-response.ts';
 import { initialState, type MockRequest, runMock } from './mocks.ts';
 import { pageContext, renderModulePage, renderPlaceholderPage } from './module-page.ts';
 
-const mimeTypes: Record<string, string> = {
+export const mimeTypes: Record<string, string> = {
   '.js': 'text/javascript; charset=utf-8',
   '.mjs': 'text/javascript; charset=utf-8',
   '.css': 'text/css; charset=utf-8',

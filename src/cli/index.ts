@@ -2,6 +2,9 @@
 import { readFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { parseArgs } from 'node:util';
+import { exportSite } from '../export/export.ts';
+import { normalizeBase } from '../export/rebase.ts';
+import { serveStatic } from '../export/static-server.ts';
 import { majors, parseMajors, typo3Dir } from '../paths.ts';
 import { portCheck, reportPortCheck } from '../port-check/index.ts';
 import { Project } from '../project/project.ts';
@@ -9,7 +12,7 @@ import { startServer } from '../server/server.ts';
 import { NoBrowserError } from './browser.ts';
 import { reportCatalog } from './catalog.ts';
 import { createProject, listRecipes, parseExtensionArgument } from './new.ts';
-import { parseViewport, reportShot, shot } from './shot.ts';
+import { parseViewport, reportShot, shot, shotScenario } from './shot.ts';
 import { reportSmoke, smoke } from './smoke.ts';
 
 const { version } = JSON.parse(readFileSync(new URL('../../package.json', import.meta.url), 'utf8')) as {
@@ -31,6 +34,12 @@ Commands:
       One screenshot per TYPO3 version. Exits non-zero on console errors or a missing --wait selector.
       --frame shows the module inside the backend frame (menu, page tree); --click and --wait then
       look in the module first, then in the top frame (modals).
+  shot --scenario <name> [--typo3 13,14] [--viewport 1400x900] [--out shots]
+      One screenshot per step of playground/scenarios/<name>.json (slides), taken from an export.
+  export [--typo3 13,14] [--base /] [--out site] [--serve] [--port 8080]
+      Writes a static click dummy: the backend frame, every module page, core assets and the mocks,
+      answered in the browser. Runs from any static web server; --base is the URL path it is served
+      from (e.g. /my-repo/ on GitHub Pages). --serve serves it afterwards.
   smoke [--typo3 13,14]
       Checks the bundled core assets: imports every core module, runs modal, notification, icon and
       wizard, and expects a clean console. Needs no project.
@@ -129,9 +138,20 @@ packages/ is the extension, playground/ is sample data that is never ported (see
         viewport: { type: 'string', default: '1400x900' },
         out: { type: 'string', default: 'shots' },
         frame: { type: 'boolean', default: false },
+        scenario: { type: 'string' },
       },
     });
     const [target] = positionals;
+    if (values.scenario !== undefined) {
+      const project = Project.find(process.cwd());
+      const results = await shotScenario(project, {
+        scenario: values.scenario,
+        majors: values.typo3 ? parseMajors(values.typo3) : project.config().typo3,
+        viewport: parseViewport(values.viewport),
+        out: resolve(values.out),
+      });
+      return reportShot(results, process.cwd()) ? 0 : 1;
+    }
     if (!target) {
       console.error(
         'Usage: tbp shot <module-id|path> [--typo3 13,14] [--frame] [--click <selector>]... [--wait <selector>]',
@@ -150,6 +170,35 @@ packages/ is the extension, playground/ is sample data that is never ported (see
       frame: values.frame,
     });
     return reportShot(results, process.cwd()) ? 0 : 1;
+  }
+
+  if (command === 'export') {
+    const { values } = parseArgs({
+      args: rest,
+      options: {
+        typo3: { type: 'string' },
+        base: { type: 'string', default: '/' },
+        out: { type: 'string', default: 'site' },
+        serve: { type: 'boolean', default: false },
+        port: { type: 'string', default: '8080' },
+        host: { type: 'string', default: '127.0.0.1' },
+      },
+    });
+    const project = Project.find(process.cwd());
+    const majorList = values.typo3 ? parseMajors(values.typo3) : project.config().typo3;
+    const base = normalizeBase(values.base);
+    const result = await exportSite(project, { out: resolve(values.out), base, majors: majorList });
+    for (const warning of result.warnings) console.log(`warning: ${warning}`);
+    console.log(`Exported ${result.files} files to ${values.out} (base ${base})`);
+    if (!values.serve) return 0;
+    const server = await serveStatic(resolve(values.out), base, { port: Number(values.port), host: values.host });
+    for (const major of majorList) console.log(`  TYPO3 ${major}: ${server.url}${base}${major}/typo3/`);
+    await new Promise<void>((done) => {
+      process.once('SIGINT', done);
+      process.once('SIGTERM', done);
+    });
+    await server.close();
+    return 0;
   }
 
   if (command === 'smoke') {
