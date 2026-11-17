@@ -9,11 +9,13 @@ import { git } from '../src/sync/fetch.ts';
 /**
  * The sync bot (`.github/workflows/sync.yml`, PLAN.md 1.3 and 8 phase 2): pins the newest patch tag
  * of every major in `typo3-versions.json` (or one given `--tag`), syncs it, builds and smoke-tests,
- * then commits the pin with `--commit`. On any failure the pin file is restored. Never publishes.
+ * then commits the pin with `--commit`. `--snapshot` also records the new versions into `catalog/`
+ * (snapshot/run.ts; `--docker` without PHP on the host), so pin and catalog land in one commit (PLAN.md 1.3).
+ * On any failure the pin file and the catalog are restored. Never publishes.
  *
  *   npm run sync:bot                        newest tags; leaves the new pin uncommitted
  *   npm run sync:bot -- --tag v14.3.10 --dry-run   older tags only with --dry-run; restores the pin
- *   npm run sync:bot -- --commit            what the workflow runs
+ *   npm run sync:bot -- --snapshot --commit what the workflow runs
  */
 
 const pinFile = join(packageRoot, 'typo3-versions.json');
@@ -82,7 +84,13 @@ function run(command: string, args: string[]): void {
 
 if (import.meta.main) {
   const { values } = parseArgs({
-    options: { tag: { type: 'string' }, 'dry-run': { type: 'boolean' }, commit: { type: 'boolean' } },
+    options: {
+      tag: { type: 'string' },
+      'dry-run': { type: 'boolean' },
+      commit: { type: 'boolean' },
+      snapshot: { type: 'boolean' },
+      docker: { type: 'boolean' },
+    },
   });
   const dryRun = values['dry-run'] ?? false;
   if (dryRun && values.commit) {
@@ -104,22 +112,40 @@ if (import.meta.main) {
   for (const [major, tag] of changes) pins[major] = tag;
   writeFileSync(pinFile, `${JSON.stringify(pins, null, 2)}\n`);
 
+  const restore = () => {
+    writeFileSync(pinFile, original);
+    if (values.snapshot) {
+      run('git', ['reset', '--quiet', '--', 'catalog']);
+      run('git', ['checkout', 'HEAD', '--', 'catalog']);
+      run('git', ['clean', '-d', '--force', '--quiet', '--', 'catalog']);
+    }
+  };
   try {
     run('npm', ['run', 'sync', ...majors.map(String)]);
     run('npm', ['run', 'smoke', '--', '--typo3', majors.join(',')]);
+    if (values.snapshot) {
+      for (const major of majors)
+        run('npm', ['run', 'snapshot', '--', String(major), ...(values.docker ? ['--docker'] : [])]);
+    }
   } catch (error) {
-    writeFileSync(pinFile, original);
-    console.error(`\nSync failed, pin restored: ${(error as Error).message}`);
+    restore();
+    console.error(`\nSync failed, pin and catalog restored: ${(error as Error).message}`);
     process.exit(1);
   }
 
   run('git', ['--no-pager', 'diff', '--', 'typo3-versions.json']);
+  if (values.snapshot) {
+    run('git', ['add', '--intent-to-add', '--', 'catalog']);
+    run('git', ['--no-pager', 'diff', '--stat', '--', 'catalog']);
+  }
   if (dryRun) {
-    writeFileSync(pinFile, original);
+    restore();
     const tags = majors.map((major) => changes.get(major)).join(', ');
     console.log(`\nDry run: pin restored. dist/typo3 still holds ${tags}; \`npm run sync\` rebuilds the pinned tags.`);
   } else if (values.commit) {
     const versions = majors.map((major) => changes.get(major)?.replace(/^v/, '')).join(', ');
-    run('git', ['commit', '--message', `chore(sync): pin TYPO3 ${versions}`, '--', 'typo3-versions.json']);
+    const paths = ['typo3-versions.json', ...(values.snapshot ? ['catalog'] : [])];
+    run('git', ['add', '--all', '--', ...paths]);
+    run('git', ['commit', '--message', `chore(sync): pin TYPO3 ${versions}`, '--', ...paths]);
   }
 }

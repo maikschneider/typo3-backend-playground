@@ -1,0 +1,108 @@
+name: Snapshot
+
+# Records real TYPO3 into catalog/vNN (PLAN.md 5.1): boots the pinned version with styleguide and the contract
+# fixture (snapshot/), crawls it and normalizes the recordings. Logic: snapshot/run.ts (runs locally too, with
+# --docker instead of PHP on the host).
+#
+# Every run compares the recording with the committed catalog and fails on a difference (G4: a fixed pin must
+# give a byte-identical catalog); the recording is uploaded as an artifact for review. A manual run on main with
+# `commit` checked commits the recording instead, as github-actions[bot] (catalog/ is bot-owned, PLAN.md 1.3).
+# Pin changes record the catalog inside sync.yml, in the same commit as the pin.
+
+on:
+  schedule:
+    - cron: "41 3 * * 1"
+  pull_request:
+    paths:
+      - "snapshot/**"
+      - ".github/workflows/snapshot.yml"
+  workflow_dispatch:
+    inputs:
+      commit:
+        description: "Commit the recorded catalog to main instead of failing on a difference"
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: snapshot-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  record:
+    name: Record TYPO3 ${{ matrix.typo3 }}
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        typo3: [13, 14]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 24
+          cache: npm
+      - uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # 2.40.0
+        with:
+          php-version: "8.3"
+          extensions: intl, pdo_sqlite, gd, zip
+          tools: composer
+          coverage: none
+      - run: npm ci
+      - run: npm run chromium -- --with-deps
+      - run: npm run snapshot -- ${{ matrix.typo3 }}
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: catalog-v${{ matrix.typo3 }}
+          path: catalog/v${{ matrix.typo3 }}
+          if-no-files-found: ignore
+      - name: Compare with the committed catalog
+        if: ${{ !inputs.commit }}
+        run: |
+          git add --intent-to-add catalog
+          git diff --stat --exit-code -- catalog/v${{ matrix.typo3 }}
+
+  commit:
+    name: Commit catalog
+    needs: record
+    if: github.event_name == 'workflow_dispatch' && inputs.commit && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    env:
+      GIT_AUTHOR_NAME: github-actions[bot]
+      GIT_AUTHOR_EMAIL: 41898282+github-actions[bot]@users.noreply.github.com
+      GIT_COMMITTER_NAME: github-actions[bot]
+      GIT_COMMITTER_EMAIL: 41898282+github-actions[bot]@users.noreply.github.com
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          # The push step needs the token.
+          persist-credentials: true
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          path: ${{ runner.temp }}/catalog
+      - name: Replace the catalog
+        env:
+          RECORDED: ${{ runner.temp }}/catalog
+        run: |
+          for major in 13 14; do
+            git rm -r -q --ignore-unmatch "catalog/v$major"
+            mkdir -p catalog
+            cp -r "$RECORDED/catalog-v$major" "catalog/v$major"
+          done
+          git add catalog
+      - name: Commit and push
+        run: |
+          if git diff --cached --quiet; then
+            echo "Catalog unchanged"
+            exit 0
+          fi
+          git commit -m "chore(snapshot): record TYPO3 catalog"
+          git pull --rebase origin main
+          git push origin HEAD:main

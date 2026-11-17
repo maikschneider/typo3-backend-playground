@@ -89,9 +89,27 @@ export function gate(cwd = packageRoot): Decision {
   return d4(lastTag, commitsSince(lastTag, cwd));
 }
 
+/** PLAN.md 1.3: a release ships the catalog recorded from the pinned versions only. */
+export function catalogMismatches(pins: Record<string, string>, root = packageRoot): string[] {
+  return Object.entries(pins).flatMap(([major, pin]) => {
+    const file = join(root, 'catalog', `v${major}`, 'index.json');
+    let recorded: string | null = null;
+    try {
+      recorded = (JSON.parse(readFileSync(file, 'utf8')) as { typo3?: string }).typo3 ?? null;
+    } catch {
+      // reported below
+    }
+    return recorded === pin.replace(/^v/, '')
+      ? []
+      : [`catalog/v${major} holds ${recorded ?? 'nothing'}, the pin is ${pin}: run \`npm run snapshot -- ${major}\``];
+  });
+}
+
 /** `package.json#typo3`: the TYPO3 version per major, read from the synced assets that get packed. */
 function typo3Versions(): Record<string, string> {
   const pins = JSON.parse(readFileSync(join(packageRoot, 'typo3-versions.json'), 'utf8')) as Record<string, string>;
+  const mismatches = catalogMismatches(pins);
+  if (mismatches.length > 0) throw new Error(mismatches.join('\n'));
   const versions: Record<string, string> = {};
   for (const [key, pin] of Object.entries(pins)) {
     const major = Number(key);
