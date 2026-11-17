@@ -1,5 +1,5 @@
 import type { Major } from '../src/paths.ts';
-import { type ElementNode, type HtmlNode, parseHtml, serializeHtml } from './html.ts';
+import { type ElementNode, find, findAll, type HtmlNode, hasClass, parseHtml, serializeHtml } from './html.ts';
 
 /**
  * Normalizer of the snapshot job (PLAN.md 5.1 step 6): makes recordings independent of the run (tokens,
@@ -105,4 +105,28 @@ export function normalizeUniqueIds(text: string, from: Date, to: Date): string {
 /** Parse, normalize and serialize an HTML fragment in canonical form. */
 export function normalizeHtml(html: string, context: NormalizeContext): string {
   return serializeHtml(normalizeNodes(parseHtml(html), context));
+}
+
+/** Placeholder for values that depend on the machine running the instance, not on the TYPO3 version. */
+export const hostValue = '{host}';
+
+const hostInformation = /^icon-information-(?:webserver|php-version|database|os-)/;
+
+/** Web server, PHP, database and OS of the system information toolbar item. */
+export function normalizeSystemInformation(nodes: HtmlNode[]): HtmlNode[] {
+  for (const row of findAll(nodes, (node) => node.name === 'tr')) {
+    const title = find(row.children, (node) => node.attributes.get('data-type') === 'title');
+    const icon = title && find(title.children, (node) => hasClass(node, 't3js-icon'));
+    if (!icon || !(icon.attributes.get('class') ?? '').split(' ').some((name) => hostInformation.test(name))) continue;
+    const value = find(row.children, (node) => node.attributes.get('data-type') === 'value');
+    if (value) value.children = [{ type: 'text', value: hostValue }];
+  }
+  return nodes;
+}
+
+/** `cache.iconCacheIdentifier` hashes the project path (`PackageDependentCacheIdentifier`). */
+export function normalizeSettings(settings: Record<string, unknown>): Record<string, unknown> {
+  const cache = settings.cache as Record<string, unknown> | undefined;
+  if (cache?.iconCacheIdentifier !== undefined) cache.iconCacheIdentifier = hostValue;
+  return settings;
 }

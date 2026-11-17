@@ -1,7 +1,15 @@
 import type { APIRequestContext, Page } from 'playwright-core';
 import { launchChromium } from '../src/cli/browser.ts';
 import { type ElementNode, find, findAll, type HtmlNode, hasClass, parseHtml, serializeHtml } from './html.ts';
-import { type NormalizeContext, normalizeJson, normalizeNodes, normalizeString, stringifyJson } from './normalize.ts';
+import {
+  type NormalizeContext,
+  normalizeJson,
+  normalizeNodes,
+  normalizeSettings,
+  normalizeString,
+  normalizeSystemInformation,
+  stringifyJson,
+} from './normalize.ts';
 
 /**
  * Crawler of the snapshot job (PLAN.md 5.1 step 5): logs in to the snapshot instance and records the backend
@@ -146,8 +154,8 @@ async function get(
   return response.text();
 }
 
-function settings(target: Pick<Page, 'evaluate'>): Promise<unknown> {
-  return target.evaluate('JSON.parse(JSON.stringify(TYPO3.settings))');
+async function settings(target: Pick<Page, 'evaluate'>): Promise<unknown> {
+  return normalizeSettings(await target.evaluate('JSON.parse(JSON.stringify(TYPO3.settings))'));
 }
 
 /**
@@ -168,7 +176,7 @@ function documentHtml(nodes: HtmlNode[], context: NormalizeContext): string {
     const text = script.children[0];
     if (text?.type === 'text') text.value = normalizeString(text.value, context);
   }
-  return serializeHtml(normalizeNodes([html], context));
+  return serializeHtml(normalizeNodes(normalizeSystemInformation([html]), context));
 }
 
 function bodyHtml(nodes: HtmlNode[], context: NormalizeContext): string {

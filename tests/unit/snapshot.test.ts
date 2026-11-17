@@ -1,7 +1,14 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import { parseHtml, serializeHtml } from '../../snapshot/html.ts';
-import { normalizeHtml, normalizeJson, normalizeString, normalizeUniqueIds } from '../../snapshot/normalize.ts';
+import {
+  normalizeHtml,
+  normalizeJson,
+  normalizeSettings,
+  normalizeString,
+  normalizeSystemInformation,
+  normalizeUniqueIds,
+} from '../../snapshot/normalize.ts';
 
 const context = { major: 14 as const, assets: { '0123456789abcdef0123456789abcdef': 'backend' }, ownExtensions: [] };
 
@@ -58,5 +65,29 @@ describe('snapshot: normalizer', () => {
       ),
       'id="auniqid0001" for="auniqid0001" x="uniqid0002" y="5afbd96696a0b"',
     );
+  });
+});
+
+describe('snapshot: host-dependent values', () => {
+  const row = (icon: string, value: string) =>
+    `<tr><th data-type="title"><span class="t3js-icon icon ${icon}"></span> Title</th><td data-type="value">${value}</td></tr>`;
+
+  it('replaces web server, PHP, database and OS of the system information, keeps the TYPO3 values', () => {
+    const nodes = parseHtml(
+      `<table>${row('icon-information-typo3-version', '14.3.11')}${row('icon-information-webserver', 'PHP/8.3.36 (Development Server)')}${row('icon-information-php-version', '8.3.36')}${row('icon-information-database', 'SQLite 3.46.1')}${row('icon-information-application-context', 'Production')}${row('icon-information-os-linux', 'Linux 6.12.113+deb13-amd64')}</table>`,
+    );
+    const values = serializeHtml(normalizeSystemInformation(nodes))
+      .split('\n')
+      .filter((line) => !line.trim().startsWith('<'))
+      .map((line) => line.trim())
+      .filter((line) => line !== '' && line !== 'Title');
+    assert.deepEqual(values, ['14.3.11', '{host}', '{host}', '{host}', 'Production', '{host}']);
+  });
+
+  it('replaces the icon cache identifier, which hashes the project path', () => {
+    assert.deepEqual(normalizeSettings({ cache: { iconCacheIdentifier: '7e255e5a' }, ajaxUrls: {} }), {
+      cache: { iconCacheIdentifier: '{host}' },
+      ajaxUrls: {},
+    });
   });
 });
