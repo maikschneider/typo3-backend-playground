@@ -4,13 +4,13 @@
 
 **Prototype TYPO3 13 and 14 backend modules with the real core CSS and JavaScript, without PHP.** When the prototype works, its extension folder goes into TYPO3 unchanged.
 
-**Live demo:** not online yet. The website with the demo is built by [`pages.yml`](.github/workflows/pages.yml); hosting is still open.
+**Live demo:** not online yet. The website with the demo is built by [`pages.yml`](https://github.com/maikschneider/typo3-backend-playground/blob/main/.github/workflows/pages.yml); hosting is still open.
 
 | TYPO3 14 | TYPO3 13 |
 |---|---|
 | ![A multi-step wizard in the TYPO3 14 backend, rendered by the playground](docs/assets/hero-wizard-v14.png) | ![The same wizard in the TYPO3 13 backend](docs/assets/hero-wizard-v13.png) |
 
-> **Status: pre-release.** Not on npm yet. Design and roadmap: [PLAN.md](PLAN.md).
+> **Status: pre-release.** Not on npm yet. Design and roadmap: [PLAN.md](https://github.com/maikschneider/typo3-backend-playground/blob/main/PLAN.md).
 
 ## Who it's for
 
@@ -38,7 +38,7 @@ tbp shot web_demo --click '#open-wizard' --wait '.modal-multi-step-wizard' --typ
 tbp port-check                          # does packages/demo run unchanged in TYPO3?
 ```
 
-`tbp --help` lists every command and option. A project holds the extension in `packages/<ext_key>/`, laid out as it will ship, and sample data and AJAX mocks in `playground/`. Recipes for `tbp new`: `wizard`, `module`, `ajax-action` and `lit-element`, each with a `PORTING.md`.
+In a project that installs the package locally (`npm install typo3-backend-playground`), run it as `npx tbp`. `tbp --help` lists every command and option. A project holds the extension in `packages/<ext_key>/`, laid out as it will ship, and sample data and AJAX mocks in `playground/`. Recipes for `tbp new`: `wizard`, `module`, `ajax-action` and `lit-element`, each with a `PORTING.md`.
 
 ## Use cases
 
@@ -50,7 +50,7 @@ tbp port-check                          # does packages/demo run unchanged in TY
 
 ### Modals and wizards
 
-Core `Modal` and `MultiStepWizard`, opened in the top frame as in the real backend. `--recipe wizard` goes from the module to a wizard, an AJAX save and a notification; `--recipe module` creates and deletes through modals.
+Core `Modal` and `MultiStepWizard`, opened in the top frame as in the real backend. `--recipe wizard` goes from the module to a wizard, an AJAX save and a notification; `--recipe module` creates and deletes through modals. For a wizard with real form fields (text, date, select, switch), start from [`examples/showcase`](examples/showcase). `tbp shot --fill '<selector>=<value>' --check <selector>` screenshots validated form states.
 
 ![A modal form over the module recipe in TYPO3 13](docs/assets/modal-v13.png)
 
@@ -102,18 +102,20 @@ Core `Modal` and `MultiStepWizard`, opened in the top frame as in the real backe
 | Patch updates | sync bot | sync bot |
 | Theme, font | `auto`, Source Sans | `fresh`, Open Sans |
 | Module parent `web` | Web | alias of Content |
+| Oldest supported tag | 13.4.20 | 14.0.0 |
+| Dark mode | yes | yes |
 
-The project `AGENTS.md` has the full version matrix.
+`"colorScheme": "dark"` (or `light`, default `auto`) in `playground.json` switches the color scheme; `tbp shot --color-scheme light,dark` takes one screenshot per scheme. The project `AGENTS.md` has the full version matrix.
 
 ## Limits
 
 - No PHP at runtime: controllers are stubs, data is sample data, and there is no login or persistence. Core modules show placeholders; live search, context menus and drag and drop are disabled.
 - FormEngine (record edit forms) comes after 1.0.
-- TYPO3 15 support is open.
+- TYPO3 15 support is open: core main removed `MultiStepWizard` (see PLAN.md, "v15 readiness").
 
 ## Documentation
 
-- [AGENTS.md](AGENTS.md): the rules for writing prototypes, also written into every project.
+- [Project guide](recipes/_project/guide.md): the rules for writing prototypes; `tbp new` writes it into every project as `AGENTS.md`.
 - [Companion skill](skills/typo3-backend-playground/SKILL.md) for coding agents.
 - [docs/maintaining.md](docs/maintaining.md): toolchain, TYPO3 sync, snapshot and catalog, port test, website, publishing.
 - [CHANGELOG.md](CHANGELOG.md)

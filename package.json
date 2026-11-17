@@ -23,7 +23,9 @@
     "examples",
     "catalog",
     "skills",
-    "AGENTS.md",
+    "docs/assets",
+    "docs/maintaining.md",
+    "docs/port-trial.md",
     "CHANGELOG.md"
   ],
   "scripts": {
