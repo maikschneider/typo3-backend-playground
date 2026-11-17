@@ -139,6 +139,17 @@ describe('port-check', () => {
     {
       rule: 'labels',
       seed: (dir) =>
+        edit(dir, page, (text) =>
+          text.replace(
+            '"buttons": [',
+            '"buttons": [{"type": "dropdown", "label": "x", "icon": "actions-menu", "items": [{"type": "item", "label": "LLL:EXT:pc_demo/Resources/Private/Language/locallang.xlf:item.missing"}]},',
+          ),
+        ),
+      match: /docHeader\.buttons\[0\]\.items\[0\]\.label: label .*item\.missing not found/,
+    },
+    {
+      rule: 'labels',
+      seed: (dir) =>
         edit(dir, `${ext}/Configuration/Backend/Modules.php`, (text) =>
           text.replace('locallang_mod.xlf', 'locallang_gone.xlf'),
         ),

@@ -1,6 +1,6 @@
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { type Major, typo3Dir } from '../paths.ts';
+import { type Major, packageRoot, typo3Dir } from '../paths.ts';
 import type { DocHeaderContext, DocHeaderData, ModuleLayoutParts } from '../shell/types.ts';
 import * as shell13 from '../shell/v13.ts';
 import * as shell14 from '../shell/v14.ts';
@@ -20,7 +20,7 @@ export interface Adapter {
   /** The docheader parts core adds without the controller asking for them. */
   docHeaderDefaults(context: DocHeaderContext): DocHeaderData;
   moduleLayout(parts: ModuleLayoutParts): string;
-  /** Hand-written `TYPO3.settings` base (the spike's set) until phase 3 records the real one. */
+  /** `TYPO3.settings` of a module page, recorded from real TYPO3 (see `recordedSettings()`). */
   settings(ajaxUrls: Record<string, string>): Record<string, unknown>;
 }
 
@@ -30,6 +30,35 @@ export function loadManifest(major: Major): Manifest {
     throw new Error(`TYPO3 ${major} assets are missing (${file}). Run: npm run sync ${major}`);
   }
   return JSON.parse(readFileSync(file, 'utf8')) as Manifest;
+}
+
+/** A recording of the snapshot job (PLAN.md 5), e.g. `module/settings.json`. */
+export function catalogFile(major: Major, file: string): string {
+  const path = join(packageRoot, 'catalog', `v${major}`, file);
+  if (!existsSync(path)) {
+    throw new Error(
+      `catalog/v${major}/${file} is missing; the snapshot job records it (node snapshot/run.ts ${major})`,
+    );
+  }
+  return readFileSync(path, 'utf8');
+}
+
+/** Path below `/<major>/typo3/ajax` of the core AJAX routes; the server answers `icons` and `usersettings_process`. */
+export const coreAjaxPrefix = '/_core/';
+
+/**
+ * The module frame settings the snapshot job recorded in real TYPO3. Core AJAX routes keep their identifiers
+ * but point to the playground (`/<major>/typo3/ajax/_core/<identifier>`); the prototype's routes are added.
+ */
+export function recordedSettings(major: Major, ajaxUrls: Record<string, string>): Record<string, unknown> {
+  const settings = JSON.parse(catalogFile(major, 'module/settings.json')) as Record<string, unknown> & {
+    ajaxUrls?: Record<string, string>;
+  };
+  const core = Object.keys(settings.ajaxUrls ?? {}).map((identifier) => [
+    identifier,
+    `/${major}/typo3/ajax${coreAjaxPrefix}${identifier}`,
+  ]);
+  return { ...settings, ajaxUrls: { ...Object.fromEntries(core), ...ajaxUrls } };
 }
 
 /**
@@ -48,11 +77,10 @@ export function adapterFor(major: Major): Adapter {
     htmlAttributes: () => shell.htmlAttributes,
     docHeaderDefaults: (context) => shell.docHeaderDefaults(context),
     moduleLayout: (parts) => shell.moduleLayout(parts),
+    // Core keys its localStorage icon cache by this; the recording holds `{host}` for both majors on one origin.
     settings: (ajaxUrls) => ({
-      ajaxUrls,
+      ...recordedSettings(major, ajaxUrls),
       cache: { iconCacheIdentifier: `tbp-${manifest.typo3}` },
-      Persistent: { uc: {} },
-      DateConfiguration: {},
     }),
   };
 }

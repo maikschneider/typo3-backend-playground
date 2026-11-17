@@ -1,0 +1,49 @@
+<h2>
+  Severity
+</h2>
+<div class="styleguide-example">
+  <div class="styleguide-example-content">
+    <div class="example example--checkered" id="codeuniqid0001-example">
+      <typo3-backend-progress-bar label="default" max="10" value="5">
+      </typo3-backend-progress-bar>
+      <br>
+      <typo3-backend-progress-bar label="info" max="10" severity="-1" value="5">
+      </typo3-backend-progress-bar>
+      <br>
+      <typo3-backend-progress-bar label="ok" max="10" severity="0" value="5">
+      </typo3-backend-progress-bar>
+      <br>
+      <typo3-backend-progress-bar label="warning" max="10" severity="1" value="5">
+      </typo3-backend-progress-bar>
+      <br>
+      <typo3-backend-progress-bar label="error" max="10" severity="2" value="5">
+      </typo3-backend-progress-bar>
+    </div>
+  </div>
+  <div class="styleguide-example-code">
+    <div class="example example--code">
+      <div class="styleguide-example-code-header">
+        <typo3-copy-to-clipboard class="btn btn-sm btn-default styleguide-example-code-copy" text="/ severity=&quot;-1&quot; severity=&quot;0&quot; severity=&quot;1&quot; severity=&quot;2&quot;" title="Copy code to clipboard">
+          <span aria-hidden="true" class="t3js-icon icon icon-size-small icon-state-default icon-actions-clipboard" data-identifier="actions-clipboard">
+            <span class="icon-markup">
+              <svg class="icon-color">
+                <use xlink:href="/_t3/14/public/core/Icons/T3Icons/sprites/actions.svg#actions-clipboard">
+                </use>
+              </svg>
+            </span>
+          </span>
+          Copy
+        </typo3-copy-to-clipboard>
+      </div>
+      <typo3-t3editor-codemirror mode="{&quot;name&quot;:&quot;@codemirror/lang-html&quot;,&quot;exportName&quot;:&quot;html&quot;,&quot;flags&quot;:2,&quot;items&quot;:[{&quot;type&quot;:&quot;invoke&quot;,&quot;method&quot;:null,&quot;args&quot;:[]}]}" readonly="readonly">
+        <textarea rows="5" wrap="off">
+/
+severity="-1"
+severity="0"
+severity="1"
+severity="2"
+        </textarea>
+      </typo3-t3editor-codemirror>
+    </div>
+  </div>
+</div>

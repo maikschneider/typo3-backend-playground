@@ -2,7 +2,7 @@
 
 Prototype TYPO3 13 and 14 backend UIs (modules, modals, wizards) with the real compiled core CSS and JavaScript, without PHP at runtime. Prototype files are laid out like an extension, so they copy into a TYPO3 extension unchanged.
 
-> **Status: pre-release.** The package is not published yet. Module-only mode, the `wizard`, `module` and `ajax-action` recipes, `smoke` and `port-check` work, and CI runs on every PR; the design and roadmap are in [PLAN.md](PLAN.md).
+> **Status: pre-release.** The package is not published yet. Module-only mode, the `wizard`, `module` and `ajax-action` recipes, `smoke`, `port-check` and the recorded catalog work, and CI runs on every PR; the design and roadmap are in [PLAN.md](PLAN.md).
 
 ## Quick start (from a checkout)
 
@@ -18,7 +18,10 @@ cd demo
 tbp serve                               # http://127.0.0.1:8080/14/typo3/module/web/demo
 tbp shot web_demo --click '#open-wizard' --wait '.modal-multi-step-wizard' --typo3 13,14
 tbp port-check                          # does packages/demo run unchanged in TYPO3?
+tbp catalog modal size                  # markup recorded in real TYPO3; --show <id> prints one fragment
 ```
+
+`tbp catalog` searches what the snapshot job recorded in real TYPO3 13 and 14 (`catalog/v13`, `v14`): every section of the styleguide components module, the backend frame with its settings, module menu and page tree, and the contract fixture module. It needs no project.
 
 Recipes: `wizard` (modal → multi-step wizard → AJAX save → notification), `module` (docheader buttons, flash messages, a table, create and delete through modals and AJAX) and `ajax-action` (a button per row → `AjaxRequest` with a spinner → success or warning notification). `tbp smoke` checks the bundled core assets of both TYPO3 versions; it needs no project.
 
@@ -38,7 +41,15 @@ CI (`.github/workflows/ci.yml`) runs the same npm scripts: `check:static`, `test
 
 `npm run sync <major>…` clones the tag pinned in `typo3-versions.json` sparsely into `.cache/` and builds `dist/typo3/v<major>`, including `THIRD-PARTY-NOTICES.md`; `--ref <tag|branch>` builds another tag or branch into that major's slot without touching the pin, and `--source <checkout>` uses an existing TYPO3 checkout at that ref instead (both: one major per call). The sync fails if a bundled library has a license outside the allow-list in `src/sync/config.ts` (gate G7).
 
-`npm run sync:bot` is what `sync.yml` runs daily: it pins the newest patch tag of every major (or `--tag vX.Y.Z`), syncs, runs smoke and, with `--commit`, commits the pin; on a failure it restores the pin. `npm run sync:bot -- --tag v14.3.10 --dry-run` tests a tag, older ones included, shows the pin diff and restores the pin (`npm run sync 14` rebuilds the pinned assets afterwards). Manual workflow runs are dry runs unless `dry-run` is unchecked on `main`. `sync:bot` never publishes; the gated publish path of `sync.yml` is under "Publishing". Pushing the bot commit to `main` needs `contents: write` for `GITHUB_TOKEN`; if branch protection blocks it, the push step fails.
+`npm run sync:bot` is what `sync.yml` runs daily: it pins the newest patch tag of every major (or `--tag vX.Y.Z`), syncs, runs smoke, with `--snapshot` records the changed majors into `catalog/` (add `--docker` locally) and, with `--commit`, commits pin and catalog; on a failure it restores both. `npm run sync:bot -- --tag v14.3.10 --dry-run` tests a tag, older ones included, shows the pin diff and restores the pin (`npm run sync 14` rebuilds the pinned assets afterwards). Manual workflow runs are dry runs unless `dry-run` is unchecked on `main`. `sync:bot` never publishes; the gated publish path of `sync.yml` is under "Publishing". Pushing the bot commit to `main` needs `contents: write` for `GITHUB_TOKEN`; if branch protection blocks it, the push step fails.
+
+### Snapshot and catalog
+
+`catalog/` is written by the snapshot job only (PLAN.md 5): `npm run snapshot -- <13|14>` installs the pinned TYPO3 version with styleguide and the contract fixture `snapshot/fixture` (Composer, SQLite, `php -S`), logs in with Playwright, records and normalizes into `catalog/v<major>`. Without PHP on the host add `--docker`: PHP and Composer then run in a throwaway `ddev/ddev-webserver` container (`probe-snapshot-<major>`, removed afterwards). `--verify` compares with the committed catalog instead of writing it. A run takes about 50 s per version with a warm Composer cache; two runs give a byte-identical catalog.
+
+`snapshot/fixture` is a playground project and an installable extension at the same time: its controller adds one docheader button of every supported type, flash messages of every severity and icon samples, and `playground/pages/web_tbpfixture.json` describes the same page. The contract tests (`tests/contract`, part of `npm test`) render the page JSON and compare it with the recording, per TYPO3 version.
+
+`snapshot.yml` runs the job weekly and on PRs that change `snapshot/`, fails on any difference to the committed catalog and uploads the recording as an artifact; a manual run on `main` with `commit` checked commits it as the bot. `sync.yml` records changed majors into the pin commit (`sync:bot --snapshot`), and a release refuses a catalog that wasn't recorded from the pinned versions.
 
 `npm run g10 -- <typo3-checkout>…` evaluates every core `JavaScriptModules.php`, `Backend/Modules.php` and `Backend/AjaxRoutes.php` of a TYPO3 monorepo checkout with the PHP config evaluator.
 

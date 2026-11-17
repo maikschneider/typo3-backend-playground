@@ -11,8 +11,24 @@ import {
   mergeImportMaps,
   resolveExtPath,
 } from '../project/importmap.ts';
-import { type Extension, type Module, type PageData, type Project, ProjectError } from '../project/project.ts';
-import { flashMessages, inputButton, linkButton, severities } from '../shell/components.ts';
+import {
+  type DocHeaderButtonData,
+  type Extension,
+  type Module,
+  type PageData,
+  type Project,
+  ProjectError,
+} from '../project/project.ts';
+import {
+  type DropDownItemProperties,
+  dropDownButton,
+  flashMessages,
+  fullyRenderedButton,
+  genericButton,
+  inputButton,
+  linkButton,
+  severities,
+} from '../shell/components.ts';
 import type { PlacedButton } from '../shell/types.ts';
 import { Icons } from './icons.ts';
 import { Labels } from './labels.ts';
@@ -61,12 +77,10 @@ export function importMap(context: PageContext): ImportMap {
   return mergeImportMaps(core, prototype);
 }
 
+/** The prototype's AJAX routes (`AjaxRoutes.php`); the adapter adds the core ones. */
 export async function ajaxUrls(context: PageContext): Promise<Record<string, string>> {
   const base = `/${context.major}/typo3/ajax`;
-  const urls: Record<string, string> = {
-    icons: `${base}/_core/icons`,
-    usersettings_process: `${base}/_core/usersettings_process`,
-  };
+  const urls: Record<string, string> = {};
   for (const route of await context.project.ajaxRoutes()) urls[route.identifier] = base + route.path;
   return urls;
 }
@@ -115,50 +129,131 @@ function translate(value: string, labels: Labels, where: string): string {
 
 /** The buttons of `playground/pages/<module>.json#docHeader`, validated like `ButtonBar::addButton()`. */
 export function docHeaderButtons(context: PageContext, page: PageData, file: string): PlacedButton[] {
+  const { major } = context;
+  const icon = (identifier: string) => context.icons.markup(identifier, 'small', null, 'default', null);
   return (page.docHeader?.buttons ?? []).map((button, index) => {
     const where = `${file}: docHeader.buttons[${index}]`;
-    const text = (value: unknown, key: string): string => {
+    const text = (value: unknown, key: string, at = where): string => {
       if (value === undefined) return '';
-      if (typeof value !== 'string') throw new ProjectError(`${where}.${key} must be a string`);
+      if (typeof value !== 'string') throw new ProjectError(`${at}.${key} must be a string`);
       return value;
+    };
+    const label = (value: unknown, key: string, at = where) =>
+      translate(text(value, key, at), context.labels, `${at}.${key}`);
+    const map = (value: unknown, key: string, at = where): Record<string, string> => {
+      const object = value ?? {};
+      if (typeof object !== 'object' || Array.isArray(object)) throw new ProjectError(`${at}.${key} must be an object`);
+      return Object.fromEntries(Object.entries(object).map(([name, item]) => [name, String(item)]));
+    };
+    const only14 = (key: keyof DocHeaderButtonData) => {
+      if (major < 14 && button[key] !== undefined) {
+        throw new ProjectError(`${where}.${key} doesn't exist in TYPO3 13 (core throws on the setter)`);
+      }
     };
     const position = button.position ?? 'left';
     const group = button.group ?? 1;
     if (position !== 'left' && position !== 'right') throw new ProjectError(`${where}.position must be left or right`);
     if (!Number.isInteger(group)) throw new ProjectError(`${where}.group must be an integer`);
-    const dataAttributes = button.dataAttributes ?? {};
-    if (typeof dataAttributes !== 'object' || Array.isArray(dataAttributes)) {
-      throw new ProjectError(`${where}.dataAttributes must be an object`);
-    }
-    const title = translate(text(button.title, 'title'), context.labels, `${where}.title`);
-    const icon = text(button.icon, 'icon');
-    const properties = {
-      title,
-      icon: icon === '' ? '' : context.icons.markup(icon, 'small', null, 'default', null),
-      showLabelText: button.showLabelText === true,
-      classes: text(button.classes, 'classes'),
-      dataAttributes: Object.fromEntries(Object.entries(dataAttributes).map(([name, value]) => [name, String(value)])),
-      disabled: button.disabled === true,
-    };
+    const title = label(button.title, 'title');
+    const iconIdentifier = text(button.icon, 'icon');
+    const iconMarkup = iconIdentifier === '' ? '' : icon(iconIdentifier);
+    const showLabelText = button.showLabelText === true;
+    const classes = text(button.classes, 'classes');
+    const disabled = button.disabled === true;
     let html: string;
-    if (button.type === 'link') {
-      const href = text(button.href, 'href');
-      // LinkButton::isValid(); ButtonBar::addButton() throws otherwise
-      if (href.trim() === '' || title.trim() === '' || icon === '') {
-        throw new ProjectError(`${where}: a link button needs "href", "title" and "icon" (core throws otherwise)`);
+    if (button.type === 'link' || button.type === 'input') {
+      const properties = {
+        title,
+        icon: iconMarkup,
+        showLabelText,
+        classes,
+        dataAttributes: map(button.dataAttributes, 'dataAttributes'),
+        disabled,
+      };
+      if (button.type === 'link') {
+        const href = text(button.href, 'href');
+        // LinkButton::isValid(); ButtonBar::addButton() throws otherwise
+        if (href.trim() === '' || title.trim() === '' || iconIdentifier === '') {
+          throw new ProjectError(`${where}: a link button needs "href", "title" and "icon" (core throws otherwise)`);
+        }
+        html = linkButton(major, { ...properties, href, role: text(button.role, 'role') || 'button' });
+      } else {
+        const name = text(button.name, 'name');
+        const value = text(button.value, 'value');
+        if (name.trim() === '' || value.trim() === '' || title.trim() === '' || iconIdentifier === '') {
+          throw new ProjectError(
+            `${where}: an input button needs "name", "value", "title" and "icon" (core throws otherwise)`,
+          );
+        }
+        html = inputButton({ ...properties, name, value, form: text(button.form, 'form') });
       }
-      html = linkButton(context.major, { ...properties, href, role: text(button.role, 'role') || 'button' });
-    } else if (button.type === 'input') {
-      const name = text(button.name, 'name');
-      const value = text(button.value, 'value');
-      if (name.trim() === '' || value.trim() === '' || title.trim() === '' || icon === '') {
+    } else if (button.type === 'generic') {
+      only14('disabled');
+      const buttonLabel = label(button.label, 'label');
+      if (buttonLabel.trim() === '' || iconIdentifier === '') {
+        throw new ProjectError(`${where}: a generic button needs "label" and "icon" (core throws otherwise)`);
+      }
+      html = genericButton(major, {
+        tag: text(button.tag, 'tag').trim() || 'button',
+        label: buttonLabel,
+        title: button.title === undefined ? null : title,
+        href: text(button.href, 'href'),
+        icon: iconMarkup,
+        showLabelText,
+        classes,
+        attributes: map(button.attributes, 'attributes'),
+        disabled,
+      });
+    } else if (button.type === 'dropdown') {
+      only14('showActiveLabelText');
+      const buttonLabel = label(button.label, 'label');
+      const items = (button.items ?? []).map((item, itemIndex): DropDownItemProperties => {
+        const at = `${where}.items[${itemIndex}]`;
+        if (!['item', 'radio', 'toggle', 'divider', 'header'].includes(item.type)) {
+          throw new ProjectError(`${at}.type must be item, radio, toggle, divider or header`);
+        }
+        const itemLabel = label(item.label, 'label', at);
+        // AbstractDropDownItem::isValid(); DropDownButton::addItem() throws otherwise
+        if (item.type !== 'divider' && itemLabel.trim() === '') {
+          throw new ProjectError(`${at}: a dropdown ${item.type} needs a "label" (core throws otherwise)`);
+        }
+        const itemIcon = text(item.icon, 'icon', at);
+        return {
+          type: item.type,
+          tag: text(item.tag, 'tag', at).trim() || 'a',
+          label: itemLabel,
+          title: item.title === undefined ? null : label(item.title, 'title', at),
+          href: text(item.href, 'href', at),
+          icon: itemIcon === '' ? '' : icon(itemIcon),
+          active: item.active === true,
+          attributes: map(item.attributes, 'attributes', at),
+        };
+      });
+      if (buttonLabel.trim() === '' || (!showLabelText && iconIdentifier === '') || items.length === 0) {
         throw new ProjectError(
-          `${where}: an input button needs "name", "value", "title" and "icon" (core throws otherwise)`,
+          `${where}: a dropdown button needs "label", "items" and "icon" or "showLabelText" (core throws otherwise)`,
         );
       }
-      html = inputButton({ ...properties, name, value, form: text(button.form, 'form') });
+      html = dropDownButton(
+        major,
+        {
+          label: buttonLabel,
+          title: button.title === undefined ? null : title,
+          icon: iconMarkup,
+          showLabelText,
+          showActiveLabelText: button.showActiveLabelText === true,
+          disabled,
+          items,
+        },
+        icon,
+      );
+    } else if (button.type === 'fullyRendered') {
+      const source = text(button.html, 'html');
+      if (source.trim() === '')
+        throw new ProjectError(`${where}: a fullyRendered button needs "html" (core throws otherwise)`);
+      html = fullyRenderedButton(source);
     } else {
-      throw new ProjectError(`${where}.type must be "link" or "input"`);
+      throw new ProjectError(`${where}.type must be "link", "input", "generic", "dropdown" or "fullyRendered"`);
     }
     return { position, group, html };
   });

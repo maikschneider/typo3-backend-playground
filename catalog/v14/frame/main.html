@@ -1,0 +1,942 @@
+<html data-theme="fresh" lang="en">
+  <head>
+    <meta charset="utf-8">
+    <link href="/_t3/14/public/backend/Icons/favicon.ico" rel="icon">
+    <title>
+      TYPO3 playground snapshot [TYPO3 CMS 14.3.11]
+    </title>
+    <meta content="TYPO3 CMS" name="generator">
+    <meta content="width=device-width, initial-scale=1" name="viewport">
+    <link href="/_t3/14/public/backend/Css/backend.css" media="all" rel="stylesheet">
+    <link href="/_t3/14/public/backend/Css/webfonts.css" media="all" rel="stylesheet">
+    <script type="importmap">
+{}
+    </script>
+    <script>
+/* TYPO3.settings: frame/settings.json */
+    </script>
+    <script async="async" src="/_t3/14/public/backend/JavaScript/hotkeys/negotiator.js" type="module">
+    </script>
+    <script async="async" src="/_t3/14/public/backend/JavaScript/hotkeys.js" type="module">
+    </script>
+    <script async="async" src="/_t3/14/public/backend/JavaScript/user-settings-manager.js" type="module">
+    </script>
+    <script async="async" src="/_t3/14/public/backend/JavaScript/storage/persistent.js" type="module">
+    </script>
+    <script async="async" src="/_t3/14/public/backend/JavaScript/java-script-module-import-event-handler.js" type="module">
+    </script>
+    <script async="async" src="/_t3/14/public/backend/JavaScript/Contrib/bootstrap.js" type="module">
+    </script>
+    <script async="async" src="/_t3/14/public/backend/JavaScript/dropdown.js" type="module">
+    </script>
+    <script async="async" src="/_t3/14/public/backend/JavaScript/module/router.js" type="module">
+    </script>
+    <script async="async" src="/_t3/14/public/backend/JavaScript/viewport/content-navigation.js" type="module">
+    </script>
+    <script async="async" src="/_t3/14/public/backend/JavaScript/storage/module-state-storage.js" type="module">
+    </script>
+    <script async="async" src="/_t3/14/public/backend/JavaScript/toolbar.js" type="module">
+    </script>
+    <script async="async" src="/_t3/14/public/backend/JavaScript/notification.js" type="module">
+    </script>
+    <script async="async" src="/_t3/14/public/backend/JavaScript/modal.js" type="module">
+    </script>
+    <script async="async" src="/_t3/14/public/backend/JavaScript/info-window.js" type="module">
+    </script>
+    <script async="async" src="/_t3/14/public/backend/JavaScript/context-menu.js" type="module">
+    </script>
+    <script async="async" src="/_t3/14/public/backend/JavaScript/localization.js" type="module">
+    </script>
+    <script async="async" src="/_t3/14/public/backend/JavaScript/global-event-handler.js" type="module">
+    </script>
+    <script async="async" src="/_t3/14/public/backend/JavaScript/action-dispatcher.js" type="module">
+    </script>
+    <script async="async" src="/_t3/14/public/backend/JavaScript/element/immediate-action-element.js" type="module">
+    </script>
+    <script async="async" src="/_t3/14/public/backend/JavaScript/live-search/live-search.js" type="module">
+    </script>
+    <script async="async" src="/_t3/14/public/backend/JavaScript/live-search/element/backend-search.js" type="module">
+    </script>
+    <script async="async" src="/_t3/14/public/backend/JavaScript/drag-tooltip.js" type="module">
+    </script>
+    <script async="async" src="/_t3/14/public/backend/JavaScript/element/sidebar-toggle-element.js" type="module">
+    </script>
+    <script async="async" src="/_t3/14/public/backend/JavaScript/live-search/toolbar/live-search-toolbar-item.js" type="module">
+    </script>
+    <script async="async" src="/_t3/14/public/backend/JavaScript/toolbar/clear-cache-menu.js" type="module">
+    </script>
+    <script async="async" src="/_t3/14/public/backend/JavaScript/toolbar/system-information-menu.js" type="module">
+    </script>
+    <script async="async" src="/_t3/14/public/backend/JavaScript/bookmark/toolbar/bookmark-menu-element.js" type="module">
+    </script>
+    <script async="async" src="/_t3/14/public/backend/JavaScript/switch-user.js" type="module">
+    </script>
+    <script async="async" src="/_t3/14/public/backend/JavaScript/color-scheme-switch.js" type="module">
+    </script>
+    <script async="async" src="/_t3/14/public/backend/JavaScript/module-menu.js" type="module">
+    </script>
+    <script async="async" src="/_t3/14/public/core/JavaScript/java-script-item-handler.js">
+/* [{"type":"javaScriptModuleInstruction","payload":{"name":"@typo3\/backend\/login-refresh.js","exportName":null,"flags":2,"items":[{"type":"invoke","method":"initialize","args":[{"intervalTime":28740,"requestTokenUrl":"\/14\/typo3\/login\/request-token","loginFramesetUrl":"\/14\/typo3\/login\/frame","logoutUrl":"\/14\/typo3\/logout"}]}]}},{"type":"javaScriptModuleInstruction","payload":{"name":"@typo3\/backend\/broadcast-service.js","exportName":null,"flags":2,"items":[{"type":"invoke","method":"listen","args":[]}]}},{"type":"javaScriptModuleInstruction","payload":{"name":"@typo3\/backend\/bookmark\/bookmark-store.js","exportName":null,"flags":2,"items":[{"type":"invoke","method":"initialize","args":[[],[{"id":1,"label":"Pages","type":"system","priority":1,"sorting":0,"editable":false,"selectable":true},{"id":2,"label":"Records","type":"system","priority":1,"sorting":1,"editable":false,"selectable":true},{"id":3,"label":"Files","type":"system","priority":1,"sorting":2,"editable":false,"selectable":true},{"id":4,"label":"Tools","type":"system","priority":1,"sorting":3,"editable":false,"selectable":true},{"id":5,"label":"Miscellaneous","type":"system","priority":1,"sorting":4,"editable":false,"selectable":true},{"id":0,"label":"Default","type":"system","priority":1,"sorting":100,"editable":false,"selectable":true},{"id":-100,"label":"Global: All","type":"global","priority":2,"sorting":0,"editable":false,"selectable":true},{"id":-1,"label":"Global: Pages","type":"global","priority":2,"sorting":0,"editable":false,"selectable":true},{"id":-2,"label":"Global: Records","type":"global","priority":2,"sorting":1,"editable":false,"selectable":true},{"id":-3,"label":"Global: Files","type":"global","priority":2,"sorting":2,"editable":false,"selectable":true},{"id":-4,"label":"Global: Tools","type":"global","priority":2,"sorting":3,"editable":false,"selectable":true},{"id":-5,"label":"Global: Miscellaneous","type":"global","priority":2,"sorting":4,"editable":false,"selectable":true}]]}]}},{"type":"javaScriptModuleInstruction","payload":{"name":"@typo3\/backend\/live-search\/result-types\/default-result-type.js","exportName":"registerType","flags":2,"items":[{"type":"invoke","method":null,"args":["TYPO3\\CMS\\Backend\\Search\\LiveSearch\\DatabaseRecordProvider"]}]}},{"type":"javaScriptModuleInstruction","payload":{"name":"@typo3\/backend\/live-search\/result-types\/page-result-type.js","exportName":"registerRenderer","flags":2,"items":[{"type":"invoke","method":null,"args":["TYPO3\\CMS\\Backend\\Search\\LiveSearch\\PageRecordProvider"]}]}},{"type":"javaScriptModuleInstruction","payload":{"name":"@typo3\/backend\/live-search\/result-types\/backend-module-result-type.js","exportName":"registerType","flags":2,"items":[{"type":"invoke","method":null,"args":["TYPO3\\CMS\\Backend\\Search\\LiveSearch\\BackendModuleProvider"]}]}}] */
+    </script>
+  </head>
+  <body>
+    <div class="scaffold scaffold-sidebar-expanded t3js-scaffold">
+      <div class="scaffold-state t3js-scaffold-state">
+      </div>
+      <div class="scaffold-header t3js-scaffold-header">
+        <div class="scaffold-topbar t3js-scaffold-topbar" data-topbar-identifier="topbar">
+          <div class="topbar t3js-topbar">
+            <typo3-backend-sidebar-toggle class="topbar-button topbar-button-modulemenu" label-collapse="Collapse sidebar" label-expand="Expand sidebar">
+            </typo3-backend-sidebar-toggle>
+            <div class="topbar-site-container">
+              <a class="topbar-site" href="./" target="_top" title="TYPO3 playground snapshot - 14.3.11">
+                <span class="topbar-site-logo">
+                  <img alt aria-hidden="true" height="22" src="/_t3/14/public/backend/Images/typo3_logo_orange.svg" width="22">
+                </span>
+                <span class="topbar-site-title">
+                  <span class="topbar-site-name">
+                    TYPO3 playground snapshot
+                  </span>
+                  <span class="topbar-site-version">
+                    14.3.11
+                  </span>
+                </span>
+              </a>
+            </div>
+            <button aria-label="Open/Close toolbar" class="topbar-button topbar-button-toolbar t3js-topbar-button-toolbar" title="Open/Close toolbar">
+              <span aria-hidden="true" class="t3js-icon icon icon-size-small icon-state-default icon-actions-cog" data-identifier="actions-cog">
+                <span class="icon-markup">
+                  <svg class="icon-color">
+                    <use xlink:href="/_t3/14/public/core/Icons/T3Icons/sprites/actions.svg#actions-cog">
+                    </use>
+                  </svg>
+                </span>
+              </span>
+            </button>
+            <button aria-haspopup="dialog" aria-label="Open/Close searchbar" class="topbar-button topbar-button-search t3js-topbar-button-search" title="Open/Close searchbar">
+              <span aria-hidden="true" class="t3js-icon icon icon-size-small icon-state-default icon-actions-search" data-identifier="actions-search">
+                <span class="icon-markup">
+                  <svg class="icon-color">
+                    <use xlink:href="/_t3/14/public/core/Icons/T3Icons/sprites/actions.svg#actions-search">
+                    </use>
+                  </svg>
+                </span>
+              </span>
+            </button>
+          </div>
+        </div>
+        <div class="scaffold-toolbar t3js-scaffold-toolbar" data-toolbar-identifier="toolbar">
+          <div class="toolbar">
+            <ul class="toolbar-list" data-typo3-role="typo3-module-menu">
+              <li class="toolbar-item dropdown t3js-toolbar-item-search" id="typo3-cms-backend-backend-toolbaritems-livesearchtoolbaritem">
+                <button aria-haspopup="dialog" class="toolbar-item-link t3js-topbar-button-search">
+                  <span aria-hidden="true" class="toolbar-item-icon" title="Search">
+                    <span aria-hidden="true" class="t3js-icon icon icon-size-small icon-state-default icon-actions-search" data-identifier="actions-search">
+                      <span class="icon-markup">
+                        <svg class="icon-color">
+                          <use xlink:href="/_t3/14/public/core/Icons/T3Icons/sprites/actions.svg#actions-search">
+                          </use>
+                        </svg>
+                      </span>
+                    </span>
+                  </span>
+                  <span class="toolbar-item-title">
+                    Search
+                  </span>
+                </button>
+              </li>
+              <li class="toolbar-item dropdown " id="typo3-cms-backend-backend-toolbaritems-clearcachetoolbaritem">
+                <button class="toolbar-item-link dropdown-toggle dropdown-toggle-no-chevron" data-bs-offset="0,0" data-bs-target="toolbar-menu-2" data-bs-toggle="dropdown" type="button">
+                  <span aria-hidden="true" class="toolbar-item-icon" title="Clear cache">
+                    <span aria-hidden="true" class="t3js-icon icon icon-size-small icon-state-default icon-actions-bolt" data-identifier="actions-bolt">
+                      <span class="icon-markup">
+                        <svg class="icon-color">
+                          <use xlink:href="/_t3/14/public/core/Icons/T3Icons/sprites/actions.svg#actions-bolt">
+                          </use>
+                        </svg>
+                      </span>
+                    </span>
+                  </span>
+                  <span class="toolbar-item-title">
+                    Clear cache
+                  </span>
+                </button>
+                <div class="dropdown-menu" id="toolbar-menu-2" role="menu">
+                  <p class="dropdown-headline">
+                    Clear cache
+                  </p>
+                  <ul class="dropdown-list">
+                    <li>
+                      <button aria-describedby="pages-description" class="dropdown-item t3js-toolbar-cache-flush-action" data-endpoint="/14/typo3/ajax/cache/group/pages/flush" type="button">
+                        <span class="dropdown-item-columns">
+                          <span class="dropdown-item-column dropdown-item-column-icon text-success">
+                            <span aria-hidden="true" class="t3js-icon icon icon-size-small icon-state-default icon-actions-bolt-alt" data-identifier="actions-bolt-alt">
+                              <span class="icon-markup">
+                                <svg class="icon-color">
+                                  <use xlink:href="/_t3/14/public/core/Icons/T3Icons/sprites/actions.svg#actions-bolt-alt">
+                                  </use>
+                                </svg>
+                              </span>
+                            </span>
+                          </span>
+                          <span class="dropdown-item-column dropdown-item-column-text">
+                            Flush frontend caches
+                            <br>
+                            <small aria-hidden="true" class="text-variant">
+                              Clear frontend and page-related caches.
+                            </small>
+                          </span>
+                        </span>
+                      </button>
+                      <span class="visually-hidden" id="pages-description">
+                        Clear frontend and page-related caches.
+                      </span>
+                    </li>
+                    <li>
+                      <button aria-describedby="all-description" class="dropdown-item t3js-toolbar-cache-flush-action" data-endpoint="/14/typo3/ajax/cache/group/all/flush" type="button">
+                        <span class="dropdown-item-columns">
+                          <span class="dropdown-item-column dropdown-item-column-icon text-danger">
+                            <span aria-hidden="true" class="t3js-icon icon icon-size-small icon-state-default icon-actions-bolt-alt" data-identifier="actions-bolt-alt">
+                              <span class="icon-markup">
+                                <svg class="icon-color">
+                                  <use xlink:href="/_t3/14/public/core/Icons/T3Icons/sprites/actions.svg#actions-bolt-alt">
+                                  </use>
+                                </svg>
+                              </span>
+                            </span>
+                          </span>
+                          <span class="dropdown-item-column dropdown-item-column-text">
+                            Flush all caches
+                            <br>
+                            <small aria-hidden="true" class="text-variant">
+                              Clear frontend and page-related caches, all system-related caches, including localization, extension configuration, file and opcode caches. Rebuilding these caches may take some time.
+                            </small>
+                          </span>
+                        </span>
+                      </button>
+                      <span class="visually-hidden" id="all-description">
+                        Clear frontend and page-related caches, all system-related caches, including localization, extension configuration, file and opcode caches. Rebuilding these caches may take some time.
+                      </span>
+                    </li>
+                  </ul>
+                </div>
+              </li>
+              <li class="toolbar-item dropdown " id="typo3-cms-backend-backend-toolbaritems-systeminformationtoolbaritem">
+                <button class="toolbar-item-link dropdown-toggle dropdown-toggle-no-chevron" data-bs-offset="0,0" data-bs-target="toolbar-menu-3" data-bs-toggle="dropdown" type="button">
+                  <span aria-hidden="true" class="toolbar-item-icon" title="System Information">
+                    <span aria-hidden="true" class="t3js-icon icon icon-size-small icon-state-default icon-actions-info-circle" data-identifier="actions-info-circle">
+                      <span class="icon-markup">
+                        <svg class="icon-color">
+                          <use xlink:href="/_t3/14/public/core/Icons/T3Icons/sprites/actions.svg#actions-info-circle">
+                          </use>
+                        </svg>
+                      </span>
+                    </span>
+                  </span>
+                  <span class="toolbar-item-title">
+                    System Information
+                  </span>
+                  <span class="toolbar-item-badge badge badge-pill badge-warning hidden" data-systeminformation-badge>
+                  </span>
+                </button>
+                <div class="dropdown-menu" id="toolbar-menu-3" role="menu">
+                  <span data-systeminformation-data data-systeminformation-data-count="0" data-systeminformation-data-severitybadgeclass="badge-info">
+                  </span>
+                  <p class="dropdown-headline">
+                    System Information
+                  </p>
+                  <p class="dropdown-item-text">
+                    This is a short system overview. For advanced information please head to:
+                    <a data-moduleroute-identifier="system_environment" href="#">
+                      Environment Module
+                    </a>
+                  </p>
+                  <table class="dropdown-table">
+                    <caption class="hidden">
+                      System overview
+                    </caption>
+                    <tr>
+                      <th data-type="title" scope="row">
+                        <span aria-hidden="true" class="t3js-icon icon icon-size-small icon-state-default icon-information-typo3-version" data-identifier="information-typo3-version">
+                          <span class="icon-markup">
+                            <svg class="icon-color">
+                              <use xlink:href="/_t3/14/public/core/Icons/T3Icons/sprites/information.svg#information-typo3-version">
+                              </use>
+                            </svg>
+                          </span>
+                        </span>
+                        TYPO3 Version
+                      </th>
+                      <td colspan="2" data-type="value">
+                        14.3.11
+                      </td>
+                    </tr>
+                    <tr>
+                      <th data-type="title" scope="row">
+                        <span aria-hidden="true" class="t3js-icon icon icon-size-small icon-state-default icon-actions-package" data-identifier="actions-package">
+                          <span class="icon-markup">
+                            <svg class="icon-color">
+                              <use xlink:href="/_t3/14/public/core/Icons/T3Icons/sprites/actions.svg#actions-package">
+                              </use>
+                            </svg>
+                          </span>
+                        </span>
+                        Installation Method
+                      </th>
+                      <td colspan="2" data-type="value">
+                        Composer mode
+                      </td>
+                    </tr>
+                    <tr>
+                      <th data-type="title" scope="row">
+                        <span aria-hidden="true" class="t3js-icon icon icon-size-small icon-state-default icon-information-webserver" data-identifier="information-webserver">
+                          <span class="icon-markup">
+                            <svg class="icon-color">
+                              <use xlink:href="/_t3/14/public/core/Icons/T3Icons/sprites/actions.svg#actions-server">
+                              </use>
+                            </svg>
+                          </span>
+                        </span>
+                        Web Server
+                      </th>
+                      <td colspan="2" data-type="value">
+                        {host}
+                      </td>
+                    </tr>
+                    <tr>
+                      <th data-type="title" scope="row">
+                        <span aria-hidden="true" class="t3js-icon icon icon-size-small icon-state-default icon-information-php-version" data-identifier="information-php-version">
+                          <span class="icon-markup">
+                            <svg class="icon-color">
+                              <use xlink:href="/_t3/14/public/core/Icons/T3Icons/sprites/actions.svg#actions-brand-php">
+                              </use>
+                            </svg>
+                          </span>
+                        </span>
+                        PHP Version
+                      </th>
+                      <td colspan="2" data-type="value">
+                        {host}
+                      </td>
+                    </tr>
+                    <tr>
+                      <th data-type="title" scope="row">
+                        <span aria-hidden="true" class="t3js-icon icon icon-size-small icon-state-default icon-information-database" data-identifier="information-database">
+                          <span class="icon-markup">
+                            <svg class="icon-color">
+                              <use xlink:href="/_t3/14/public/core/Icons/T3Icons/sprites/actions.svg#actions-database">
+                              </use>
+                            </svg>
+                          </span>
+                        </span>
+                        Database (Default)
+                      </th>
+                      <td colspan="2" data-type="value">
+                        {host}
+                      </td>
+                    </tr>
+                    <tr>
+                      <th data-type="title" scope="row">
+                        <span aria-hidden="true" class="t3js-icon icon icon-size-small icon-state-default icon-information-application-context" data-identifier="information-application-context">
+                          <span class="icon-markup">
+                            <svg class="icon-color">
+                              <use xlink:href="/_t3/14/public/core/Icons/T3Icons/sprites/actions.svg#actions-window-cog">
+                              </use>
+                            </svg>
+                          </span>
+                        </span>
+                        Application Context
+                      </th>
+                      <td colspan="2" data-type="value">
+                        Production
+                      </td>
+                    </tr>
+                    <tr>
+                      <th data-type="title" scope="row">
+                        <span aria-hidden="true" class="t3js-icon icon icon-size-small icon-state-default icon-information-os-linux" data-identifier="information-os-linux">
+                          <span class="icon-markup">
+                            <svg class="icon-color">
+                              <use xlink:href="/_t3/14/public/core/Icons/T3Icons/sprites/actions.svg#actions-brand-linux">
+                              </use>
+                            </svg>
+                          </span>
+                        </span>
+                        Operating System
+                      </th>
+                      <td colspan="2" data-type="value">
+                        {host}
+                      </td>
+                    </tr>
+                  </table>
+                  <hr aria-hidden="true" class="dropdown-divider">
+                  <div class="dropdown-row">
+                    <div>
+                      <span class="text-success">
+                        <span aria-hidden="true" class="t3js-icon icon icon-size-small icon-state-default icon-actions-check-circle-alt" data-identifier="actions-check-circle-alt">
+                          <span class="icon-markup">
+                            <svg class="icon-color">
+                              <use xlink:href="/_t3/14/public/core/Icons/T3Icons/sprites/actions.svg#actions-check-circle-alt">
+                              </use>
+                            </svg>
+                          </span>
+                        </span>
+                      </span>
+                    </div>
+                    <div>
+                      Your system is fully operational.
+                      <br>
+                      Have a nice day.
+                    </div>
+                  </div>
+                </div>
+              </li>
+              <li class="toolbar-item dropdown " id="typo3-cms-backend-backend-toolbaritems-bookmarktoolbaritem">
+                <button class="toolbar-item-link dropdown-toggle dropdown-toggle-no-chevron" data-bs-offset="0,0" data-bs-target="toolbar-menu-4" data-bs-toggle="dropdown" type="button">
+                  <span aria-hidden="true" class="toolbar-item-icon" title="Bookmarks">
+                    <span aria-hidden="true" class="t3js-icon icon icon-size-small icon-state-default icon-actions-bookmark" data-identifier="actions-bookmark">
+                      <span class="icon-markup">
+                        <svg class="icon-color">
+                          <use xlink:href="/_t3/14/public/core/Icons/T3Icons/sprites/actions.svg#actions-bookmark">
+                          </use>
+                        </svg>
+                      </span>
+                    </span>
+                  </span>
+                  <span class="toolbar-item-title">
+                    Bookmarks
+                  </span>
+                </button>
+                <div class="dropdown-menu" id="toolbar-menu-4" role="menu">
+                  <typo3-backend-bookmark-menu>
+                  </typo3-backend-bookmark-menu>
+                </div>
+              </li>
+              <li class="toolbar-item dropdown toolbar-item-user" id="typo3-cms-backend-backend-toolbaritems-usertoolbaritem">
+                <button class="toolbar-item-link dropdown-toggle dropdown-toggle-no-chevron" data-bs-offset="0,0" data-bs-target="toolbar-menu-5" data-bs-toggle="dropdown" type="button">
+                  <span class="toolbar-item-avatar">
+                    <span class="avatar" style="--avatar-size: 24px;">
+                      <span class="avatar-image">
+                        <img alt aria-hidden="true" height="24" loading="lazy" src="/_t3/14/public/core/Icons/T3Icons/svgs/avatar/avatar-default.svg" width="24">
+                      </span>
+                    </span>
+                  </span>
+                  <span class="toolbar-item-name" title>
+                    admin
+                  </span>
+                </button>
+                <div class="dropdown-menu" id="toolbar-menu-5" role="menu">
+                  <p class="dropdown-headline">
+                    User
+                  </p>
+                  <ul class="dropdown-list">
+                    <li>
+                      <a class="dropdown-item" data-moduleroute-identifier="user_setup" href="/14/typo3/module/user/setup" role="menuitem" title="This module allows you to customize your backend user profile. Here you can change your active system language, name and email address. You may also configure other general features in the system.">
+                        <span class="dropdown-item-columns">
+                          <span aria-hidden="true" class="dropdown-item-column dropdown-item-column-icon">
+                            <span aria-hidden="true" class="t3js-icon icon icon-size-small icon-state-default icon-module-setup" data-identifier="module-setup">
+                              <span class="icon-markup">
+                                <svg class="icon-color">
+                                  <use xlink:href="/_t3/14/public/core/Icons/T3Icons/sprites/module.svg#module-setup">
+                                  </use>
+                                </svg>
+                              </span>
+                            </span>
+                          </span>
+                          <span class="dropdown-item-column dropdown-item-column-title">
+                            User Settings
+                          </span>
+                        </span>
+                      </a>
+                    </li>
+                  </ul>
+                  <p class="dropdown-headline" id="help-dropdown-headline">
+                    Help
+                  </p>
+                  <ul class="dropdown-list">
+                    <li>
+                      <a class="dropdown-item" data-moduleroute-identifier="about" href="/14/typo3/module/help/about" role="menuitem" title="Displays the basic facts about the TYPO3 application, version and licensing terms.">
+                        <span class="dropdown-item-columns">
+                          <span aria-hidden="true" class="dropdown-item-column dropdown-item-column-icon">
+                            <span aria-hidden="true" class="t3js-icon icon icon-size-small icon-state-default icon-module-about" data-identifier="module-about">
+                              <span class="icon-markup">
+                                <svg class="icon-color">
+                                  <use xlink:href="/_t3/14/public/core/Icons/T3Icons/sprites/module.svg#module-about">
+                                  </use>
+                                </svg>
+                              </span>
+                            </span>
+                          </span>
+                          <span class="dropdown-item-column dropdown-item-column-title">
+                            About TYPO3 CMS
+                          </span>
+                        </span>
+                      </a>
+                    </li>
+                    <li>
+                      <a class="dropdown-item" href="https://docs.typo3.org/" rel="noreferrer" role="menuitem" target="_blank">
+                        <span class="dropdown-item-columns">
+                          <span aria-hidden="true" class="dropdown-item-column dropdown-item-column-icon">
+                            <span aria-hidden="true" class="t3js-icon icon icon-size-small icon-state-default icon-module-documentation" data-identifier="module-documentation">
+                              <span class="icon-markup">
+                                <svg class="icon-color">
+                                  <use xlink:href="/_t3/14/public/core/Icons/T3Icons/sprites/module.svg#module-documentation">
+                                  </use>
+                                </svg>
+                              </span>
+                            </span>
+                          </span>
+                          <span class="dropdown-item-column dropdown-item-column-title">
+                            TYPO3 Online Documentation
+                            <span class="visually-hidden">
+                              (opens in a new window)
+                            </span>
+                          </span>
+                          <span aria-hidden="true" class="t3js-icon icon icon-size-small icon-state-default icon-actions-window-open" data-identifier="actions-window-open">
+                            <span class="icon-markup">
+                              <svg class="icon-color">
+                                <use xlink:href="/_t3/14/public/core/Icons/T3Icons/sprites/actions.svg#actions-window-open">
+                                </use>
+                              </svg>
+                            </span>
+                          </span>
+                        </span>
+                      </a>
+                    </li>
+                  </ul>
+                  <hr aria-hidden="true" class="dropdown-divider">
+                  <typo3-backend-color-scheme-switch activecolorscheme="auto" colorschemes="[{&quot;label&quot;:&quot;Auto detect&quot;,&quot;value&quot;:&quot;auto&quot;,&quot;icon&quot;:&quot;actions-circle-half&quot;},{&quot;label&quot;:&quot;Light mode&quot;,&quot;value&quot;:&quot;light&quot;,&quot;icon&quot;:&quot;actions-brightness-high&quot;},{&quot;label&quot;:&quot;Dark mode&quot;,&quot;value&quot;:&quot;dark&quot;,&quot;icon&quot;:&quot;actions-moon&quot;}]" disabledlabel="Due to your current accessibility settings, the color scheme cannot be changed." togglelabel="Toggle color scheme between light and dark mode">
+                  </typo3-backend-color-scheme-switch>
+                  <hr aria-hidden="true" class="dropdown-divider">
+                  <div class="dropdown-item-text">
+                    <a class="btn btn-sm btn-default" href="/14/typo3/logout" target="_top">
+                      <span aria-hidden="true" class="t3js-icon icon icon-size-small icon-state-default icon-actions-logout" data-identifier="actions-logout">
+                        <span class="icon-markup">
+                          <svg class="icon-color">
+                            <use xlink:href="/_t3/14/public/core/Icons/T3Icons/sprites/actions.svg#actions-logout">
+                            </use>
+                          </svg>
+                        </span>
+                      </span>
+                      Logout
+                    </a>
+                  </div>
+                </div>
+              </li>
+            </ul>
+          </div>
+        </div>
+      </div>
+      <div class="scaffold-sidebar t3js-scaffold-sidebar">
+        <div class="sidebar-container">
+          <div class="sidebar-component" data-identifier="module-menu">
+            <nav aria-label="Module Menu" class="modulemenu" data-modulemenu data-modules-information="{&quot;content&quot;:{&quot;name&quot;:&quot;content&quot;,&quot;aliases&quot;:[&quot;web&quot;],&quot;component&quot;:&quot;@typo3/backend/module/iframe&quot;,&quot;navigationComponentId&quot;:&quot;@typo3/backend/tree/page-tree-element&quot;,&quot;parent&quot;:&quot;&quot;,&quot;link&quot;:&quot;&quot;},&quot;web_layout&quot;:{&quot;name&quot;:&quot;web_layout&quot;,&quot;aliases&quot;:[],&quot;component&quot;:&quot;@typo3/backend/module/iframe&quot;,&quot;navigationComponentId&quot;:&quot;@typo3/backend/tree/page-tree-element&quot;,&quot;parent&quot;:&quot;content&quot;,&quot;link&quot;:&quot;/14/typo3/module/web/layout&quot;},&quot;records&quot;:{&quot;name&quot;:&quot;records&quot;,&quot;aliases&quot;:[&quot;web_list&quot;],&quot;component&quot;:&quot;@typo3/backend/module/iframe&quot;,&quot;navigationComponentId&quot;:&quot;@typo3/backend/tree/page-tree-element&quot;,&quot;parent&quot;:&quot;content&quot;,&quot;link&quot;:&quot;/14/typo3/module/content/records&quot;},&quot;content_status&quot;:{&quot;name&quot;:&quot;content_status&quot;,&quot;aliases&quot;:[&quot;web_info&quot;],&quot;component&quot;:&quot;@typo3/backend/module/iframe&quot;,&quot;navigationComponentId&quot;:&quot;@typo3/backend/tree/page-tree-element&quot;,&quot;parent&quot;:&quot;content&quot;,&quot;link&quot;:&quot;/14/typo3/module/content/status&quot;},&quot;web_tbpfixture&quot;:{&quot;name&quot;:&quot;web_tbpfixture&quot;,&quot;aliases&quot;:[],&quot;component&quot;:&quot;@typo3/backend/module/iframe&quot;,&quot;navigationComponentId&quot;:&quot;&quot;,&quot;parent&quot;:&quot;content&quot;,&quot;link&quot;:&quot;/14/typo3/module/web/tbp-fixture&quot;},&quot;media_management&quot;:{&quot;name&quot;:&quot;media_management&quot;,&quot;aliases&quot;:[&quot;file_FilelistList&quot;,&quot;file&quot;],&quot;component&quot;:&quot;@typo3/backend/module/iframe&quot;,&quot;navigationComponentId&quot;:&quot;@typo3/backend/tree/file-storage-tree-container&quot;,&quot;parent&quot;:&quot;&quot;,&quot;link&quot;:&quot;/14/typo3/module/file/list&quot;},&quot;site&quot;:{&quot;name&quot;:&quot;site&quot;,&quot;aliases&quot;:[],&quot;component&quot;:&quot;@typo3/backend/module/iframe&quot;,&quot;navigationComponentId&quot;:&quot;&quot;,&quot;parent&quot;:&quot;&quot;,&quot;link&quot;:&quot;&quot;},&quot;site_configuration&quot;:{&quot;name&quot;:&quot;site_configuration&quot;,&quot;aliases&quot;:[],&quot;component&quot;:&quot;@typo3/backend/module/iframe&quot;,&quot;navigationComponentId&quot;:&quot;&quot;,&quot;parent&quot;:&quot;site&quot;,&quot;link&quot;:&quot;/14/typo3/module/site/configuration&quot;},&quot;link_management&quot;:{&quot;name&quot;:&quot;link_management&quot;,&quot;aliases&quot;:[],&quot;component&quot;:&quot;@typo3/backend/module/iframe&quot;,&quot;navigationComponentId&quot;:&quot;&quot;,&quot;parent&quot;:&quot;site&quot;,&quot;link&quot;:&quot;/14/typo3/module/link-management&quot;},&quot;pagetsconfig&quot;:{&quot;name&quot;:&quot;pagetsconfig&quot;,&quot;aliases&quot;:[],&quot;component&quot;:&quot;@typo3/backend/module/iframe&quot;,&quot;navigationComponentId&quot;:&quot;@typo3/backend/tree/page-tree-element&quot;,&quot;parent&quot;:&quot;site&quot;,&quot;link&quot;:&quot;/14/typo3/module/pagetsconfig&quot;},&quot;pagetsconfig_pages&quot;:{&quot;name&quot;:&quot;pagetsconfig_pages&quot;,&quot;aliases&quot;:[],&quot;component&quot;:&quot;@typo3/backend/module/iframe&quot;,&quot;navigationComponentId&quot;:&quot;@typo3/backend/tree/page-tree-element&quot;,&quot;parent&quot;:&quot;pagetsconfig&quot;,&quot;link&quot;:&quot;/14/typo3/module/pagetsconfig/records&quot;},&quot;pagetsconfig_active&quot;:{&quot;name&quot;:&quot;pagetsconfig_active&quot;,&quot;aliases&quot;:[],&quot;component&quot;:&quot;@typo3/backend/module/iframe&quot;,&quot;navigationComponentId&quot;:&quot;@typo3/backend/tree/page-tree-element&quot;,&quot;parent&quot;:&quot;pagetsconfig&quot;,&quot;link&quot;:&quot;/14/typo3/module/pagetsconfig/active&quot;},&quot;pagetsconfig_includes&quot;:{&quot;name&quot;:&quot;pagetsconfig_includes&quot;,&quot;aliases&quot;:[],&quot;component&quot;:&quot;@typo3/backend/module/iframe&quot;,&quot;navigationComponentId&quot;:&quot;@typo3/backend/tree/page-tree-element&quot;,&quot;parent&quot;:&quot;pagetsconfig&quot;,&quot;link&quot;:&quot;/14/typo3/module/pagetsconfig/includes&quot;},&quot;user&quot;:{&quot;name&quot;:&quot;user&quot;,&quot;aliases&quot;:[],&quot;component&quot;:&quot;@typo3/backend/module/iframe&quot;,&quot;navigationComponentId&quot;:&quot;&quot;,&quot;parent&quot;:&quot;&quot;,&quot;link&quot;:&quot;&quot;},&quot;user_setup&quot;:{&quot;name&quot;:&quot;user_setup&quot;,&quot;aliases&quot;:[],&quot;component&quot;:&quot;@typo3/backend/module/iframe&quot;,&quot;navigationComponentId&quot;:&quot;&quot;,&quot;parent&quot;:&quot;user&quot;,&quot;link&quot;:&quot;/14/typo3/module/user/setup&quot;},&quot;admin&quot;:{&quot;name&quot;:&quot;admin&quot;,&quot;aliases&quot;:[&quot;tools&quot;],&quot;component&quot;:&quot;@typo3/backend/module/iframe&quot;,&quot;navigationComponentId&quot;:&quot;&quot;,&quot;parent&quot;:&quot;&quot;,&quot;link&quot;:&quot;&quot;},&quot;integrations&quot;:{&quot;name&quot;:&quot;integrations&quot;,&quot;aliases&quot;:[],&quot;component&quot;:&quot;@typo3/backend/module/iframe&quot;,&quot;navigationComponentId&quot;:&quot;&quot;,&quot;parent&quot;:&quot;admin&quot;,&quot;link&quot;:&quot;/14/typo3/module/integrations&quot;},&quot;styleguide&quot;:{&quot;name&quot;:&quot;styleguide&quot;,&quot;aliases&quot;:[&quot;help_styleguide&quot;],&quot;component&quot;:&quot;@typo3/backend/module/iframe&quot;,&quot;navigationComponentId&quot;:&quot;&quot;,&quot;parent&quot;:&quot;admin&quot;,&quot;link&quot;:&quot;/14/typo3/module/styleguide&quot;},&quot;styleguide_components&quot;:{&quot;name&quot;:&quot;styleguide_components&quot;,&quot;aliases&quot;:[],&quot;component&quot;:&quot;@typo3/backend/module/iframe&quot;,&quot;navigationComponentId&quot;:&quot;&quot;,&quot;parent&quot;:&quot;styleguide&quot;,&quot;link&quot;:&quot;/14/typo3/module/styleguide/components&quot;},&quot;styleguide_styles&quot;:{&quot;name&quot;:&quot;styleguide_styles&quot;,&quot;aliases&quot;:[],&quot;component&quot;:&quot;@typo3/backend/module/iframe&quot;,&quot;navigationComponentId&quot;:&quot;&quot;,&quot;parent&quot;:&quot;styleguide&quot;,&quot;link&quot;:&quot;/14/typo3/module/styleguide/styles&quot;},&quot;styleguide_pagetrees&quot;:{&quot;name&quot;:&quot;styleguide_pagetrees&quot;,&quot;aliases&quot;:[],&quot;component&quot;:&quot;@typo3/backend/module/iframe&quot;,&quot;navigationComponentId&quot;:&quot;&quot;,&quot;parent&quot;:&quot;styleguide&quot;,&quot;link&quot;:&quot;/14/typo3/module/styleguide/manage-page-trees&quot;},&quot;system&quot;:{&quot;name&quot;:&quot;system&quot;,&quot;aliases&quot;:[],&quot;component&quot;:&quot;@typo3/backend/module/iframe&quot;,&quot;navigationComponentId&quot;:&quot;&quot;,&quot;parent&quot;:&quot;&quot;,&quot;link&quot;:&quot;&quot;},&quot;system_maintenance&quot;:{&quot;name&quot;:&quot;system_maintenance&quot;,&quot;aliases&quot;:[&quot;tools_toolsmaintenance&quot;],&quot;component&quot;:&quot;@typo3/backend/module/iframe&quot;,&quot;navigationComponentId&quot;:&quot;&quot;,&quot;parent&quot;:&quot;system&quot;,&quot;link&quot;:&quot;/14/typo3/module/system/maintenance&quot;},&quot;system_settings&quot;:{&quot;name&quot;:&quot;system_settings&quot;,&quot;aliases&quot;:[&quot;tools_toolssettings&quot;],&quot;component&quot;:&quot;@typo3/backend/module/iframe&quot;,&quot;navigationComponentId&quot;:&quot;&quot;,&quot;parent&quot;:&quot;system&quot;,&quot;link&quot;:&quot;/14/typo3/module/system/settings&quot;},&quot;system_upgrade&quot;:{&quot;name&quot;:&quot;system_upgrade&quot;,&quot;aliases&quot;:[&quot;tools_toolsupgrade&quot;],&quot;component&quot;:&quot;@typo3/backend/module/iframe&quot;,&quot;navigationComponentId&quot;:&quot;&quot;,&quot;parent&quot;:&quot;system&quot;,&quot;link&quot;:&quot;/14/typo3/module/system/upgrade&quot;},&quot;system_environment&quot;:{&quot;name&quot;:&quot;system_environment&quot;,&quot;aliases&quot;:[&quot;tools_toolsenvironment&quot;],&quot;component&quot;:&quot;@typo3/backend/module/iframe&quot;,&quot;navigationComponentId&quot;:&quot;&quot;,&quot;parent&quot;:&quot;system&quot;,&quot;link&quot;:&quot;/14/typo3/module/system/environment&quot;},&quot;extensionmanager&quot;:{&quot;name&quot;:&quot;extensionmanager&quot;,&quot;aliases&quot;:[&quot;tools_ExtensionmanagerExtensionmanager&quot;],&quot;component&quot;:&quot;@typo3/backend/module/iframe&quot;,&quot;navigationComponentId&quot;:&quot;&quot;,&quot;parent&quot;:&quot;system&quot;,&quot;link&quot;:&quot;/14/typo3/module/extensions&quot;},&quot;system_database&quot;:{&quot;name&quot;:&quot;system_database&quot;,&quot;aliases&quot;:[&quot;system_dbint&quot;],&quot;component&quot;:&quot;@typo3/backend/module/iframe&quot;,&quot;navigationComponentId&quot;:&quot;&quot;,&quot;parent&quot;:&quot;system&quot;,&quot;link&quot;:&quot;/14/typo3/module/system/database&quot;},&quot;system_database_raw&quot;:{&quot;name&quot;:&quot;system_database_raw&quot;,&quot;aliases&quot;:[],&quot;component&quot;:&quot;@typo3/backend/module/iframe&quot;,&quot;navigationComponentId&quot;:&quot;&quot;,&quot;parent&quot;:&quot;system_database&quot;,&quot;link&quot;:&quot;/14/typo3/module/system/database/raw&quot;},&quot;system_database_query&quot;:{&quot;name&quot;:&quot;system_database_query&quot;,&quot;aliases&quot;:[],&quot;component&quot;:&quot;@typo3/backend/module/iframe&quot;,&quot;navigationComponentId&quot;:&quot;&quot;,&quot;parent&quot;:&quot;system_database&quot;,&quot;link&quot;:&quot;/14/typo3/module/system/database/query&quot;},&quot;system_config&quot;:{&quot;name&quot;:&quot;system_config&quot;,&quot;aliases&quot;:[],&quot;component&quot;:&quot;@typo3/backend/module/iframe&quot;,&quot;navigationComponentId&quot;:&quot;&quot;,&quot;parent&quot;:&quot;system&quot;,&quot;link&quot;:&quot;/14/typo3/module/system/config&quot;},&quot;content_security_policy&quot;:{&quot;name&quot;:&quot;content_security_policy&quot;,&quot;aliases&quot;:[&quot;tools_csp&quot;],&quot;component&quot;:&quot;@typo3/backend/module/iframe&quot;,&quot;navigationComponentId&quot;:&quot;&quot;,&quot;parent&quot;:&quot;system&quot;,&quot;link&quot;:&quot;/14/typo3/module/content/security/policy&quot;},&quot;help&quot;:{&quot;name&quot;:&quot;help&quot;,&quot;aliases&quot;:[],&quot;component&quot;:&quot;@typo3/backend/module/iframe&quot;,&quot;navigationComponentId&quot;:&quot;&quot;,&quot;parent&quot;:&quot;&quot;,&quot;link&quot;:&quot;&quot;},&quot;about&quot;:{&quot;name&quot;:&quot;about&quot;,&quot;aliases&quot;:[&quot;help_AboutAbout&quot;],&quot;component&quot;:&quot;@typo3/backend/module/iframe&quot;,&quot;navigationComponentId&quot;:&quot;&quot;,&quot;parent&quot;:&quot;help&quot;,&quot;link&quot;:&quot;/14/typo3/module/help/about&quot;}}" data-role="modulemenu" id="modulemenu">
+              <ul aria-label="Module Menu" aria-orientation="vertical" class="modulemenu-group-container" role="menubar">
+                <li class="modulemenu-group modulemenu-group-expanded" data-modulemenu-level="1" role="presentation">
+                  <button aria-controls="modulemenu-group-content" aria-expanded="true" aria-haspopup="menu" class="modulemenu-action" data-modulemenu-collapsible="true" data-modulemenu-identifier="content" role="menuitem" tabindex="0" title="Content" type="button">
+                    <span aria-hidden="true" class="modulemenu-icon">
+                      <span aria-hidden="true" class="t3js-icon icon icon-size-medium icon-state-default icon-module-web" data-identifier="module-web">
+                        <span class="icon-markup">
+                          <svg class="icon-color">
+                            <use xlink:href="/_t3/14/public/core/Icons/T3Icons/sprites/module.svg#module-web">
+                            </use>
+                          </svg>
+                        </span>
+                      </span>
+                    </span>
+                    <span class="modulemenu-name">
+                      Content
+                    </span>
+                    <span aria-hidden="true" class="modulemenu-indicator">
+                    </span>
+                  </button>
+                  <ul aria-label="Content" aria-orientation="vertical" class="modulemenu-group-container collapse show" id="modulemenu-group-content" role="menu">
+                    <li data-modulemenu-level="2" role="presentation">
+                      <a class="modulemenu-action" data-modulemenu-collapsible="false" data-modulemenu-identifier="web_layout" data-moduleroute-identifier="web_layout" href="/14/typo3/module/web/layout" role="menuitem" tabindex="-1" title="Layout">
+                        <span aria-hidden="true" class="modulemenu-icon">
+                          <span aria-hidden="true" class="t3js-icon icon icon-size-medium icon-state-default icon-module-page" data-identifier="module-page">
+                            <span class="icon-markup">
+                              <svg class="icon-color">
+                                <use xlink:href="/_t3/14/public/core/Icons/T3Icons/sprites/module.svg#module-page">
+                                </use>
+                              </svg>
+                            </span>
+                          </span>
+                        </span>
+                        <span class="modulemenu-name">
+                          Layout
+                        </span>
+                        <span aria-hidden="true" class="modulemenu-indicator">
+                        </span>
+                      </a>
+                    </li>
+                    <li data-modulemenu-level="2" role="presentation">
+                      <a class="modulemenu-action" data-modulemenu-collapsible="false" data-modulemenu-identifier="records" data-moduleroute-identifier="records" href="/14/typo3/module/content/records" role="menuitem" tabindex="-1" title="Records">
+                        <span aria-hidden="true" class="modulemenu-icon">
+                          <span aria-hidden="true" class="t3js-icon icon icon-size-medium icon-state-default icon-module-list" data-identifier="module-list">
+                            <span class="icon-markup">
+                              <svg class="icon-color">
+                                <use xlink:href="/_t3/14/public/core/Icons/T3Icons/sprites/module.svg#module-list">
+                                </use>
+                              </svg>
+                            </span>
+                          </span>
+                        </span>
+                        <span class="modulemenu-name">
+                          Records
+                        </span>
+                        <span aria-hidden="true" class="modulemenu-indicator">
+                        </span>
+                      </a>
+                    </li>
+                    <li data-modulemenu-level="2" role="presentation">
+                      <a class="modulemenu-action" data-modulemenu-collapsible="false" data-modulemenu-identifier="web_tbpfixture" data-moduleroute-identifier="web_tbpfixture" href="/14/typo3/module/web/tbp-fixture" role="menuitem" tabindex="-1" title="Playground fixture">
+                        <span aria-hidden="true" class="modulemenu-icon">
+                          <span aria-hidden="true" class="t3js-icon icon icon-size-medium icon-state-default icon-module-tbp-fixture" data-identifier="module-tbp-fixture">
+                            <span class="icon-markup">
+                              <svg viewbox="0 0 64 64">
+                                <rect fill="#2f9e44" height="64" rx="8" width="64">
+                                </rect>
+                                <path d="M14 14h36v8H14zm0 14h36v8H14zm0 14h36v8H14z" fill="#fff">
+                                </path>
+                              </svg>
+                            </span>
+                          </span>
+                        </span>
+                        <span class="modulemenu-name">
+                          Playground fixture
+                        </span>
+                        <span aria-hidden="true" class="modulemenu-indicator">
+                        </span>
+                      </a>
+                    </li>
+                  </ul>
+                </li>
+                <li data-modulemenu-level="1" role="presentation">
+                  <a class="modulemenu-action" data-modulemenu-collapsible="false" data-modulemenu-identifier="media_management" data-moduleroute-identifier="media_management" href="/14/typo3/module/file/list" role="menuitem" tabindex="-1" title="Media">
+                    <span aria-hidden="true" class="modulemenu-icon">
+                      <span aria-hidden="true" class="t3js-icon icon icon-size-medium icon-state-default icon-module-file" data-identifier="module-file">
+                        <span class="icon-markup">
+                          <svg class="icon-color">
+                            <use xlink:href="/_t3/14/public/core/Icons/T3Icons/sprites/module.svg#module-file">
+                            </use>
+                          </svg>
+                        </span>
+                      </span>
+                    </span>
+                    <span class="modulemenu-name">
+                      Media
+                    </span>
+                    <span aria-hidden="true" class="modulemenu-indicator">
+                    </span>
+                  </a>
+                </li>
+                <li class="modulemenu-group modulemenu-group-expanded" data-modulemenu-level="1" role="presentation">
+                  <button aria-controls="modulemenu-group-site" aria-expanded="true" aria-haspopup="menu" class="modulemenu-action" data-modulemenu-collapsible="true" data-modulemenu-identifier="site" role="menuitem" tabindex="-1" title="Sites" type="button">
+                    <span aria-hidden="true" class="modulemenu-icon">
+                      <span aria-hidden="true" class="t3js-icon icon icon-size-medium icon-state-default icon-module-site" data-identifier="module-site">
+                        <span class="icon-markup">
+                          <svg class="icon-color">
+                            <use xlink:href="/_t3/14/public/core/Icons/T3Icons/sprites/module.svg#module-site">
+                            </use>
+                          </svg>
+                        </span>
+                      </span>
+                    </span>
+                    <span class="modulemenu-name">
+                      Sites
+                    </span>
+                    <span aria-hidden="true" class="modulemenu-indicator">
+                    </span>
+                  </button>
+                  <ul aria-label="Sites" aria-orientation="vertical" class="modulemenu-group-container collapse show" id="modulemenu-group-site" role="menu">
+                    <li data-modulemenu-level="2" role="presentation">
+                      <a class="modulemenu-action" data-modulemenu-collapsible="false" data-modulemenu-identifier="site_configuration" data-moduleroute-identifier="site_configuration" href="/14/typo3/module/site/configuration" role="menuitem" tabindex="-1" title="Setup">
+                        <span aria-hidden="true" class="modulemenu-icon">
+                          <span aria-hidden="true" class="t3js-icon icon icon-size-medium icon-state-default icon-module-sites" data-identifier="module-sites">
+                            <span class="icon-markup">
+                              <svg class="icon-color">
+                                <use xlink:href="/_t3/14/public/core/Icons/T3Icons/sprites/module.svg#module-sites">
+                                </use>
+                              </svg>
+                            </span>
+                          </span>
+                        </span>
+                        <span class="modulemenu-name">
+                          Setup
+                        </span>
+                        <span aria-hidden="true" class="modulemenu-indicator">
+                        </span>
+                      </a>
+                    </li>
+                    <li data-modulemenu-level="2" role="presentation">
+                      <a class="modulemenu-action" data-modulemenu-collapsible="false" data-modulemenu-identifier="pagetsconfig" data-moduleroute-identifier="pagetsconfig" href="/14/typo3/module/pagetsconfig" role="menuitem" tabindex="-1" title="Page TSconfig">
+                        <span aria-hidden="true" class="modulemenu-icon">
+                          <span aria-hidden="true" class="t3js-icon icon icon-size-medium icon-state-default icon-module-tsconfig" data-identifier="module-tsconfig">
+                            <span class="icon-markup">
+                              <svg class="icon-color">
+                                <use xlink:href="/_t3/14/public/core/Icons/T3Icons/sprites/module.svg#module-tsconfig">
+                                </use>
+                              </svg>
+                            </span>
+                          </span>
+                        </span>
+                        <span class="modulemenu-name">
+                          Page TSconfig
+                        </span>
+                        <span aria-hidden="true" class="modulemenu-indicator">
+                        </span>
+                      </a>
+                    </li>
+                  </ul>
+                </li>
+                <li class="modulemenu-group modulemenu-group-expanded" data-modulemenu-level="1" role="presentation">
+                  <button aria-controls="modulemenu-group-admin" aria-expanded="true" aria-haspopup="menu" class="modulemenu-action" data-modulemenu-collapsible="true" data-modulemenu-identifier="admin" role="menuitem" tabindex="-1" title="Administration" type="button">
+                    <span aria-hidden="true" class="modulemenu-icon">
+                      <span aria-hidden="true" class="t3js-icon icon icon-size-medium icon-state-default icon-module-tools" data-identifier="module-tools">
+                        <span class="icon-markup">
+                          <svg class="icon-color">
+                            <use xlink:href="/_t3/14/public/core/Icons/T3Icons/sprites/module.svg#module-tools">
+                            </use>
+                          </svg>
+                        </span>
+                      </span>
+                    </span>
+                    <span class="modulemenu-name">
+                      Administration
+                    </span>
+                    <span aria-hidden="true" class="modulemenu-indicator">
+                    </span>
+                  </button>
+                  <ul aria-label="Administration" aria-orientation="vertical" class="modulemenu-group-container collapse show" id="modulemenu-group-admin" role="menu">
+                    <li data-modulemenu-level="2" role="presentation">
+                      <a class="modulemenu-action" data-modulemenu-collapsible="false" data-modulemenu-identifier="styleguide" data-moduleroute-identifier="styleguide" href="/14/typo3/module/styleguide" role="menuitem" tabindex="-1" title="Styleguide">
+                        <span aria-hidden="true" class="modulemenu-icon">
+                          <span aria-hidden="true" class="t3js-icon icon icon-size-medium icon-state-default icon-module-styleguide" data-identifier="module-styleguide">
+                            <span class="icon-markup">
+                              <svg class="icon-color">
+                                <use xlink:href="/_t3/14/public/core/Icons/T3Icons/sprites/module.svg#module-styleguide">
+                                </use>
+                              </svg>
+                            </span>
+                          </span>
+                        </span>
+                        <span class="modulemenu-name">
+                          Styleguide
+                        </span>
+                        <span aria-hidden="true" class="modulemenu-indicator">
+                        </span>
+                      </a>
+                    </li>
+                  </ul>
+                </li>
+                <li class="modulemenu-group modulemenu-group-expanded" data-modulemenu-level="1" role="presentation">
+                  <button aria-controls="modulemenu-group-system" aria-expanded="true" aria-haspopup="menu" class="modulemenu-action" data-modulemenu-collapsible="true" data-modulemenu-identifier="system" role="menuitem" tabindex="-1" title="System" type="button">
+                    <span aria-hidden="true" class="modulemenu-icon">
+                      <span aria-hidden="true" class="t3js-icon icon icon-size-medium icon-state-default icon-module-system" data-identifier="module-system">
+                        <span class="icon-markup">
+                          <svg class="icon-color">
+                            <use xlink:href="/_t3/14/public/core/Icons/T3Icons/sprites/module.svg#module-system">
+                            </use>
+                          </svg>
+                        </span>
+                      </span>
+                    </span>
+                    <span class="modulemenu-name">
+                      System
+                    </span>
+                    <span aria-hidden="true" class="modulemenu-indicator">
+                    </span>
+                  </button>
+                  <ul aria-label="System" aria-orientation="vertical" class="modulemenu-group-container collapse show" id="modulemenu-group-system" role="menu">
+                    <li data-modulemenu-level="2" role="presentation">
+                      <a class="modulemenu-action" data-modulemenu-collapsible="false" data-modulemenu-identifier="system_maintenance" data-moduleroute-identifier="system_maintenance" href="/14/typo3/module/system/maintenance" role="menuitem" tabindex="-1" title="Maintenance">
+                        <span aria-hidden="true" class="modulemenu-icon">
+                          <span aria-hidden="true" class="t3js-icon icon icon-size-medium icon-state-default icon-module-install-maintenance" data-identifier="module-install-maintenance">
+                            <span class="icon-markup">
+                              <svg viewbox="0 0 64 64">
+                                <path d="m30.44 35.66 1.6-1.6-2.08-2.08-1.6 1.6c-.68.68-1.93.53-2.79-.33s-2.11-1.01-2.79-.33l-1.23 1.23.22 1.86-.82.82s-1.24-.15-1.86-.22c-2.18 2.18-4.36 4.37-6.54 6.55-.9.9-.7 2.57.44 3.72l4.16 4.16c2.28 1.9 3.72.45 3.72.45s2.18-2.18 6.54-6.55c-.07-.62-.15-1.24-.22-1.86l.82-.82 1.86.22 1.23-1.23c.68-.68.53-1.93-.33-2.79s-1.01-2.11-.33-2.79ZM51.08 12.93c-.91-.91-2.19-1.19-3.07-.66l-3.94 2.34c-1.16.69-.16 3.42-.16 3.42l-11.9 11.89L34.09 32l11.9-11.89s2.72 1 3.41-.16l2.34-3.94c.52-.88.24-2.16-.66-3.07Z" fill="var(--icon-color-accent, #ff8700)">
+                                </path>
+                                <path d="M40.2 36.2 27.8 23.8c-.52-.52-.69-1.28-.5-1.99.74-2.66.08-5.63-2.01-7.72-1.95-1.95-4.65-2.65-7.16-2.15-.78.16-1.06 1.13-.5 1.69l2.95 2.95c.39.39.39 1.02 0 1.41l-2.59 2.59a.996.996 0 0 1-1.41 0l-2.95-2.95c-.56-.56-1.54-.28-1.69.5-.51 2.51.2 5.21 2.15 7.16a7.88 7.88 0 0 0 7.72 2.01c.71-.2 1.47-.02 1.99.5l12.4 12.4c.52.52.69 1.28.5 1.99-.74 2.66-.08 5.63 2.01 7.72 1.95 1.95 4.65 2.65 7.16 2.15.78-.16 1.06-1.13.5-1.69l-2.95-2.95a.996.996 0 0 1 0-1.41l2.59-2.59a.996.996 0 0 1 1.41 0l2.95 2.95c.56.56 1.54.28 1.69-.5.51-2.51-.2-5.21-2.15-7.16a7.88 7.88 0 0 0-7.72-2.01c-.71.2-1.47.02-1.99-.5" fill="currentColor">
+                                </path>
+                              </svg>
+                            </span>
+                          </span>
+                        </span>
+                        <span class="modulemenu-name">
+                          Maintenance
+                        </span>
+                        <span aria-hidden="true" class="modulemenu-indicator">
+                        </span>
+                      </a>
+                    </li>
+                    <li data-modulemenu-level="2" role="presentation">
+                      <a class="modulemenu-action" data-modulemenu-collapsible="false" data-modulemenu-identifier="system_settings" data-moduleroute-identifier="system_settings" href="/14/typo3/module/system/settings" role="menuitem" tabindex="-1" title="Settings">
+                        <span aria-hidden="true" class="modulemenu-icon">
+                          <span aria-hidden="true" class="t3js-icon icon icon-size-medium icon-state-default icon-module-install-settings" data-identifier="module-install-settings">
+                            <span class="icon-markup">
+                              <svg viewbox="0 0 64 64">
+                                <path d="M20.48 34.95c.08.6.6 1.05 1.22 1.05h1.98v-.54c0-.17.01-.35.04-.54l-3.07-2.27c-.66-.49-.85-1.38-.43-2.08l1.73-2.91c-.34-.19-.66-.41-.95-.69-.83-.82-1.25-1.81-1.25-2.97s.42-2.15 1.25-2.97q1.245-1.23 3.06-1.23c1.815 0 2.21.41 3.05 1.23q1.26 1.23 1.26 2.97c0 .66-.15 1.26-.43 1.81l.95.39c.3-.21.62-.41.94-.6q.495-.285.99-.48l.48-3.72c.1-.8.8-1.4 1.63-1.4h2.93s-.01-.05-.02-.07l-2.3-3.87c-.31-.52-.97-.74-1.54-.51l-2.66 1.09q-.345-.24-.69-.45-.36-.21-.75-.36l-.36-2.79c-.08-.6-.6-1.05-1.22-1.05h-4.6c-.62 0-1.15.45-1.22 1.05l-.36 2.79c-.25.1-.49.22-.74.36s-.48.29-.71.45l-2.66-1.09c-.57-.23-1.23-.02-1.54.51l-2.3 3.87c-.31.52-.17 1.19.32 1.56l2.3 1.7c-.02.14-.03.28-.03.41v.81c0 .13.01.26.03.41l-2.3 1.7c-.5.37-.63 1.03-.32 1.56l2.3 3.87c.31.52.97.74 1.54.51l2.66-1.09q.345.24.69.45.36.21.75.36l.36 2.79Z" fill="var(--icon-color-accent, #ff8700)">
+                                </path>
+                                <path d="M32.93 52c-.83 0-1.53-.6-1.63-1.4l-.48-3.72c-.36-.13-.69-.29-1.01-.48s-.62-.39-.92-.6l-3.55 1.45c-.76.31-1.64.02-2.06-.67l-3.06-5.16c-.42-.7-.23-1.59.43-2.08l3.07-2.27c-.03-.19-.04-.37-.04-.54v-1.08c0-.17.01-.35.04-.54l-3.07-2.27c-.66-.49-.85-1.38-.43-2.08l3.06-5.16c.41-.7 1.3-.99 2.06-.67l3.55 1.45c.3-.21.62-.41.94-.6q.495-.285.99-.48l.48-3.72c.1-.8.8-1.4 1.63-1.4h6.13c.83 0 1.53.6 1.63 1.4l.48 3.72c.36.13.69.29 1.01.48s.62.39.92.6l3.55-1.45c.76-.31 1.64-.02 2.06.67l3.06 5.16c.42.7.23 1.59-.43 2.08l-3.07 2.27c.03.19.04.37.04.54v1.08c0 .17-.03.35-.08.54l3.07 2.27c.66.49.85 1.38.43 2.08l-3.06 5.15c-.42.7-1.3.99-2.06.67l-3.51-1.45c-.3.21-.62.41-.94.6s-.66.35-.99.48l-.48 3.72c-.1.8-.8 1.4-1.63 1.4h-6.13Zm3.15-10.4c1.59 0 2.94-.55 4.06-1.64q1.68-1.635 1.68-3.96c0-2.325-.56-2.87-1.68-3.96s-2.48-1.64-4.06-1.64-2.98.55-4.09 1.64-1.66 2.41-1.66 3.96.55 2.87 1.66 3.96 2.47 1.64 4.09 1.64" fill="currentColor">
+                                </path>
+                              </svg>
+                            </span>
+                          </span>
+                        </span>
+                        <span class="modulemenu-name">
+                          Settings
+                        </span>
+                        <span aria-hidden="true" class="modulemenu-indicator">
+                        </span>
+                      </a>
+                    </li>
+                    <li data-modulemenu-level="2" role="presentation">
+                      <a class="modulemenu-action" data-modulemenu-collapsible="false" data-modulemenu-identifier="system_upgrade" data-moduleroute-identifier="system_upgrade" href="/14/typo3/module/system/upgrade" role="menuitem" tabindex="-1" title="Upgrade">
+                        <span aria-hidden="true" class="modulemenu-icon">
+                          <span aria-hidden="true" class="t3js-icon icon icon-size-medium icon-state-default icon-module-install-upgrade" data-identifier="module-install-upgrade">
+                            <span class="icon-markup">
+                              <svg viewbox="0 0 64 64">
+                                <rect fill="var(--icon-color-accent, #ff8700)" height="6" rx="2" ry="2" width="40.18" x="11.82" y="46">
+                                </rect>
+                                <path d="M38 42H26c-1.1 0-2-.9-2-2v-8h-4c-1.83 0-3.91 0-4.64-1.77-.71-1.71.75-3.17 1.23-3.65l13.9-14c.37-.38.88-.59 1.41-.59s1.04.21 1.41.58l14.09 14c.48.48 1.94 1.94 1.23 3.65-.73 1.77-2.81 1.77-4.64 1.77h-4v8c0 1.1-.9 2-2 2Zm-10-4h8v-8c0-1.1.9-2 2-2h5.16L31.92 16.83 20.82 28H26c1.1 0 2 .9 2 2z" fill="currentColor">
+                                </path>
+                              </svg>
+                            </span>
+                          </span>
+                        </span>
+                        <span class="modulemenu-name">
+                          Upgrade
+                        </span>
+                        <span aria-hidden="true" class="modulemenu-indicator">
+                        </span>
+                      </a>
+                    </li>
+                    <li data-modulemenu-level="2" role="presentation">
+                      <a class="modulemenu-action" data-modulemenu-collapsible="false" data-modulemenu-identifier="system_environment" data-moduleroute-identifier="system_environment" href="/14/typo3/module/system/environment" role="menuitem" tabindex="-1" title="Environment">
+                        <span aria-hidden="true" class="modulemenu-icon">
+                          <span aria-hidden="true" class="t3js-icon icon icon-size-medium icon-state-default icon-module-install-environment" data-identifier="module-install-environment">
+                            <span class="icon-markup">
+                              <svg viewbox="0 0 64 64">
+                                <path d="M42 28h-2v-4h2c1.1 0 2 .9 2 2s-.9 2-2 2" fill="var(--icon-color-accent, #ff8700)">
+                                </path>
+                                <g opacity=".4">
+                                  <path d="M22 28h18v-4H22c-1.1 0-2 .9-2 2s.9 2 2 2" fill="currentColor">
+                                  </path>
+                                </g>
+                                <path d="M48 16v16H16V16zm2-4H14c-1.1 0-2 .9-2 2v20c0 1.1.9 2 2 2h36c1.1 0 2-.9 2-2V14c0-1.1-.9-2-2-2" fill="var(--icon-color-accent, #ff8700)">
+                                </path>
+                                <path d="M50 46H38c0-1.1-.9-2-2-2h-2v-8h-4v8h-2c-1.1 0-2 .9-2 2H14c-1.1 0-2 .9-2 2s.9 2 2 2h12c0 1.1.9 2 2 2h8c1.1 0 2-.9 2-2h12c1.1 0 2-.9 2-2s-.9-2-2-2" fill="currentColor">
+                                </path>
+                              </svg>
+                            </span>
+                          </span>
+                        </span>
+                        <span class="modulemenu-name">
+                          Environment
+                        </span>
+                        <span aria-hidden="true" class="modulemenu-indicator">
+                        </span>
+                      </a>
+                    </li>
+                    <li data-modulemenu-level="2" role="presentation">
+                      <a class="modulemenu-action" data-modulemenu-collapsible="false" data-modulemenu-identifier="extensionmanager" data-moduleroute-identifier="extensionmanager" href="/14/typo3/module/extensions" role="menuitem" tabindex="-1" title="Extensions">
+                        <span aria-hidden="true" class="modulemenu-icon">
+                          <span aria-hidden="true" class="t3js-icon icon icon-size-medium icon-state-default icon-module-extensionmanager" data-identifier="module-extensionmanager">
+                            <span class="icon-markup">
+                              <svg class="icon-color">
+                                <use xlink:href="/_t3/14/public/core/Icons/T3Icons/sprites/module.svg#module-extensionmanager">
+                                </use>
+                              </svg>
+                            </span>
+                          </span>
+                        </span>
+                        <span class="modulemenu-name">
+                          Extensions
+                        </span>
+                        <span aria-hidden="true" class="modulemenu-indicator">
+                        </span>
+                      </a>
+                    </li>
+                    <li data-modulemenu-level="2" role="presentation">
+                      <a class="modulemenu-action" data-modulemenu-collapsible="false" data-modulemenu-identifier="system_database" data-moduleroute-identifier="system_database" href="/14/typo3/module/system/database" role="menuitem" tabindex="-1" title="Database">
+                        <span aria-hidden="true" class="modulemenu-icon">
+                          <span aria-hidden="true" class="t3js-icon icon icon-size-medium icon-state-default icon-module-dbint" data-identifier="module-dbint">
+                            <span class="icon-markup">
+                              <svg class="icon-color">
+                                <use xlink:href="/_t3/14/public/core/Icons/T3Icons/sprites/module.svg#module-dbint">
+                                </use>
+                              </svg>
+                            </span>
+                          </span>
+                        </span>
+                        <span class="modulemenu-name">
+                          Database
+                        </span>
+                        <span aria-hidden="true" class="modulemenu-indicator">
+                        </span>
+                      </a>
+                    </li>
+                    <li data-modulemenu-level="2" role="presentation">
+                      <a class="modulemenu-action" data-modulemenu-collapsible="false" data-modulemenu-identifier="system_config" data-moduleroute-identifier="system_config" href="/14/typo3/module/system/config" role="menuitem" tabindex="-1" title="Configuration">
+                        <span aria-hidden="true" class="modulemenu-icon">
+                          <span aria-hidden="true" class="t3js-icon icon icon-size-medium icon-state-default icon-module-config" data-identifier="module-config">
+                            <span class="icon-markup">
+                              <svg class="icon-color">
+                                <use xlink:href="/_t3/14/public/core/Icons/T3Icons/sprites/module.svg#module-config">
+                                </use>
+                              </svg>
+                            </span>
+                          </span>
+                        </span>
+                        <span class="modulemenu-name">
+                          Configuration
+                        </span>
+                        <span aria-hidden="true" class="modulemenu-indicator">
+                        </span>
+                      </a>
+                    </li>
+                    <li data-modulemenu-level="2" role="presentation">
+                      <a class="modulemenu-action" data-modulemenu-collapsible="false" data-modulemenu-identifier="content_security_policy" data-moduleroute-identifier="content_security_policy" href="/14/typo3/module/content/security/policy" role="menuitem" tabindex="-1" title="Content Security Policy">
+                        <span aria-hidden="true" class="modulemenu-icon">
+                          <span aria-hidden="true" class="t3js-icon icon icon-size-medium icon-state-default icon-module-security" data-identifier="module-security">
+                            <span class="icon-markup">
+                              <svg class="icon-color">
+                                <use xlink:href="/_t3/14/public/core/Icons/T3Icons/sprites/module.svg#module-security">
+                                </use>
+                              </svg>
+                            </span>
+                          </span>
+                        </span>
+                        <span class="modulemenu-name">
+                          Content Security Policy
+                        </span>
+                        <span aria-hidden="true" class="modulemenu-indicator">
+                        </span>
+                      </a>
+                    </li>
+                  </ul>
+                </li>
+              </ul>
+            </nav>
+          </div>
+        </div>
+      </div>
+      <div class="scaffold-content t3js-scaffold-content">
+        <typo3-backend-content-navigation identifier="backend" navigation-hidden navigation-label-collapse="Hide navigation" navigation-label-expand="Show navigation" navigation-min-width="300" navigation-title="Navigation">
+          <div slot="navigation">
+          </div>
+          <div slot="content">
+            <typo3-backend-module-router endpoint="/14/typo3/module/web/layout" entry-point="/14/typo3/" module="web_layout" sitename="TYPO3 playground snapshot [TYPO3 CMS 14.3.11]" state-tracker="/14/typo3/state-tracker">
+            </typo3-backend-module-router>
+          </div>
+        </typo3-backend-content-navigation>
+      </div>
+      <div class="scaffold-overlay">
+      </div>
+    </div>
+    <typo3-backend-drag-tooltip>
+    </typo3-backend-drag-tooltip>
+    <typo3-backend-context-menu>
+    </typo3-backend-context-menu>
+  </body>
+</html>

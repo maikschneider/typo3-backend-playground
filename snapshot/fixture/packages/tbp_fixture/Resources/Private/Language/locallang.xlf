@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<xliff version="1.2" xmlns="urn:oasis:names:tc:xliff:document:1.2">
+	<file source-language="en" datatype="plaintext" original="EXT:tbp_fixture/Resources/Private/Language/locallang.xlf" date="2026-01-01T00:00:00Z" product-name="tbp_fixture">
+		<header/>
+		<body>
+			<trans-unit id="heading" resname="heading">
+				<source>Contract fixture</source>
+			</trans-unit>
+			<trans-unit id="button.new" resname="button.new">
+				<source>New record</source>
+			</trans-unit>
+			<trans-unit id="button.save" resname="button.save">
+				<source>Save</source>
+			</trans-unit>
+			<trans-unit id="flash.info" resname="flash.info">
+				<source>Information from a label file.</source>
+			</trans-unit>
+		</body>
+	</file>
+</xliff>

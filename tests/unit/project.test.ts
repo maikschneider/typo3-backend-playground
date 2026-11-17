@@ -94,6 +94,12 @@ describe('server: AJAX routes and mocks', () => {
 
       assert.equal((await fetch(`${server.url}/14/typo3/ajax/nope`)).status, 404);
       assert.equal((await fetch(`${server.url}/12/typo3/module/web/ajax`)).status, 404);
+
+      // core routes from the recorded settings: the playground answers a few, the rest is 501
+      assert.equal((await fetch(`${server.url}/13/typo3/ajax/_core/usersettings_process`)).status, 200);
+      assert.equal((await fetch(`${server.url}/14/typo3/ajax/_core/record_process`)).status, 501);
+      assert.match(logs.join('\n'), /core AJAX route record_process is not available/);
+      assert.equal((await fetch(`${server.url}/14/typo3/ajax/_core/nope`)).status, 404);
     } finally {
       await server.close();
     }

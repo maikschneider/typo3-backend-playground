@@ -65,6 +65,139 @@ export function inputButton(properties: ButtonProperties & { name: string; value
   return `<button ${attributes(list)}>${properties.icon}${label(properties)}</button>`;
 }
 
+/** A PHP array as `implodeAttributes()` gets it: assigning an existing key keeps its position. */
+function phpArray(initial: Record<string, string>) {
+  const map = new Map(Object.entries(initial));
+  return {
+    set: (name: string, value: string) => map.set(name, value),
+    setDefault: (name: string, value: string) => (map.has(name) ? map : map.set(name, value)),
+    get: (name: string) => map.get(name),
+    render: () => attributes([...map]),
+  };
+}
+
+export interface GenericButtonProperties {
+  tag: string;
+  label: string;
+  /** `setTitle()`; `getTitle()` falls back to the label */
+  title: string | null;
+  href: string;
+  icon: string;
+  showLabelText: boolean;
+  classes: string;
+  attributes: Record<string, string>;
+  /** 14 only */
+  disabled: boolean;
+}
+
+/** `GenericButton::render()`; @14 a `<button>` gets `type="button"` and it can be disabled. */
+export function genericButton(major: Major, properties: GenericButtonProperties): string {
+  const list = phpArray(properties.attributes);
+  if (major >= 14 && properties.tag === 'button') list.setDefault('type', 'button');
+  list.set('class', `btn btn-sm btn-default ${properties.classes}`.trimEnd());
+  if (properties.href !== '') list.set('href', properties.href);
+  const title = properties.title ?? properties.label;
+  if (title !== '') list.set('title', title);
+  if (major >= 14 && properties.disabled) list.set('disabled', 'disabled');
+  const text = properties.showLabelText ? escapeHtml(properties.label) : '';
+  return `<${properties.tag} ${list.render()}>${properties.icon}${text}</${properties.tag}>`;
+}
+
+/** `FullyRenderedButton::render()` */
+export function fullyRenderedButton(html: string): string {
+  return `<span class="btn btn-sm btn-default">${html}</span>`;
+}
+
+export interface DropDownItemProperties {
+  type: 'item' | 'radio' | 'toggle' | 'divider' | 'header';
+  tag: string;
+  label: string;
+  title: string | null;
+  href: string;
+  /** Rendered icon markup, empty without icon */
+  icon: string;
+  active: boolean;
+  attributes: Record<string, string>;
+}
+
+/** `DropDownItem`, `DropDownRadio`, `DropDownToggle`, `DropDownDivider` and `DropDownHeader::render()` */
+export function dropDownItem(major: Major, item: DropDownItemProperties, icon: (identifier: string) => string): string {
+  if (item.type === 'divider') return '<hr class="dropdown-divider">';
+  if (item.type === 'header') return `<h6 class="dropdown-header">${escapeHtml(item.label.trim())}</h6>`;
+  // AbstractDropDownItem::getAttributesString()
+  const list = phpArray(item.attributes);
+  if (item.type === 'toggle') list.set('data-dropdowntoggle-status', item.active ? 'active' : 'inactive');
+  if (major >= 14 && item.tag === 'button') list.setDefault('type', 'button');
+  list.set(
+    'class',
+    major >= 14
+      ? `dropdown-item dropdown-item-spaced ${list.get('class') ?? ''}`.trimEnd()
+      : 'dropdown-item dropdown-item-spaced',
+  );
+  if (item.active) list.set('aria-selected', 'true');
+  if (item.href !== '') list.set('href', item.href);
+  const title = item.title ?? item.label;
+  if (title !== '') list.set('title', title);
+  let prefix = '';
+  if (item.type === 'radio') {
+    prefix = item.active ? `<span class="text-primary">${icon('actions-dot')}</span>` : icon('empty-empty');
+  } else if (item.type === 'toggle') {
+    prefix = '<span class="dropdown-item-status"></span>';
+  }
+  return `<${item.tag} ${list.render()}>${prefix}${item.icon}${escapeHtml(item.label)}</${item.tag}>`;
+}
+
+export interface DropDownButtonProperties {
+  label: string;
+  title: string | null;
+  icon: string;
+  showLabelText: boolean;
+  /** 14 only */
+  showActiveLabelText: boolean;
+  disabled: boolean;
+  items: DropDownItemProperties[];
+}
+
+/** `DropDownButton::render()`: the first active radio item provides the icon (and @14 optionally the label). */
+export function dropDownButton(
+  major: Major,
+  properties: DropDownButtonProperties,
+  icon: (identifier: string) => string,
+): string {
+  const active = properties.items.find((item) => item.type === 'radio' && item.active) ?? null;
+  const buttonIcon = active !== null && active.icon !== '' ? active.icon : properties.icon;
+  const title = properties.title ?? properties.label;
+  const items = properties.items.map((item) => `<li>${dropDownItem(major, item, icon)}</li>`).join('');
+  const list: [string, string][] = [
+    ['type', 'button'],
+    ['class', 'btn btn-sm btn-default dropdown-toggle'],
+    ['data-bs-toggle', 'dropdown'],
+    ['aria-expanded', 'false'],
+  ];
+  if (major < 14) {
+    if (title !== '') list.push(['title', title]);
+    if (properties.disabled) list.push(['disabled', 'disabled']);
+    const text = properties.showLabelText ? escapeHtml(` ${properties.label}`) : '';
+    return `<div class="btn-group"><button ${attributes(list)}>${buttonIcon}${text}</button><ul class="dropdown-menu">${items}
+            </ul>
+        </div>`;
+  }
+  if (properties.disabled) list.push(['disabled', 'disabled']);
+  const showActive = active !== null && properties.showActiveLabelText;
+  let text = '';
+  if (properties.showLabelText) {
+    text = showActive
+      ? `<span class="visually-hidden">${escapeHtml(properties.label)}:</span> ${escapeHtml(active.label)}`
+      : escapeHtml(properties.label);
+  } else {
+    // core escapes these once more than other attributes
+    const ariaLabel = showActive ? escapeHtml(`${title}: ${active.label}`) : title;
+    list.push(['aria-label', ariaLabel], ['title', ariaLabel]);
+  }
+  const content = buttonIcon + (buttonIcon !== '' && text !== '' ? ' ' : '') + text;
+  return `<div class="btn-group"><button ${attributes(list)}>${content}</button><ul class="dropdown-menu">${items}</ul></div>`;
+}
+
 /** `ContextualFeedbackSeverity` cases, keyed like the enum (lowercase). */
 export const severities = {
   notice: { value: -2, cssClass: 'notice', icon: 'actions-lightbulb' },

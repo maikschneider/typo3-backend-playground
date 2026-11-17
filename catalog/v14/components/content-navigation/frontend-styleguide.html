@@ -1,0 +1,42 @@
+<h2>
+  Frontend Styleguide
+</h2>
+<h3>
+  Color scheme
+</h3>
+<div class="styleguide-example">
+  <div class="styleguide-example-content">
+    <div class="example t3js-styleguide-example" data-color-scheme="auto" id="styleguide-example-uniqid0001">
+      <typo3-styleguide-theme-switcher activetheme="auto" example="#styleguide-example-uniqid0001">
+      </typo3-styleguide-theme-switcher>
+      <div class="content-navigation-demo">
+        <typo3-backend-content-navigation identifier="styleguide-colorscheme" navigation-initial-width="250" navigation-label-collapse="Collapse navigation" navigation-label-expand="Expand navigation" navigation-max-width="400" navigation-min-width="200" navigation-title="Navigation">
+          <div class="demo-panel demo-panel--navigation" slot="navigation">
+            <div class="demo-panel-header demo-panel-header--space-between">
+              <strong>
+                Navigation Panel
+              </strong>
+              <typo3-backend-content-navigation-toggle action="collapse" class="btn btn-sm btn-default">
+              </typo3-backend-content-navigation-toggle>
+            </div>
+            <p>
+              Test the component in different color schemes using the switcher above.
+            </p>
+          </div>
+          <div class="demo-panel demo-panel--content" slot="content">
+            <div class="demo-panel-header">
+              <typo3-backend-content-navigation-toggle action="expand" class="btn btn-sm btn-default">
+              </typo3-backend-content-navigation-toggle>
+              <strong>
+                Content Panel
+              </strong>
+            </div>
+            <p>
+              Switch between light, dark, and auto color schemes to see how the component adapts.
+            </p>
+          </div>
+        </typo3-backend-content-navigation>
+      </div>
+    </div>
+  </div>
+</div>

@@ -1,0 +1,110 @@
+<h2>
+  Flyout mode
+</h2>
+<p>
+  When the container becomes too narrow (below 750px), the navigation automatically switches to flyout mode using CSS container queries. In flyout mode, the navigation overlays the content instead of sitting beside it, and resizing is disabled.
+</p>
+<div class="styleguide-example">
+  <div class="styleguide-example-content">
+    <div class="example example--checkered" id="codeuniqid0001-example">
+      <div class="content-navigation-demo content-navigation-demo--flyout" id="flyout-demo-wrapper">
+        <typo3-backend-content-navigation id="flyout-container" identifier="styleguide-flyout" navigation-initial-width="250" navigation-label-collapse="Collapse navigation" navigation-label-expand="Expand navigation" navigation-min-width="200" navigation-title="Navigation">
+          <div class="demo-panel demo-panel--navigation" slot="navigation">
+            <div class="demo-panel-header demo-panel-header--space-between">
+              <strong>
+                Flyout Navigation
+              </strong>
+              <typo3-backend-content-navigation-toggle action="collapse" class="btn btn-sm btn-default">
+              </typo3-backend-content-navigation-toggle>
+            </div>
+            <p>
+              When the container is narrow, this panel becomes a flyout overlay instead of a side panel.
+            </p>
+            <ul>
+              <li>
+                Item 1
+              </li>
+              <li>
+                Item 2
+              </li>
+              <li>
+                Item 3
+              </li>
+            </ul>
+          </div>
+          <div class="demo-panel demo-panel--content" slot="content">
+            <div class="demo-panel-header">
+              <typo3-backend-content-navigation-toggle action="expand" class="btn btn-sm btn-default">
+              </typo3-backend-content-navigation-toggle>
+              <strong>
+                Content Panel
+              </strong>
+            </div>
+            <p>
+              The content takes full width when navigation is in flyout mode. Resize the container below 600px to see flyout mode.
+            </p>
+          </div>
+        </typo3-backend-content-navigation>
+      </div>
+      <div class="content-navigation-actions">
+        <button class="btn btn-default" id="flyout-narrow" type="button">
+          Narrow (Flyout)
+        </button>
+        <button class="btn btn-default" id="flyout-wide" type="button">
+          Wide (Side-by-side)
+        </button>
+      </div>
+    </div>
+  </div>
+  <div class="styleguide-example-code">
+    <div class="example example--code">
+      <div class="styleguide-example-code-header">
+        <typo3-copy-to-clipboard class="btn btn-sm btn-default styleguide-example-code-copy" text="<!-- Flyout mode activates automatically via container query at 750px --> <typo3-backend-content-navigation identifier=&quot;my-container&quot; navigation-title=&quot;Navigation&quot; > <div slot=&quot;navigation&quot;> <div class=&quot;panel-header&quot;> <strong>Navigation Panel</strong> <typo3-backend-content-navigation-toggle class=&quot;btn btn-sm btn-default&quot; action=&quot;collapse&quot; ></typo3-backend-content-navigation-toggle> </div> Navigation content </div> <div slot=&quot;content&quot;> <div class=&quot;panel-header&quot;> <typo3-backend-content-navigation-toggle class=&quot;btn btn-sm btn-default&quot; action=&quot;expand&quot; ></typo3-backend-content-navigation-toggle> <strong>Content Panel</strong> </div> Main content </div> </typo3-backend-content-navigation> /* CSS container query triggers flyout at 750px */ @container (max-width: 750px) { .panel--navigation { position: absolute; } }" title="Copy code to clipboard">
+          <span aria-hidden="true" class="t3js-icon icon icon-size-small icon-state-default icon-actions-clipboard" data-identifier="actions-clipboard">
+            <span class="icon-markup">
+              <svg class="icon-color">
+                <use xlink:href="/_t3/14/public/core/Icons/T3Icons/sprites/actions.svg#actions-clipboard">
+                </use>
+              </svg>
+            </span>
+          </span>
+          Copy
+        </typo3-copy-to-clipboard>
+      </div>
+      <typo3-t3editor-codemirror mode="{&quot;name&quot;:&quot;@codemirror/lang-html&quot;,&quot;exportName&quot;:&quot;html&quot;,&quot;flags&quot;:2,&quot;items&quot;:[{&quot;type&quot;:&quot;invoke&quot;,&quot;method&quot;:null,&quot;args&quot;:[]}]}" readonly="readonly">
+        <textarea rows="30" wrap="off">
+<!-- Flyout mode activates automatically via container query at 750px -->
+<typo3-backend-content-navigation
+    identifier="my-container"
+    navigation-title="Navigation"
+>
+    <div slot="navigation">
+        <div class="panel-header">
+            <strong>Navigation Panel</strong>
+            <typo3-backend-content-navigation-toggle
+                class="btn btn-sm btn-default"
+                action="collapse"
+            ></typo3-backend-content-navigation-toggle>
+        </div>
+        Navigation content
+    </div>
+    <div slot="content">
+        <div class="panel-header">
+            <typo3-backend-content-navigation-toggle
+                class="btn btn-sm btn-default"
+                action="expand"
+            ></typo3-backend-content-navigation-toggle>
+            <strong>Content Panel</strong>
+        </div>
+        Main content
+    </div>
+</typo3-backend-content-navigation>
+/* CSS container query triggers flyout at 750px */
+@container (max-width: 750px) {
+    .panel--navigation { position: absolute; }
+}
+        </textarea>
+      </typo3-t3editor-codemirror>
+    </div>
+  </div>
+</div>

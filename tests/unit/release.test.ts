@@ -1,10 +1,19 @@
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { after, describe, it } from 'node:test';
-import { botEmail, type Commit, d4, gate, newestReleaseTag, nextVersion } from '../../scripts/release.ts';
+import {
+  botEmail,
+  type Commit,
+  catalogMismatches,
+  d4,
+  gate,
+  newestReleaseTag,
+  nextVersion,
+} from '../../scripts/release.ts';
+import { packageRoot } from '../../src/paths.ts';
 
 const bot = (subject: string): Commit => ({ sha: `b${subject.length}`.padEnd(40, '0'), email: botEmail, subject });
 const human: Commit = { sha: 'c0ffee'.padEnd(40, '0'), email: 'maik@example.com', subject: 'feat: something new' };
@@ -79,5 +88,18 @@ describe('D4 gate on a git history', () => {
     const mixed = gate(dir);
     assert.equal(mixed.publish, false);
     assert.match(mixed.reason, /1 of 3 commits since v0\.1\.0 .*\n {2}[0-9a-f]{7} fix: something </);
+  });
+});
+
+describe('catalog matches the pins', () => {
+  it('accepts the committed catalog for the committed pins', () => {
+    assert.deepEqual(catalogMismatches(JSON.parse(readFileSync(join(packageRoot, 'typo3-versions.json'), 'utf8'))), []);
+  });
+
+  it('names every major whose catalog was recorded from another version or is missing', () => {
+    assert.deepEqual(catalogMismatches({ '13': 'v13.4.40', '14': 'v14.3.11' }), [
+      'catalog/v13 holds 13.4.39, the pin is v13.4.40: run `npm run snapshot -- 13`',
+    ]);
+    assert.match(catalogMismatches({ '15': 'v15.0.0' })[0] ?? '', /catalog\/v15 holds nothing/);
   });
 });

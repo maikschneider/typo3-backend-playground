@@ -41,21 +41,23 @@ export interface AjaxRoute {
 
 /** A docheader button the controller adds with `ButtonBar::addButton()` (see the module recipe's PORTING.md). */
 export interface DocHeaderButtonData {
-  /** `LinkButton` or `InputButton` */
-  type: 'link' | 'input';
+  /** `LinkButton`, `InputButton`, `GenericButton`, `DropDownButton` or `FullyRenderedButton` */
+  type: 'link' | 'input' | 'generic' | 'dropdown' | 'fullyRendered';
   /** `ButtonBar::BUTTON_POSITION_*`, default left */
   position?: 'left' | 'right';
   /** Button group, default 1; groups are sorted by number */
   group?: number;
   /** `LLL:EXT:…` reference or plain text */
-  title: string;
+  title?: string;
+  /** generic, dropdown: `setLabel()`, `LLL:EXT:…` reference or plain text */
+  label?: string;
   /** Icon identifier, rendered small */
-  icon: string;
+  icon?: string;
   showLabelText?: boolean;
   classes?: string;
   dataAttributes?: Record<string, string>;
   disabled?: boolean;
-  /** link: `setHref()` */
+  /** link: `setHref()`; generic: `setHref()` */
   href?: string;
   /** link: `setRole()`, default `button` */
   role?: string;
@@ -63,6 +65,30 @@ export interface DocHeaderButtonData {
   name?: string;
   value?: string;
   form?: string;
+  /** generic: `setTag()` (default `button`) and `setAttributes()` */
+  tag?: string;
+  attributes?: Record<string, string>;
+  /** dropdown: one `addItem()` per entry */
+  items?: DropDownItemData[];
+  /** dropdown (14 only): `setShowActiveLabelText()` */
+  showActiveLabelText?: boolean;
+  /** fullyRendered: `setHtmlSource()` */
+  html?: string;
+}
+
+/** An item of a `DropDownButton`: `DropDownItem`, `DropDownRadio`, `DropDownToggle`, `DropDownDivider`, `DropDownHeader` */
+export interface DropDownItemData {
+  type: 'item' | 'radio' | 'toggle' | 'divider' | 'header';
+  /** `LLL:EXT:…` reference or plain text */
+  label?: string;
+  title?: string;
+  href?: string;
+  icon?: string;
+  /** radio, toggle: `setActive()` */
+  active?: boolean;
+  /** `setTag()`, default `a` */
+  tag?: string;
+  attributes?: Record<string, string>;
 }
 
 /** A message the controller adds with `$moduleTemplate->addFlashMessage()`. */

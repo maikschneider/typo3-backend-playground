@@ -1,0 +1,1083 @@
+{
+  "typo3": "14.3.11",
+  "fragments": [
+    {
+      "id": "components/avatar/default",
+      "kind": "component",
+      "file": "components/avatar/default.html",
+      "title": "Default"
+    },
+    {
+      "id": "components/avatar/frontend-styleguide",
+      "kind": "component",
+      "file": "components/avatar/frontend-styleguide.html",
+      "title": "Frontend Styleguide"
+    },
+    {
+      "id": "components/avatar/status",
+      "kind": "component",
+      "file": "components/avatar/status.html",
+      "title": "Status"
+    },
+    {
+      "id": "components/badges/color",
+      "kind": "component",
+      "file": "components/badges/color.html",
+      "title": "Color"
+    },
+    {
+      "id": "components/badges/default",
+      "kind": "component",
+      "file": "components/badges/default.html",
+      "title": "Default"
+    },
+    {
+      "id": "components/badges/frontend-styleguide",
+      "kind": "component",
+      "file": "components/badges/frontend-styleguide.html",
+      "title": "Frontend Styleguide"
+    },
+    {
+      "id": "components/badges/shape",
+      "kind": "component",
+      "file": "components/badges/shape.html",
+      "title": "Shape"
+    },
+    {
+      "id": "components/breadcrumbs/align-right",
+      "kind": "component",
+      "file": "components/breadcrumbs/align-right.html",
+      "title": "Align Right"
+    },
+    {
+      "id": "components/breadcrumbs/basic",
+      "kind": "component",
+      "file": "components/breadcrumbs/basic.html",
+      "title": "Basic"
+    },
+    {
+      "id": "components/breadcrumbs/collapsible-webcomponent",
+      "kind": "component",
+      "file": "components/breadcrumbs/collapsible-webcomponent.html",
+      "title": "Collapsible Webcomponent"
+    },
+    {
+      "id": "components/breadcrumbs/collapsible-webcomponent-align-right",
+      "kind": "component",
+      "file": "components/breadcrumbs/collapsible-webcomponent-align-right.html",
+      "title": "Collapsible Webcomponent: Align Right"
+    },
+    {
+      "id": "components/breadcrumbs/collapsible-webcomponent-overflow",
+      "kind": "component",
+      "file": "components/breadcrumbs/collapsible-webcomponent-overflow.html",
+      "title": "Collapsible Webcomponent: Overflow"
+    },
+    {
+      "id": "components/breadcrumbs/collapsible-webcomponent-rtl",
+      "kind": "component",
+      "file": "components/breadcrumbs/collapsible-webcomponent-rtl.html",
+      "title": "Collapsible Webcomponent: RTL"
+    },
+    {
+      "id": "components/breadcrumbs/rtl",
+      "kind": "component",
+      "file": "components/breadcrumbs/rtl.html",
+      "title": "RTL"
+    },
+    {
+      "id": "components/buttons/additional-icon",
+      "kind": "component",
+      "file": "components/buttons/additional-icon.html",
+      "title": "Additional icon"
+    },
+    {
+      "id": "components/buttons/button-groups",
+      "kind": "component",
+      "file": "components/buttons/button-groups.html",
+      "title": "Button groups"
+    },
+    {
+      "id": "components/buttons/color",
+      "kind": "component",
+      "file": "components/buttons/color.html",
+      "title": "Color"
+    },
+    {
+      "id": "components/buttons/default",
+      "kind": "component",
+      "file": "components/buttons/default.html",
+      "title": "Default"
+    },
+    {
+      "id": "components/buttons/frontend-styleguide",
+      "kind": "component",
+      "file": "components/buttons/frontend-styleguide.html",
+      "title": "Frontend Styleguide"
+    },
+    {
+      "id": "components/buttons/size",
+      "kind": "component",
+      "file": "components/buttons/size.html",
+      "title": "Size"
+    },
+    {
+      "id": "components/cards/alignment",
+      "kind": "component",
+      "file": "components/cards/alignment.html",
+      "title": "Alignment"
+    },
+    {
+      "id": "components/cards/color",
+      "kind": "component",
+      "file": "components/cards/color.html",
+      "title": "Color"
+    },
+    {
+      "id": "components/cards/default",
+      "kind": "component",
+      "file": "components/cards/default.html",
+      "title": "Default"
+    },
+    {
+      "id": "components/cards/frontend-styleguide",
+      "kind": "component",
+      "file": "components/cards/frontend-styleguide.html",
+      "title": "Frontend Styleguide"
+    },
+    {
+      "id": "components/cards/multiple-cards",
+      "kind": "component",
+      "file": "components/cards/multiple-cards.html",
+      "title": "Multiple cards"
+    },
+    {
+      "id": "components/cards/size",
+      "kind": "component",
+      "file": "components/cards/size.html",
+      "title": "Size"
+    },
+    {
+      "id": "components/checkboxes/card-layout",
+      "kind": "component",
+      "file": "components/checkboxes/card-layout.html",
+      "title": "Card-Layout"
+    },
+    {
+      "id": "components/checkboxes/checkbox-toggle-button",
+      "kind": "component",
+      "file": "components/checkboxes/checkbox-toggle-button.html",
+      "title": "Checkbox toggle button"
+    },
+    {
+      "id": "components/checkboxes/default",
+      "kind": "component",
+      "file": "components/checkboxes/default.html",
+      "title": "Default"
+    },
+    {
+      "id": "components/checkboxes/frontend-styleguide",
+      "kind": "component",
+      "file": "components/checkboxes/frontend-styleguide.html",
+      "title": "Frontend Styleguide"
+    },
+    {
+      "id": "components/checkboxes/icon-toggle",
+      "kind": "component",
+      "file": "components/checkboxes/icon-toggle.html",
+      "title": "Icon Toggle"
+    },
+    {
+      "id": "components/checkboxes/labeled-toggle",
+      "kind": "component",
+      "file": "components/checkboxes/labeled-toggle.html",
+      "title": "Labeled Toggle"
+    },
+    {
+      "id": "components/checkboxes/switch",
+      "kind": "component",
+      "file": "components/checkboxes/switch.html",
+      "title": "Switch"
+    },
+    {
+      "id": "components/checkboxes/toggle",
+      "kind": "component",
+      "file": "components/checkboxes/toggle.html",
+      "title": "Toggle"
+    },
+    {
+      "id": "components/comboboxes/additional-text",
+      "kind": "component",
+      "file": "components/comboboxes/additional-text.html",
+      "title": "Additional text"
+    },
+    {
+      "id": "components/comboboxes/default",
+      "kind": "component",
+      "file": "components/comboboxes/default.html",
+      "title": "Default"
+    },
+    {
+      "id": "components/comboboxes/disabled",
+      "kind": "component",
+      "file": "components/comboboxes/disabled.html",
+      "title": "Disabled"
+    },
+    {
+      "id": "components/comboboxes/placeholder",
+      "kind": "component",
+      "file": "components/comboboxes/placeholder.html",
+      "title": "Placeholder"
+    },
+    {
+      "id": "components/comboboxes/readonly",
+      "kind": "component",
+      "file": "components/comboboxes/readonly.html",
+      "title": "Readonly"
+    },
+    {
+      "id": "components/comboboxes/state",
+      "kind": "component",
+      "file": "components/comboboxes/state.html",
+      "title": "State"
+    },
+    {
+      "id": "components/content-navigation/basic-usage",
+      "kind": "component",
+      "file": "components/content-navigation/basic-usage.html",
+      "title": "Basic usage"
+    },
+    {
+      "id": "components/content-navigation/external-controls",
+      "kind": "component",
+      "file": "components/content-navigation/external-controls.html",
+      "title": "External controls"
+    },
+    {
+      "id": "components/content-navigation/flyout-mode",
+      "kind": "component",
+      "file": "components/content-navigation/flyout-mode.html",
+      "title": "Flyout mode"
+    },
+    {
+      "id": "components/content-navigation/frontend-styleguide",
+      "kind": "component",
+      "file": "components/content-navigation/frontend-styleguide.html",
+      "title": "Frontend Styleguide"
+    },
+    {
+      "id": "components/content-navigation/hiding-navigation",
+      "kind": "component",
+      "file": "components/content-navigation/hiding-navigation.html",
+      "title": "Hiding navigation"
+    },
+    {
+      "id": "components/content-navigation/right-to-left-support",
+      "kind": "component",
+      "file": "components/content-navigation/right-to-left-support.html",
+      "title": "Right-to-left support"
+    },
+    {
+      "id": "components/content-navigation/toggle-button",
+      "kind": "component",
+      "file": "components/content-navigation/toggle-button.html",
+      "title": "Toggle button"
+    },
+    {
+      "id": "components/content-navigation/width-persistence",
+      "kind": "component",
+      "file": "components/content-navigation/width-persistence.html",
+      "title": "Width persistence"
+    },
+    {
+      "id": "components/dropdown/advanced-buttons",
+      "kind": "component",
+      "file": "components/dropdown/advanced-buttons.html",
+      "title": "Advanced Buttons"
+    },
+    {
+      "id": "components/dropdown/basic",
+      "kind": "component",
+      "file": "components/dropdown/basic.html",
+      "title": "Basic"
+    },
+    {
+      "id": "components/dropdown/divider",
+      "kind": "component",
+      "file": "components/dropdown/divider.html",
+      "title": "Divider"
+    },
+    {
+      "id": "components/dropdown/header",
+      "kind": "component",
+      "file": "components/dropdown/header.html",
+      "title": "Header"
+    },
+    {
+      "id": "components/dropdown/legacy-bootstrap-dropdown",
+      "kind": "component",
+      "file": "components/dropdown/legacy-bootstrap-dropdown.html",
+      "title": "Legacy Bootstrap Dropdown"
+    },
+    {
+      "id": "components/dropdown/list-items-with-actions",
+      "kind": "component",
+      "file": "components/dropdown/list-items-with-actions.html",
+      "title": "List items with actions"
+    },
+    {
+      "id": "components/dropdown/nested-submenu",
+      "kind": "component",
+      "file": "components/dropdown/nested-submenu.html",
+      "title": "Nested Submenu"
+    },
+    {
+      "id": "components/dropdown/rows",
+      "kind": "component",
+      "file": "components/dropdown/rows.html",
+      "title": "Rows"
+    },
+    {
+      "id": "components/dropdown/states",
+      "kind": "component",
+      "file": "components/dropdown/states.html",
+      "title": "States"
+    },
+    {
+      "id": "components/dropdown/table",
+      "kind": "component",
+      "file": "components/dropdown/table.html",
+      "title": "Table"
+    },
+    {
+      "id": "components/dropdown/text",
+      "kind": "component",
+      "file": "components/dropdown/text.html",
+      "title": "Text"
+    },
+    {
+      "id": "components/dropdown/toggles",
+      "kind": "component",
+      "file": "components/dropdown/toggles.html",
+      "title": "Toggles"
+    },
+    {
+      "id": "components/flash-messages/color",
+      "kind": "component",
+      "file": "components/flash-messages/color.html",
+      "title": "Color"
+    },
+    {
+      "id": "components/flash-messages/default",
+      "kind": "component",
+      "file": "components/flash-messages/default.html",
+      "title": "Default"
+    },
+    {
+      "id": "components/flash-messages/frontend-styleguide",
+      "kind": "component",
+      "file": "components/flash-messages/frontend-styleguide.html",
+      "title": "Frontend Styleguide"
+    },
+    {
+      "id": "components/form/form-fields-in-rows",
+      "kind": "component",
+      "file": "components/form/form-fields-in-rows.html",
+      "title": "Form fields in rows"
+    },
+    {
+      "id": "components/form/form-with-all-fields-and-labels",
+      "kind": "component",
+      "file": "components/form/form-with-all-fields-and-labels.html",
+      "title": "Form with all fields and labels"
+    },
+    {
+      "id": "components/form/frontend-styleguide",
+      "kind": "component",
+      "file": "components/form/frontend-styleguide.html",
+      "title": "Frontend Styleguide"
+    },
+    {
+      "id": "components/form/login-form-example",
+      "kind": "component",
+      "file": "components/form/login-form-example.html",
+      "title": "Login form example"
+    },
+    {
+      "id": "components/infobox/color",
+      "kind": "component",
+      "file": "components/infobox/color.html",
+      "title": "Color"
+    },
+    {
+      "id": "components/infobox/custom-icon",
+      "kind": "component",
+      "file": "components/infobox/custom-icon.html",
+      "title": "Custom icon"
+    },
+    {
+      "id": "components/infobox/default",
+      "kind": "component",
+      "file": "components/infobox/default.html",
+      "title": "Default"
+    },
+    {
+      "id": "components/infobox/frontend-styleguide",
+      "kind": "component",
+      "file": "components/infobox/frontend-styleguide.html",
+      "title": "Frontend Styleguide"
+    },
+    {
+      "id": "components/infobox/links",
+      "kind": "component",
+      "file": "components/infobox/links.html",
+      "title": "Links"
+    },
+    {
+      "id": "components/infobox/without-icon",
+      "kind": "component",
+      "file": "components/infobox/without-icon.html",
+      "title": "Without icon"
+    },
+    {
+      "id": "components/input/additional-text",
+      "kind": "component",
+      "file": "components/input/additional-text.html",
+      "title": "Additional text"
+    },
+    {
+      "id": "components/input/default",
+      "kind": "component",
+      "file": "components/input/default.html",
+      "title": "Default"
+    },
+    {
+      "id": "components/input/disabled",
+      "kind": "component",
+      "file": "components/input/disabled.html",
+      "title": "Disabled"
+    },
+    {
+      "id": "components/input/email",
+      "kind": "component",
+      "file": "components/input/email.html",
+      "title": "Email"
+    },
+    {
+      "id": "components/input/file-upload",
+      "kind": "component",
+      "file": "components/input/file-upload.html",
+      "title": "File upload"
+    },
+    {
+      "id": "components/input/frontend-styleguide",
+      "kind": "component",
+      "file": "components/input/frontend-styleguide.html",
+      "title": "Frontend Styleguide"
+    },
+    {
+      "id": "components/input/password",
+      "kind": "component",
+      "file": "components/input/password.html",
+      "title": "Password"
+    },
+    {
+      "id": "components/input/placeholder",
+      "kind": "component",
+      "file": "components/input/placeholder.html",
+      "title": "Placeholder"
+    },
+    {
+      "id": "components/input/search",
+      "kind": "component",
+      "file": "components/input/search.html",
+      "title": "Search"
+    },
+    {
+      "id": "components/input/size",
+      "kind": "component",
+      "file": "components/input/size.html",
+      "title": "Size"
+    },
+    {
+      "id": "components/input/state",
+      "kind": "component",
+      "file": "components/input/state.html",
+      "title": "State"
+    },
+    {
+      "id": "components/list-groups/borderless",
+      "kind": "component",
+      "file": "components/list-groups/borderless.html",
+      "title": "Borderless"
+    },
+    {
+      "id": "components/list-groups/default",
+      "kind": "component",
+      "file": "components/list-groups/default.html",
+      "title": "Default"
+    },
+    {
+      "id": "components/list-groups/frontend-styleguide",
+      "kind": "component",
+      "file": "components/list-groups/frontend-styleguide.html",
+      "title": "Frontend Styleguide"
+    },
+    {
+      "id": "components/list-groups/links-and-buttons",
+      "kind": "component",
+      "file": "components/list-groups/links-and-buttons.html",
+      "title": "Links and buttons"
+    },
+    {
+      "id": "components/list-groups/state",
+      "kind": "component",
+      "file": "components/list-groups/state.html",
+      "title": "State"
+    },
+    {
+      "id": "components/modal/custom-title-and-content-within-the-modal",
+      "kind": "component",
+      "file": "components/modal/custom-title-and-content-within-the-modal.html",
+      "title": "Custom title and content within the modal"
+    },
+    {
+      "id": "components/modal/default",
+      "kind": "component",
+      "file": "components/modal/default.html",
+      "title": "Default"
+    },
+    {
+      "id": "components/modal/hide-header",
+      "kind": "component",
+      "file": "components/modal/hide-header.html",
+      "title": "Hide header"
+    },
+    {
+      "id": "components/modal/playground",
+      "kind": "component",
+      "file": "components/modal/playground.html",
+      "title": "Playground"
+    },
+    {
+      "id": "components/modal/position",
+      "kind": "component",
+      "file": "components/modal/position.html",
+      "title": "Position"
+    },
+    {
+      "id": "components/modal/resizable-sheet",
+      "kind": "component",
+      "file": "components/modal/resizable-sheet.html",
+      "title": "Resizable sheet"
+    },
+    {
+      "id": "components/modal/severity",
+      "kind": "component",
+      "file": "components/modal/severity.html",
+      "title": "Severity"
+    },
+    {
+      "id": "components/modal/size",
+      "kind": "component",
+      "file": "components/modal/size.html",
+      "title": "Size"
+    },
+    {
+      "id": "components/modal/size-configuration",
+      "kind": "component",
+      "file": "components/modal/size-configuration.html",
+      "title": "Size configuration"
+    },
+    {
+      "id": "components/modal/static-backdrop",
+      "kind": "component",
+      "file": "components/modal/static-backdrop.html",
+      "title": "Static backdrop"
+    },
+    {
+      "id": "components/navs/basic",
+      "kind": "component",
+      "file": "components/navs/basic.html",
+      "title": "Basic"
+    },
+    {
+      "id": "components/navs/flat",
+      "kind": "component",
+      "file": "components/navs/flat.html",
+      "title": "Flat"
+    },
+    {
+      "id": "components/navs/pills",
+      "kind": "component",
+      "file": "components/navs/pills.html",
+      "title": "Pills"
+    },
+    {
+      "id": "components/navs/tabs",
+      "kind": "component",
+      "file": "components/navs/tabs.html",
+      "title": "Tabs"
+    },
+    {
+      "id": "components/notifications/action-buttons",
+      "kind": "component",
+      "file": "components/notifications/action-buttons.html",
+      "title": "Action Buttons"
+    },
+    {
+      "id": "components/notifications/default",
+      "kind": "component",
+      "file": "components/notifications/default.html",
+      "title": "Default"
+    },
+    {
+      "id": "components/notifications/severity",
+      "kind": "component",
+      "file": "components/notifications/severity.html",
+      "title": "Severity"
+    },
+    {
+      "id": "components/pagination/default",
+      "kind": "component",
+      "file": "components/pagination/default.html",
+      "title": "Default"
+    },
+    {
+      "id": "components/pagination/frontend-styleguide",
+      "kind": "component",
+      "file": "components/pagination/frontend-styleguide.html",
+      "title": "Frontend Styleguide"
+    },
+    {
+      "id": "components/panels/alerts",
+      "kind": "component",
+      "file": "components/panels/alerts.html",
+      "title": "Alerts"
+    },
+    {
+      "id": "components/panels/body",
+      "kind": "component",
+      "file": "components/panels/body.html",
+      "title": "Body"
+    },
+    {
+      "id": "components/panels/collapsible",
+      "kind": "component",
+      "file": "components/panels/collapsible.html",
+      "title": "Collapsible"
+    },
+    {
+      "id": "components/panels/footer",
+      "kind": "component",
+      "file": "components/panels/footer.html",
+      "title": "Footer"
+    },
+    {
+      "id": "components/panels/form-sections",
+      "kind": "component",
+      "file": "components/panels/form-sections.html",
+      "title": "Form Sections"
+    },
+    {
+      "id": "components/panels/header",
+      "kind": "component",
+      "file": "components/panels/header.html",
+      "title": "Header"
+    },
+    {
+      "id": "components/panels/header-with-icon-and-actions",
+      "kind": "component",
+      "file": "components/panels/header-with-icon-and-actions.html",
+      "title": "Header with icon and actions"
+    },
+    {
+      "id": "components/panels/header-with-section-controls",
+      "kind": "component",
+      "file": "components/panels/header-with-section-controls.html",
+      "title": "Header with section controls"
+    },
+    {
+      "id": "components/panels/header-with-thumbnail-and-actions",
+      "kind": "component",
+      "file": "components/panels/header-with-thumbnail-and-actions.html",
+      "title": "Header with thumbnail and actions"
+    },
+    {
+      "id": "components/panels/list",
+      "kind": "component",
+      "file": "components/panels/list.html",
+      "title": "List"
+    },
+    {
+      "id": "components/panels/loader",
+      "kind": "component",
+      "file": "components/panels/loader.html",
+      "title": "Loader"
+    },
+    {
+      "id": "components/panels/nesting",
+      "kind": "component",
+      "file": "components/panels/nesting.html",
+      "title": "Nesting"
+    },
+    {
+      "id": "components/panels/progress",
+      "kind": "component",
+      "file": "components/panels/progress.html",
+      "title": "Progress"
+    },
+    {
+      "id": "components/panels/progress-component",
+      "kind": "component",
+      "file": "components/panels/progress-component.html",
+      "title": "Progress Component"
+    },
+    {
+      "id": "components/panels/size",
+      "kind": "component",
+      "file": "components/panels/size.html",
+      "title": "Size"
+    },
+    {
+      "id": "components/panels/table",
+      "kind": "component",
+      "file": "components/panels/table.html",
+      "title": "Table"
+    },
+    {
+      "id": "components/panels/tabs",
+      "kind": "component",
+      "file": "components/panels/tabs.html",
+      "title": "Tabs"
+    },
+    {
+      "id": "components/panels/variants",
+      "kind": "component",
+      "file": "components/panels/variants.html",
+      "title": "Variants"
+    },
+    {
+      "id": "components/progress-indicators/custom-label",
+      "kind": "component",
+      "file": "components/progress-indicators/custom-label.html",
+      "title": "Custom label"
+    },
+    {
+      "id": "components/progress-indicators/default",
+      "kind": "component",
+      "file": "components/progress-indicators/default.html",
+      "title": "Default"
+    },
+    {
+      "id": "components/progress-indicators/frontend-styleguide",
+      "kind": "component",
+      "file": "components/progress-indicators/frontend-styleguide.html",
+      "title": "Frontend Styleguide"
+    },
+    {
+      "id": "components/progress-indicators/interactive-demos",
+      "kind": "component",
+      "file": "components/progress-indicators/interactive-demos.html",
+      "title": "Interactive Demos"
+    },
+    {
+      "id": "components/progress-indicators/max-value",
+      "kind": "component",
+      "file": "components/progress-indicators/max-value.html",
+      "title": "Max value"
+    },
+    {
+      "id": "components/progress-indicators/progress-bar-with-table",
+      "kind": "component",
+      "file": "components/progress-indicators/progress-bar-with-table.html",
+      "title": "Progress Bar with Table"
+    },
+    {
+      "id": "components/progress-indicators/ridiculous-max-value",
+      "kind": "component",
+      "file": "components/progress-indicators/ridiculous-max-value.html",
+      "title": "Ridiculous max value"
+    },
+    {
+      "id": "components/progress-indicators/severity",
+      "kind": "component",
+      "file": "components/progress-indicators/severity.html",
+      "title": "Severity"
+    },
+    {
+      "id": "components/progress-indicators/value",
+      "kind": "component",
+      "file": "components/progress-indicators/value.html",
+      "title": "Value"
+    },
+    {
+      "id": "components/progress-trackers/active-stage",
+      "kind": "component",
+      "file": "components/progress-trackers/active-stage.html",
+      "title": "Active stage"
+    },
+    {
+      "id": "components/progress-trackers/default",
+      "kind": "component",
+      "file": "components/progress-trackers/default.html",
+      "title": "Default"
+    },
+    {
+      "id": "components/progress-trackers/demo",
+      "kind": "component",
+      "file": "components/progress-trackers/demo.html",
+      "title": "Demo"
+    },
+    {
+      "id": "components/progress-trackers/frontend-styleguide",
+      "kind": "component",
+      "file": "components/progress-trackers/frontend-styleguide.html",
+      "title": "Frontend Styleguide"
+    },
+    {
+      "id": "components/radio/card-layout",
+      "kind": "component",
+      "file": "components/radio/card-layout.html",
+      "title": "Card-Layout"
+    },
+    {
+      "id": "components/radio/card-layout-2",
+      "kind": "component",
+      "file": "components/radio/card-layout-2.html",
+      "title": "Card-Layout"
+    },
+    {
+      "id": "components/radio/default",
+      "kind": "component",
+      "file": "components/radio/default.html",
+      "title": "Default"
+    },
+    {
+      "id": "components/radio/frontend-styleguide",
+      "kind": "component",
+      "file": "components/radio/frontend-styleguide.html",
+      "title": "Frontend Styleguide"
+    },
+    {
+      "id": "components/select/default",
+      "kind": "component",
+      "file": "components/select/default.html",
+      "title": "Default"
+    },
+    {
+      "id": "components/select/frontend-styleguide",
+      "kind": "component",
+      "file": "components/select/frontend-styleguide.html",
+      "title": "Frontend Styleguide"
+    },
+    {
+      "id": "components/select/multiple-selection",
+      "kind": "component",
+      "file": "components/select/multiple-selection.html",
+      "title": "Multiple selection"
+    },
+    {
+      "id": "components/select/option-groups",
+      "kind": "component",
+      "file": "components/select/option-groups.html",
+      "title": "Option groups"
+    },
+    {
+      "id": "components/select/size",
+      "kind": "component",
+      "file": "components/select/size.html",
+      "title": "Size"
+    },
+    {
+      "id": "components/select/state",
+      "kind": "component",
+      "file": "components/select/state.html",
+      "title": "State"
+    },
+    {
+      "id": "components/status-indicators/animated",
+      "kind": "component",
+      "file": "components/status-indicators/animated.html",
+      "title": "Animated"
+    },
+    {
+      "id": "components/status-indicators/dots",
+      "kind": "component",
+      "file": "components/status-indicators/dots.html",
+      "title": "Dots"
+    },
+    {
+      "id": "components/status-indicators/in-context",
+      "kind": "component",
+      "file": "components/status-indicators/in-context.html",
+      "title": "In context"
+    },
+    {
+      "id": "components/status-indicators/reduced-motion",
+      "kind": "component",
+      "file": "components/status-indicators/reduced-motion.html",
+      "title": "Reduced motion"
+    },
+    {
+      "id": "components/status-indicators/semantic-states",
+      "kind": "component",
+      "file": "components/status-indicators/semantic-states.html",
+      "title": "Semantic states"
+    },
+    {
+      "id": "components/tab/bootstrap-migration",
+      "kind": "component",
+      "file": "components/tab/bootstrap-migration.html",
+      "title": "Bootstrap Migration"
+    },
+    {
+      "id": "components/tab/default",
+      "kind": "component",
+      "file": "components/tab/default.html",
+      "title": "Default"
+    },
+    {
+      "id": "components/tab/persistence",
+      "kind": "component",
+      "file": "components/tab/persistence.html",
+      "title": "Persistence"
+    },
+    {
+      "id": "components/tab/scrollable",
+      "kind": "component",
+      "file": "components/tab/scrollable.html",
+      "title": "Scrollable"
+    },
+    {
+      "id": "components/tab/validation-state",
+      "kind": "component",
+      "file": "components/tab/validation-state.html",
+      "title": "Validation State"
+    },
+    {
+      "id": "components/tables/color",
+      "kind": "component",
+      "file": "components/tables/color.html",
+      "title": "Color"
+    },
+    {
+      "id": "components/tables/default",
+      "kind": "component",
+      "file": "components/tables/default.html",
+      "title": "Default"
+    },
+    {
+      "id": "components/tables/frontend-styleguide",
+      "kind": "component",
+      "file": "components/tables/frontend-styleguide.html",
+      "title": "Frontend Styleguide"
+    },
+    {
+      "id": "components/tables/wide-tables",
+      "kind": "component",
+      "file": "components/tables/wide-tables.html",
+      "title": "Wide tables"
+    },
+    {
+      "id": "components/textarea/default",
+      "kind": "component",
+      "file": "components/textarea/default.html",
+      "title": "Default"
+    },
+    {
+      "id": "components/textarea/disabled",
+      "kind": "component",
+      "file": "components/textarea/disabled.html",
+      "title": "Disabled"
+    },
+    {
+      "id": "components/textarea/frontend-styleguide",
+      "kind": "component",
+      "file": "components/textarea/frontend-styleguide.html",
+      "title": "Frontend Styleguide"
+    },
+    {
+      "id": "components/textarea/placeholder",
+      "kind": "component",
+      "file": "components/textarea/placeholder.html",
+      "title": "Placeholder"
+    },
+    {
+      "id": "components/textarea/size",
+      "kind": "component",
+      "file": "components/textarea/size.html",
+      "title": "Size"
+    },
+    {
+      "id": "components/textarea/state",
+      "kind": "component",
+      "file": "components/textarea/state.html",
+      "title": "State"
+    },
+    {
+      "id": "components/trees/collapsible-tree",
+      "kind": "component",
+      "file": "components/trees/collapsible-tree.html",
+      "title": "Collapsible tree"
+    },
+    {
+      "id": "components/trees/file-tree",
+      "kind": "component",
+      "file": "components/trees/file-tree.html",
+      "title": "File tree"
+    },
+    {
+      "id": "components/trees/frontend-styleguide",
+      "kind": "component",
+      "file": "components/trees/frontend-styleguide.html",
+      "title": "Frontend Styleguide"
+    },
+    {
+      "id": "components/trees/page-tree",
+      "kind": "component",
+      "file": "components/trees/page-tree.html",
+      "title": "Page tree"
+    },
+    {
+      "id": "frame/main",
+      "kind": "frame",
+      "file": "frame/main.html"
+    },
+    {
+      "id": "frame/module-menu",
+      "kind": "module-menu",
+      "file": "frame/module-menu.json"
+    },
+    {
+      "id": "frame/page-tree-configuration",
+      "kind": "page-tree",
+      "file": "frame/page-tree-configuration.json"
+    },
+    {
+      "id": "frame/page-tree-data",
+      "kind": "page-tree",
+      "file": "frame/page-tree-data.json"
+    },
+    {
+      "id": "frame/settings",
+      "kind": "settings",
+      "file": "frame/settings.json"
+    },
+    {
+      "id": "module/fixture",
+      "kind": "module",
+      "file": "module/fixture.html"
+    },
+    {
+      "id": "module/fixture-head",
+      "kind": "module",
+      "file": "module/fixture-head.json"
+    },
+    {
+      "id": "module/settings",
+      "kind": "settings",
+      "file": "module/settings.json"
+    }
+  ]
+}

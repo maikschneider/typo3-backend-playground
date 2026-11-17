@@ -1,0 +1,47 @@
+{
+  "allowDragMove": true,
+  "doktypes": [
+    {
+      "nodeType": 1,
+      "icon": "apps-pagetree-page-default",
+      "title": "Standard"
+    },
+    {
+      "nodeType": 6,
+      "icon": "apps-pagetree-page-backend-users",
+      "title": "Backend User Section"
+    },
+    {
+      "nodeType": 4,
+      "icon": "apps-pagetree-page-shortcut",
+      "title": "Shortcut"
+    },
+    {
+      "nodeType": 7,
+      "icon": "apps-pagetree-page-mountpoint",
+      "title": "Mount Point"
+    },
+    {
+      "nodeType": 3,
+      "icon": "apps-pagetree-page-shortcut-external",
+      "title": "Link to External URL"
+    },
+    {
+      "nodeType": 254,
+      "icon": "apps-pagetree-folder-default",
+      "title": "Folder"
+    },
+    {
+      "nodeType": 199,
+      "icon": "apps-pagetree-spacer",
+      "title": "Menu Separator"
+    }
+  ],
+  "displayDeleteConfirmation": true,
+  "temporaryMountPoint": "",
+  "showIcons": true,
+  "dataUrl": "/13/typo3/ajax/page/tree/fetchData",
+  "rootlineUrl": "/13/typo3/ajax/page/tree/fetchRootline",
+  "filterUrl": "/13/typo3/ajax/page/tree/filterData",
+  "setTemporaryMountPointUrl": "/13/typo3/ajax/page/tree/setTemporaryMountPoint"
+}

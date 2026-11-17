@@ -1,0 +1,61 @@
+<h2>
+  Additional text
+</h2>
+<div class="styleguide-example">
+  <div class="styleguide-example-content">
+    <div class="example example--checkered" id="codeuniqid0001-example">
+      <div class="form-group">
+        <label class="form-label" for="inputFormComboboxDefaultAdditionalText">
+          Form label
+        </label>
+        <typo3-backend-combobox>
+          <input aria-describedby="form-text-inputFormComboboxDefaultAdditionalText" class="form-control" id="inputFormComboboxDefaultAdditionalText" type="text">
+          <typo3-backend-combobox-choice icon="actions-window" value="_top">
+            Top
+          </typo3-backend-combobox-choice>
+          <typo3-backend-combobox-choice icon="actions-window-open" value="_blank">
+            New Window
+          </typo3-backend-combobox-choice>
+        </typo3-backend-combobox>
+        <div class="form-text" id="form-text-inputFormComboboxDefaultAdditionalText">
+          Additional text is displayed below the form field.
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="styleguide-example-code">
+    <div class="example example--code">
+      <div class="styleguide-example-code-header">
+        <typo3-copy-to-clipboard class="btn btn-sm btn-default styleguide-example-code-copy" text="<div class=&quot;form-group&quot;> <label for=&quot;inputFormComboboxDefaultAdditionalText&quot; class=&quot;form-label&quot;>Form label</label> <typo3-backend-combobox> <input type=&quot;text&quot; class=&quot;form-control&quot; id=&quot;inputFormComboboxDefaultAdditionalText&quot; aria-describedby=&quot;form-text-inputFormComboboxDefaultAdditionalText&quot; > <typo3-backend-combobox-choice value=&quot;_top&quot; icon=&quot;actions-window&quot;>Top</typo3-backend-combobox-choice> <typo3-backend-combobox-choice value=&quot;_blank&quot; icon=&quot;actions-window-open&quot;>New Window</typo3-backend-combobox-choice> </typo3-backend-combobox> <div id=&quot;form-text-inputFormComboboxDefaultAdditionalText&quot; class=&quot;form-text&quot;>Additional text is displayed below the form field.</div> </div>" title="Copy code to clipboard">
+          <span aria-hidden="true" class="t3js-icon icon icon-size-small icon-state-default icon-actions-clipboard" data-identifier="actions-clipboard">
+            <span class="icon-markup">
+              <svg class="icon-color">
+                <use xlink:href="/_t3/14/public/core/Icons/T3Icons/sprites/actions.svg#actions-clipboard">
+                </use>
+              </svg>
+            </span>
+          </span>
+          Copy
+        </typo3-copy-to-clipboard>
+      </div>
+      <typo3-t3editor-codemirror mode="{&quot;name&quot;:&quot;@codemirror/lang-html&quot;,&quot;exportName&quot;:&quot;html&quot;,&quot;flags&quot;:2,&quot;items&quot;:[{&quot;type&quot;:&quot;invoke&quot;,&quot;method&quot;:null,&quot;args&quot;:[]}]}" readonly="readonly">
+        <textarea rows="14" wrap="off">
+<div class="form-group">
+    <label for="inputFormComboboxDefaultAdditionalText" class="form-label">Form label</label>
+    <typo3-backend-combobox>
+        <input
+            type="text"
+            class="form-control"
+            id="inputFormComboboxDefaultAdditionalText"
+            aria-describedby="form-text-inputFormComboboxDefaultAdditionalText"
+        >
+        <typo3-backend-combobox-choice value="_top" icon="actions-window">Top</typo3-backend-combobox-choice>
+        <typo3-backend-combobox-choice value="_blank" icon="actions-window-open">New Window</typo3-backend-combobox-choice>
+    </typo3-backend-combobox>
+    <div id="form-text-inputFormComboboxDefaultAdditionalText" class="form-text">Additional text is displayed below the form field.</div>
+</div>
+        </textarea>
+      </typo3-t3editor-codemirror>
+    </div>
+  </div>
+</div>

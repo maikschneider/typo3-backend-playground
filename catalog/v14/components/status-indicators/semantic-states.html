@@ -1,0 +1,77 @@
+<h2>
+  Semantic states
+</h2>
+<p>
+  Beside the base colours, a small set of semantic states name a recurring domain concept and map to one of those colours – and, where it fits, to a motion – in the stylesheet. Use them so the same concept looks identical wherever it appears in the backend, instead of each module picking its own colour: active is a plain green, online a pulsing green, running a loading blue, and disabled a red.
+</p>
+<div class="styleguide-example">
+  <div class="styleguide-example-content">
+    <div class="example t3js-styleguide-example" data-color-scheme="auto" id="codeuniqid0001-example">
+      <typo3-styleguide-theme-switcher activetheme="auto" example="#codeuniqid0001-example">
+      </typo3-styleguide-theme-switcher>
+      <div class="indicators-grid">
+        <div class="indicators-grid-item">
+          <span class="indicators-grid-figure">
+            <typo3-backend-status-indicator label="active" state="active">
+            </typo3-backend-status-indicator>
+          </span>
+          <small aria-hidden="true">
+            active
+          </small>
+        </div>
+        <div class="indicators-grid-item">
+          <span class="indicators-grid-figure">
+            <typo3-backend-status-indicator label="online" state="online">
+            </typo3-backend-status-indicator>
+          </span>
+          <small aria-hidden="true">
+            online
+          </small>
+        </div>
+        <div class="indicators-grid-item">
+          <span class="indicators-grid-figure">
+            <typo3-backend-status-indicator label="running" state="running">
+            </typo3-backend-status-indicator>
+          </span>
+          <small aria-hidden="true">
+            running
+          </small>
+        </div>
+        <div class="indicators-grid-item">
+          <span class="indicators-grid-figure">
+            <typo3-backend-status-indicator label="disabled" state="disabled">
+            </typo3-backend-status-indicator>
+          </span>
+          <small aria-hidden="true">
+            disabled
+          </small>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="styleguide-example-code">
+    <div class="example example--code">
+      <div class="styleguide-example-code-header">
+        <typo3-copy-to-clipboard class="btn btn-sm btn-default styleguide-example-code-copy" text="<typo3-backend-status-indicator state=&quot;active&quot; label=&quot;Active&quot;></typo3-backend-status-indicator> <typo3-backend-status-indicator state=&quot;online&quot; label=&quot;Online&quot;></typo3-backend-status-indicator> <typo3-backend-status-indicator state=&quot;running&quot; label=&quot;Running&quot;></typo3-backend-status-indicator> <typo3-backend-status-indicator state=&quot;disabled&quot; label=&quot;Disabled&quot;></typo3-backend-status-indicator>" title="Copy code to clipboard">
+          <span aria-hidden="true" class="t3js-icon icon icon-size-small icon-state-default icon-actions-clipboard" data-identifier="actions-clipboard">
+            <span class="icon-markup">
+              <svg class="icon-color">
+                <use xlink:href="/_t3/14/public/core/Icons/T3Icons/sprites/actions.svg#actions-clipboard">
+                </use>
+              </svg>
+            </span>
+          </span>
+          Copy
+        </typo3-copy-to-clipboard>
+      </div>
+      <typo3-t3editor-codemirror mode="{&quot;name&quot;:&quot;@codemirror/lang-html&quot;,&quot;exportName&quot;:&quot;html&quot;,&quot;flags&quot;:2,&quot;items&quot;:[{&quot;type&quot;:&quot;invoke&quot;,&quot;method&quot;:null,&quot;args&quot;:[]}]}" readonly="readonly">
+        <textarea rows="4" wrap="off">
+<typo3-backend-status-indicator state="active" label="Active"></typo3-backend-status-indicator>
+<typo3-backend-status-indicator state="online" label="Online"></typo3-backend-status-indicator>
+<typo3-backend-status-indicator state="running" label="Running"></typo3-backend-status-indicator>
+<typo3-backend-status-indicator state="disabled" label="Disabled"></typo3-backend-status-indicator>
+        </textarea>
+      </typo3-t3editor-codemirror>
+    </div>
+  </div>
+</div>

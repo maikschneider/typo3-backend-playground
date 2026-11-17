@@ -1,0 +1,557 @@
+<div class="module module-layout-wide " data-module-id data-module-name="web_tbpfixture">
+  <div class="module-loading-indicator">
+  </div>
+  <div class="module-docheader-wrapper">
+    <div class="module-docheader module-docheader-navigation t3js-module-docheader-navigation">
+      <div class="module-docheader-column">
+        <typo3-backend-content-navigation-toggle action="expand" class="btn btn-sm btn-icon btn-default btn-borderless" hidden>
+        </typo3-backend-content-navigation-toggle>
+      </div>
+      <div class="module-docheader-column module-docheader-column-breadcrumb">
+        <typo3-breadcrumb label="Breadcrumb" nodes="[{&quot;identifier&quot;:&quot;web_tbpfixture&quot;,&quot;label&quot;:&quot;Playground fixture&quot;,&quot;icon&quot;:&quot;module-tbp-fixture&quot;,&quot;iconOverlay&quot;:null,&quot;url&quot;:&quot;/14/typo3/module/web/tbp-fixture&quot;,&quot;forceShowIcon&quot;:true}]">
+        </typo3-breadcrumb>
+      </div>
+      <div class="module-docheader-column">
+      </div>
+    </div>
+    <div class="module-docheader module-docheader-buttons t3js-module-docheader-buttons">
+      <div class="module-docheader-column module-docheader-column-grow">
+        <div aria-label class="btn-toolbar" role="toolbar">
+          <div aria-label class="btn-group" role="group">
+            <a class="btn btn-sm btn-default t3js-fixture-new" href="#new" role="button" title="New record">
+              <span aria-hidden="true" class="t3js-icon icon icon-size-small icon-state-default icon-actions-plus" data-identifier="actions-plus">
+                <span class="icon-markup">
+                  <svg class="icon-color">
+                    <use xlink:href="/_t3/14/public/core/Icons/T3Icons/sprites/actions.svg#actions-plus">
+                    </use>
+                  </svg>
+                </span>
+              </span>
+              New record
+            </a>
+            <a aria-disabled="true" class="btn btn-sm btn-default disabled" data-action="edit" data-uid="42" href="#edit" role="button" tabindex="-1" title="Edit &quot;selection&quot; <all>">
+              <span aria-hidden="true" class="t3js-icon icon icon-size-small icon-state-default icon-actions-open" data-identifier="actions-open">
+                <span class="icon-markup">
+                  <svg class="icon-color">
+                    <use xlink:href="/_t3/14/public/core/Icons/T3Icons/sprites/actions.svg#actions-open">
+                    </use>
+                  </svg>
+                </span>
+              </span>
+            </a>
+          </div>
+          <div aria-label class="btn-group" role="group">
+            <button class="btn btn-sm btn-default " form="fixture-form" name="_savedok" title="Save" value="1">
+              <span aria-hidden="true" class="t3js-icon icon icon-size-small icon-state-default icon-actions-document-save" data-identifier="actions-document-save">
+                <span class="icon-markup">
+                  <svg class="icon-color">
+                    <use xlink:href="/_t3/14/public/core/Icons/T3Icons/sprites/actions.svg#actions-save">
+                    </use>
+                  </svg>
+                </span>
+              </span>
+              Save
+            </button>
+            <button class="btn btn-sm btn-default " data-close="true" disabled="disabled" name="_saveandclosedok" title="Save and close" value="1">
+              <span aria-hidden="true" class="t3js-icon icon icon-size-small icon-state-default icon-actions-document-save-close" data-identifier="actions-document-save-close">
+                <span class="icon-markup">
+                  <svg class="icon-color">
+                    <use xlink:href="/_t3/14/public/core/Icons/T3Icons/sprites/actions.svg#actions-save-close">
+                    </use>
+                  </svg>
+                </span>
+              </span>
+            </button>
+          </div>
+          <div aria-label class="btn-group" role="group">
+            <button aria-haspopup="dialog" class="btn btn-sm btn-default t3js-fixture-preview" data-dispatch-action="TYPO3.WindowManager.localOpen" title="Open the preview" type="button">
+              <span aria-hidden="true" class="t3js-icon icon icon-size-small icon-state-default icon-actions-view" data-identifier="actions-view">
+                <span class="icon-markup">
+                  <svg class="icon-color">
+                    <use xlink:href="/_t3/14/public/core/Icons/T3Icons/sprites/actions.svg#actions-eye">
+                    </use>
+                  </svg>
+                </span>
+              </span>
+              Preview
+            </button>
+            <a class="btn btn-sm btn-default" href="#history" title="History">
+              <span aria-hidden="true" class="t3js-icon icon icon-size-small icon-state-default icon-actions-history" data-identifier="actions-history">
+                <span class="icon-markup">
+                  <svg class="icon-color">
+                    <use xlink:href="/_t3/14/public/core/Icons/T3Icons/sprites/actions.svg#actions-history">
+                    </use>
+                  </svg>
+                </span>
+              </span>
+            </a>
+          </div>
+        </div>
+      </div>
+      <div class="module-docheader-column">
+        <div aria-label class="btn-toolbar" role="toolbar">
+          <div aria-label class="btn-group" role="group">
+            <div class="btn-group">
+              <button aria-expanded="false" class="btn btn-sm btn-default dropdown-toggle" data-bs-toggle="dropdown" type="button">
+                <span aria-hidden="true" class="t3js-icon icon icon-size-small icon-state-default icon-actions-viewmode-list" data-identifier="actions-viewmode-list">
+                  <span class="icon-markup">
+                    <svg class="icon-color">
+                      <use xlink:href="/_t3/14/public/core/Icons/T3Icons/sprites/actions.svg#actions-viewmode-list">
+                      </use>
+                    </svg>
+                  </span>
+                </span>
+                View
+              </button>
+              <ul class="dropdown-menu">
+                <li>
+                  <h6 class="dropdown-header">
+                    Layout
+                  </h6>
+                </li>
+                <li>
+                  <a aria-selected="true" class="dropdown-item dropdown-item-spaced" href="#layout-list" title="List">
+                    <span class="text-primary">
+                      <span aria-hidden="true" class="t3js-icon icon icon-size-small icon-state-default icon-actions-dot" data-identifier="actions-dot">
+                        <span class="icon-markup">
+                          <svg class="icon-color">
+                            <use xlink:href="/_t3/14/public/core/Icons/T3Icons/sprites/actions.svg#actions-dot">
+                            </use>
+                          </svg>
+                        </span>
+                      </span>
+                    </span>
+                    <span aria-hidden="true" class="t3js-icon icon icon-size-small icon-state-default icon-actions-viewmode-list" data-identifier="actions-viewmode-list">
+                      <span class="icon-markup">
+                        <svg class="icon-color">
+                          <use xlink:href="/_t3/14/public/core/Icons/T3Icons/sprites/actions.svg#actions-viewmode-list">
+                          </use>
+                        </svg>
+                      </span>
+                    </span>
+                    List
+                  </a>
+                </li>
+                <li>
+                  <a class="dropdown-item dropdown-item-spaced" href="#layout-tiles" title="Tiles">
+                    <span aria-hidden="true" class="t3js-icon icon icon-size-small icon-state-default icon-empty-empty" data-identifier="empty-empty">
+                      <span class="icon-markup">
+                        <svg class="icon-color">
+                          <use xlink:href="/_t3/14/public/core/Icons/T3Icons/sprites/miscellaneous.svg#miscellaneous-placeholder">
+                          </use>
+                        </svg>
+                      </span>
+                    </span>
+                    <span aria-hidden="true" class="t3js-icon icon icon-size-small icon-state-default icon-actions-viewmode-tiles" data-identifier="actions-viewmode-tiles">
+                      <span class="icon-markup">
+                        <svg class="icon-color">
+                          <use xlink:href="/_t3/14/public/core/Icons/T3Icons/sprites/actions.svg#actions-viewmode-tiles">
+                          </use>
+                        </svg>
+                      </span>
+                    </span>
+                    Tiles
+                  </a>
+                </li>
+                <li>
+                  <hr class="dropdown-divider">
+                </li>
+                <li>
+                  <a aria-selected="true" class="dropdown-item dropdown-item-spaced" data-dropdowntoggle-status="active" href="#thumbnails" title="Thumbnails">
+                    <span class="dropdown-item-status">
+                    </span>
+                    Thumbnails
+                  </a>
+                </li>
+                <li>
+                  <a class="dropdown-item dropdown-item-spaced" data-dropdowntoggle-status="inactive" href="#clipboard" title="Clipboard">
+                    <span class="dropdown-item-status">
+                    </span>
+                    <span aria-hidden="true" class="t3js-icon icon icon-size-small icon-state-default icon-actions-clipboard" data-identifier="actions-clipboard">
+                      <span class="icon-markup">
+                        <svg class="icon-color">
+                          <use xlink:href="/_t3/14/public/core/Icons/T3Icons/sprites/actions.svg#actions-clipboard">
+                          </use>
+                        </svg>
+                      </span>
+                    </span>
+                    Clipboard
+                  </a>
+                </li>
+                <li>
+                  <hr class="dropdown-divider">
+                </li>
+                <li>
+                  <a class="dropdown-item dropdown-item-spaced" data-format="csv" href="#export" title="Export as CSV">
+                    <span aria-hidden="true" class="t3js-icon icon icon-size-small icon-state-default icon-actions-download" data-identifier="actions-download">
+                      <span class="icon-markup">
+                        <svg class="icon-color">
+                          <use xlink:href="/_t3/14/public/core/Icons/T3Icons/sprites/actions.svg#actions-download">
+                          </use>
+                        </svg>
+                      </span>
+                    </span>
+                    Export
+                  </a>
+                </li>
+              </ul>
+            </div>
+            <div class="btn-group">
+              <button aria-expanded="false" aria-label="More actions" class="btn btn-sm btn-default dropdown-toggle" data-bs-toggle="dropdown" disabled="disabled" title="More actions" type="button">
+                <span aria-hidden="true" class="t3js-icon icon icon-size-small icon-state-default icon-actions-menu-alternative" data-identifier="actions-menu-alternative">
+                  <span class="icon-markup">
+                    <svg class="icon-color">
+                      <use xlink:href="/_t3/14/public/core/Icons/T3Icons/sprites/actions.svg#actions-menu-alternative">
+                      </use>
+                    </svg>
+                  </span>
+                </span>
+              </button>
+              <ul class="dropdown-menu">
+                <li>
+                  <a class="dropdown-item dropdown-item-spaced" href="#info" title="Info">
+                    Info
+                  </a>
+                </li>
+              </ul>
+            </div>
+          </div>
+          <span class="btn btn-sm btn-default">
+            <span class="badge badge-success">
+              Live
+            </span>
+          </span>
+          <a class="btn btn-sm btn-default " href="/14/typo3/module/web/tbp-fixture" role="button" title="Reload">
+            <span aria-hidden="true" class="t3js-icon icon icon-size-small icon-state-default icon-actions-refresh" data-identifier="actions-refresh">
+              <span class="icon-markup">
+                <svg class="icon-color">
+                  <use xlink:href="/_t3/14/public/core/Icons/T3Icons/sprites/actions.svg#actions-refresh">
+                  </use>
+                </svg>
+              </span>
+            </span>
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="module-body t3js-module-body">
+    <div class="module-body-container t3js-module-body-container">
+      <div class="typo3-messages-container" role="alert">
+        <div aria-live="assertive" class="typo3-messages">
+          <div class="alert alert-notice">
+            <div class="alert-inner">
+              <div class="alert-icon">
+                <span class="icon-emphasized">
+                  <span aria-hidden="true" class="t3js-icon icon icon-size-small icon-state-default icon-actions-lightbulb" data-identifier="actions-lightbulb">
+                    <span class="icon-markup">
+                      <svg class="icon-color">
+                        <use xlink:href="/_t3/14/public/core/Icons/T3Icons/sprites/actions.svg#actions-lightbulb">
+                        </use>
+                      </svg>
+                    </span>
+                  </span>
+                </span>
+              </div>
+              <div class="alert-content">
+                <p class="alert-message">
+                  A notice without title.
+                </p>
+              </div>
+            </div>
+          </div>
+          <div class="alert alert-info">
+            <div class="alert-inner">
+              <div class="alert-icon">
+                <span class="icon-emphasized">
+                  <span aria-hidden="true" class="t3js-icon icon icon-size-small icon-state-default icon-actions-info" data-identifier="actions-info">
+                    <span class="icon-markup">
+                      <svg class="icon-color">
+                        <use xlink:href="/_t3/14/public/core/Icons/T3Icons/sprites/actions.svg#actions-info">
+                        </use>
+                      </svg>
+                    </span>
+                  </span>
+                </span>
+              </div>
+              <div class="alert-content">
+                <div class="alert-title">
+                  Info
+                </div>
+                <p class="alert-message">
+                  Information from a label file.
+                </p>
+              </div>
+            </div>
+          </div>
+          <div class="alert alert-success">
+            <div class="alert-inner">
+              <div class="alert-icon">
+                <span class="icon-emphasized">
+                  <span aria-hidden="true" class="t3js-icon icon icon-size-small icon-state-default icon-actions-check" data-identifier="actions-check">
+                    <span class="icon-markup">
+                      <svg class="icon-color">
+                        <use xlink:href="/_t3/14/public/core/Icons/T3Icons/sprites/actions.svg#actions-check">
+                        </use>
+                      </svg>
+                    </span>
+                  </span>
+                </span>
+              </div>
+              <div class="alert-content">
+                <div class="alert-title">
+                  OK
+                </div>
+                <p class="alert-message">
+                  Saved.
+                </p>
+              </div>
+            </div>
+          </div>
+          <div class="alert alert-warning">
+            <div class="alert-inner">
+              <div class="alert-icon">
+                <span class="icon-emphasized">
+                  <span aria-hidden="true" class="t3js-icon icon icon-size-small icon-state-default icon-actions-exclamation" data-identifier="actions-exclamation">
+                    <span class="icon-markup">
+                      <svg class="icon-color">
+                        <use xlink:href="/_t3/14/public/core/Icons/T3Icons/sprites/actions.svg#actions-exclamation">
+                        </use>
+                      </svg>
+                    </span>
+                  </span>
+                </span>
+              </div>
+              <div class="alert-content">
+                <div class="alert-title">
+                  Warning
+                </div>
+                <p class="alert-message">
+                  Check &lt;this&gt; that.
+                </p>
+              </div>
+            </div>
+          </div>
+          <div class="alert alert-danger">
+            <div class="alert-inner">
+              <div class="alert-icon">
+                <span class="icon-emphasized">
+                  <span aria-hidden="true" class="t3js-icon icon icon-size-small icon-state-default icon-actions-close" data-identifier="actions-close">
+                    <span class="icon-markup">
+                      <svg class="icon-color">
+                        <use xlink:href="/_t3/14/public/core/Icons/T3Icons/sprites/actions.svg#actions-close">
+                        </use>
+                      </svg>
+                    </span>
+                  </span>
+                </span>
+              </div>
+              <div class="alert-content">
+                <div class="alert-title">
+                  Error
+                </div>
+                <p class="alert-message">
+                  Something failed.
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <h1>
+        Contract fixture
+      </h1>
+      <form action="#" id="fixture-form">
+        <ul class="list-unstyled" id="fixture-records">
+          <li data-uid="1">
+            *First
+          </li>
+          <li data-uid="2">
+            Second last
+          </li>
+        </ul>
+      </form>
+      <div id="fixture-icons">
+        <span aria-hidden="true" class="t3js-icon icon icon-size-small icon-state-default icon-actions-plus" data-identifier="actions-plus">
+          <span class="icon-markup">
+            <svg class="icon-color">
+              <use xlink:href="/_t3/14/public/core/Icons/T3Icons/sprites/actions.svg#actions-plus">
+              </use>
+            </svg>
+          </span>
+        </span>
+        <span aria-hidden="true" class="t3js-icon icon icon-size-medium icon-state-default icon-actions-plus" data-identifier="actions-plus">
+          <span class="icon-markup">
+            <svg class="icon-color">
+              <use xlink:href="/_t3/14/public/core/Icons/T3Icons/sprites/actions.svg#actions-plus">
+              </use>
+            </svg>
+          </span>
+        </span>
+        <span aria-hidden="true" class="t3js-icon icon icon-size-large icon-state-default icon-actions-plus" data-identifier="actions-plus">
+          <span class="icon-markup">
+            <svg class="icon-color">
+              <use xlink:href="/_t3/14/public/core/Icons/T3Icons/sprites/actions.svg#actions-plus">
+              </use>
+            </svg>
+          </span>
+        </span>
+        <span aria-hidden="true" class="t3js-icon icon icon-size-mega icon-state-default icon-actions-plus" data-identifier="actions-plus">
+          <span class="icon-markup">
+            <svg class="icon-color">
+              <use xlink:href="/_t3/14/public/core/Icons/T3Icons/sprites/actions.svg#actions-plus">
+              </use>
+            </svg>
+          </span>
+        </span>
+        <span aria-hidden="true" class="t3js-icon icon icon-size-small icon-state-default icon-content-text" data-identifier="content-text">
+          <span class="icon-markup">
+            <svg class="icon-color">
+              <use xlink:href="/_t3/14/public/core/Icons/T3Icons/sprites/content.svg#content-text">
+              </use>
+            </svg>
+          </span>
+          <span class="icon-overlay icon-overlay-hidden">
+            <svg class="icon-color">
+              <use xlink:href="/_t3/14/public/core/Icons/T3Icons/sprites/overlay.svg#overlay-hidden">
+              </use>
+            </svg>
+          </span>
+        </span>
+        <span aria-hidden="true" class="t3js-icon icon icon-size-small icon-state-disabled icon-actions-open" data-identifier="actions-open">
+          <span class="icon-markup">
+            <svg class="icon-color">
+              <use xlink:href="/_t3/14/public/core/Icons/T3Icons/sprites/actions.svg#actions-open">
+              </use>
+            </svg>
+          </span>
+        </span>
+        <span aria-hidden="true" class="t3js-icon icon icon-size-small icon-state-default icon-actions-open" data-identifier="actions-open" title="Open &amp;quot;it&amp;quot;">
+          <span class="icon-markup">
+            <svg class="icon-color">
+              <use xlink:href="/_t3/14/public/core/Icons/T3Icons/sprites/actions.svg#actions-open">
+              </use>
+            </svg>
+          </span>
+        </span>
+        <span aria-hidden="true" class="t3js-icon icon icon-size-medium icon-state-default icon-module-tbp-fixture" data-identifier="module-tbp-fixture">
+          <span class="icon-markup">
+            <img alt height="32" src="/_ext/tbp_fixture/Icons/Extension.svg" width="32">
+          </span>
+        </span>
+        <span aria-hidden="true" class="t3js-icon icon icon-size-small icon-state-default icon-default-not-found" data-identifier="default-not-found">
+          <span class="icon-markup">
+            <svg class="icon-color">
+              <use xlink:href="/_t3/14/public/core/Icons/T3Icons/sprites/default.svg#default-not-found">
+              </use>
+            </svg>
+          </span>
+        </span>
+      </div>
+      <div id="fixture-infoboxes">
+        <div class="callout callout-notice">
+          <div class="callout-icon">
+            <span class="icon-emphasized">
+              <span aria-hidden="true" class="t3js-icon icon icon-size-small icon-state-default icon-actions-lightbulb" data-identifier="actions-lightbulb">
+                <span class="icon-markup">
+                  <svg class="icon-color">
+                    <use xlink:href="/_t3/14/public/core/Icons/T3Icons/sprites/actions.svg#actions-lightbulb">
+                    </use>
+                  </svg>
+                </span>
+              </span>
+            </span>
+          </div>
+          <div class="callout-content">
+            <div class="callout-title">
+              Notice
+            </div>
+            <div class="callout-body">
+              A notice infobox.
+            </div>
+          </div>
+        </div>
+        <div class="callout callout-info">
+          <div class="callout-icon">
+            <span class="icon-emphasized">
+              <span aria-hidden="true" class="t3js-icon icon icon-size-small icon-state-default icon-actions-info" data-identifier="actions-info">
+                <span class="icon-markup">
+                  <svg class="icon-color">
+                    <use xlink:href="/_t3/14/public/core/Icons/T3Icons/sprites/actions.svg#actions-info">
+                    </use>
+                  </svg>
+                </span>
+              </span>
+            </span>
+          </div>
+          <div class="callout-content">
+            <div class="callout-title">
+              Info
+            </div>
+            <div class="callout-body">
+              An info infobox with
+              <strong>
+                children
+              </strong>
+              .
+            </div>
+          </div>
+        </div>
+        <div class="callout callout-success">
+          <div class="callout-icon">
+            <span class="icon-emphasized">
+              <span aria-hidden="true" class="t3js-icon icon icon-size-small icon-state-default icon-actions-check" data-identifier="actions-check">
+                <span class="icon-markup">
+                  <svg class="icon-color">
+                    <use xlink:href="/_t3/14/public/core/Icons/T3Icons/sprites/actions.svg#actions-check">
+                    </use>
+                  </svg>
+                </span>
+              </span>
+            </span>
+          </div>
+          <div class="callout-content">
+            <div class="callout-title">
+              OK
+            </div>
+            <div class="callout-body">
+              An OK infobox.
+            </div>
+          </div>
+        </div>
+        <div class="callout callout-warning">
+          <div class="callout-content">
+            <div class="callout-title">
+              Warning
+            </div>
+            <div class="callout-body">
+              A warning infobox.
+            </div>
+          </div>
+        </div>
+        <div class="callout callout-danger">
+          <div class="callout-icon">
+            <span class="icon-emphasized">
+              <span aria-hidden="true" class="t3js-icon icon icon-size-small icon-state-default icon-actions-bolt" data-identifier="actions-bolt">
+                <span class="icon-markup">
+                  <svg class="icon-color">
+                    <use xlink:href="/_t3/14/public/core/Icons/T3Icons/sprites/actions.svg#actions-bolt">
+                    </use>
+                  </svg>
+                </span>
+              </span>
+            </span>
+          </div>
+          <div class="callout-content">
+            <div class="callout-title">
+              Error
+            </div>
+            <div class="callout-body">
+              An error infobox.
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

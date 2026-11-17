@@ -1,0 +1,52 @@
+{
+  "allowDragMove": true,
+  "doktypes": [
+    {
+      "nodeType": "1",
+      "icon": "apps-pagetree-page-default",
+      "title": "Create new Standard Page"
+    },
+    {
+      "nodeType": "6",
+      "icon": "apps-pagetree-page-backend-users",
+      "title": "Create new Backend User Section"
+    },
+    {
+      "nodeType": "4",
+      "icon": "apps-pagetree-page-shortcut",
+      "title": "Create new Shortcut"
+    },
+    {
+      "nodeType": "7",
+      "icon": "apps-pagetree-page-mountpoint",
+      "title": "Create new Mount Point"
+    },
+    {
+      "nodeType": "3",
+      "icon": "apps-pagetree-page-shortcut-external",
+      "title": "Create new Link"
+    },
+    {
+      "nodeType": "254",
+      "icon": "apps-pagetree-folder-default",
+      "title": "Create new Folder"
+    },
+    {
+      "nodeType": "199",
+      "icon": "apps-pagetree-spacer",
+      "title": "Create new Menu Separator"
+    }
+  ],
+  "displayCopyMoveConfirmation": true,
+  "displayDeleteConfirmation": true,
+  "temporaryMountPoint": "",
+  "showIcons": true,
+  "dataUrl": "/14/typo3/ajax/page/tree/fetchData",
+  "rootlineUrl": "/14/typo3/ajax/page/tree/fetchRootline",
+  "filterUrl": "/14/typo3/ajax/page/tree/filterData",
+  "setTemporaryMountPointUrl": "/14/typo3/ajax/page/tree/setTemporaryMountPoint",
+  "searchInTranslatedPagesEnabled": true,
+  "searchInTranslatedPagesAvailable": true,
+  "searchByFrontendUriEnabled": true,
+  "searchByFrontendUriAvailable": true
+}

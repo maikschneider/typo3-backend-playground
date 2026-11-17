@@ -1,0 +1,23 @@
+{
+  "htmlAttributes": {
+    "lang": "en",
+    "data-theme": "fresh"
+  },
+  "stylesheets": [
+    "/_t3/14/public/backend/Css/backend.css",
+    "/_t3/14/public/backend/Css/webfonts.css"
+  ],
+  "moduleScripts": [
+    "/_t3/14/public/backend/JavaScript/Contrib/bootstrap.js",
+    "/_t3/14/public/backend/JavaScript/dropdown.js",
+    "/_t3/14/public/backend/JavaScript/context-help.js",
+    "/_t3/14/public/backend/JavaScript/global-event-handler.js",
+    "/_t3/14/public/backend/JavaScript/action-dispatcher.js",
+    "/_t3/14/public/backend/JavaScript/element/immediate-action-element.js",
+    "/_t3/14/public/backend/JavaScript/hotkeys.js",
+    "/_t3/14/public/backend/JavaScript/module-docheader.js",
+    "/_t3/14/public/backend/JavaScript/viewport/content-navigation-toggle.js",
+    "/_t3/14/public/backend/JavaScript/element/breadcrumb.js"
+  ],
+  "javaScriptModuleInstructions": []
+}

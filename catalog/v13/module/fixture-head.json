@@ -1,0 +1,20 @@
+{
+  "htmlAttributes": {
+    "lang": "en",
+    "data-theme": "auto"
+  },
+  "stylesheets": [
+    "/_t3/13/public/backend/Css/backend.css",
+    "/_t3/13/public/backend/Css/webfonts.css"
+  ],
+  "moduleScripts": [
+    "/_t3/13/public/core/JavaScript/Contrib/bootstrap.js",
+    "/_t3/13/public/backend/JavaScript/context-help.js",
+    "/_t3/13/public/backend/JavaScript/global-event-handler.js",
+    "/_t3/13/public/backend/JavaScript/key-bindings.js",
+    "/_t3/13/public/backend/JavaScript/action-dispatcher.js",
+    "/_t3/13/public/backend/JavaScript/element/immediate-action-element.js",
+    "/_t3/13/public/backend/JavaScript/hotkeys.js"
+  ],
+  "javaScriptModuleInstructions": []
+}

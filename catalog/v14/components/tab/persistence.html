@@ -1,0 +1,109 @@
+<h2>
+  Persistence
+</h2>
+<p>
+  Adding data-store-last-tab to the tab list stores the last selected tab in the browser session. This requires a stable id on the tab list element.
+</p>
+<div class="styleguide-example">
+  <div class="styleguide-example-content">
+    <div class="example t3js-styleguide-example" data-color-scheme="auto" id="codeuniqid0001-example">
+      <typo3-styleguide-theme-switcher activetheme="auto" example="#codeuniqid0001-example">
+      </typo3-styleguide-theme-switcher>
+      <div role="tabpanel">
+        <ul class="nav nav-tabs" data-store-last-tab id="tabs-styleguide-persistence" role="tablist">
+          <li class="nav-item" role="presentation">
+            <button aria-controls="styleguide-persistence-1" aria-selected="true" class="nav-link active" data-typo3-tab="#styleguide-persistence-1" id="styleguide-persistence-1-tab" role="tab" tabindex="0" type="button">
+              Tab 1
+            </button>
+          </li>
+          <li class="nav-item" role="presentation">
+            <button aria-controls="styleguide-persistence-2" aria-selected="false" class="nav-link" data-typo3-tab="#styleguide-persistence-2" id="styleguide-persistence-2-tab" role="tab" tabindex="-1" type="button">
+              Tab 2
+            </button>
+          </li>
+        </ul>
+        <div class="tab-content">
+          <div aria-labelledby="styleguide-persistence-1-tab" class="tab-pane active" id="styleguide-persistence-1" role="tabpanel">
+            <div class="panel">
+              <div class="panel-body">
+                Switch to Tab 2 and reload the page. The last active tab will be restored.
+              </div>
+            </div>
+          </div>
+          <div aria-labelledby="styleguide-persistence-2-tab" class="tab-pane" id="styleguide-persistence-2" role="tabpanel">
+            <div class="panel">
+              <div class="panel-body">
+                This tab was restored from the browser session.
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="styleguide-example-code">
+    <div class="example example--code">
+      <div class="styleguide-example-code-header">
+        <typo3-copy-to-clipboard class="btn btn-sm btn-default styleguide-example-code-copy" text="<div role=&quot;tabpanel&quot;> <ul class=&quot;nav nav-tabs&quot; role=&quot;tablist&quot; id=&quot;tabs-styleguide-persistence&quot; data-store-last-tab> <li role=&quot;presentation&quot; class=&quot;nav-item&quot;> <button type=&quot;button&quot; id=&quot;styleguide-persistence-1-tab&quot; class=&quot;nav-link active&quot; data-typo3-tab=&quot;#styleguide-persistence-1&quot; aria-controls=&quot;styleguide-persistence-1&quot; aria-selected=&quot;true&quot; tabindex=&quot;0&quot; role=&quot;tab&quot; > Tab 1 </button> </li> <li role=&quot;presentation&quot; class=&quot;nav-item&quot;> <button type=&quot;button&quot; id=&quot;styleguide-persistence-2-tab&quot; class=&quot;nav-link&quot; data-typo3-tab=&quot;#styleguide-persistence-2&quot; aria-controls=&quot;styleguide-persistence-2&quot; aria-selected=&quot;false&quot; tabindex=&quot;-1&quot; role=&quot;tab&quot; > Tab 2 </button> </li> </ul> <div class=&quot;tab-content&quot;> <div role=&quot;tabpanel&quot; class=&quot;tab-pane active&quot; id=&quot;styleguide-persistence-1&quot; aria-labelledby=&quot;styleguide-persistence-1-tab&quot;> <div class=&quot;panel&quot;> <div class=&quot;panel-body&quot;>Switch to Tab 2 and reload the page. The last active tab will be restored.</div> </div> </div> <div role=&quot;tabpanel&quot; class=&quot;tab-pane&quot; id=&quot;styleguide-persistence-2&quot; aria-labelledby=&quot;styleguide-persistence-2-tab&quot;> <div class=&quot;panel&quot;> <div class=&quot;panel-body&quot;>This tab was restored from the browser session.</div> </div> </div> </div> </div>" title="Copy code to clipboard">
+          <span aria-hidden="true" class="t3js-icon icon icon-size-small icon-state-default icon-actions-clipboard" data-identifier="actions-clipboard">
+            <span class="icon-markup">
+              <svg class="icon-color">
+                <use xlink:href="/_t3/14/public/core/Icons/T3Icons/sprites/actions.svg#actions-clipboard">
+                </use>
+              </svg>
+            </span>
+          </span>
+          Copy
+        </typo3-copy-to-clipboard>
+      </div>
+      <typo3-t3editor-codemirror mode="{&quot;name&quot;:&quot;@codemirror/lang-html&quot;,&quot;exportName&quot;:&quot;html&quot;,&quot;flags&quot;:2,&quot;items&quot;:[{&quot;type&quot;:&quot;invoke&quot;,&quot;method&quot;:null,&quot;args&quot;:[]}]}" readonly="readonly">
+        <textarea rows="44" wrap="off">
+<div role="tabpanel">
+    <ul class="nav nav-tabs" role="tablist" id="tabs-styleguide-persistence" data-store-last-tab>
+        <li role="presentation" class="nav-item">
+            <button
+                type="button"
+                id="styleguide-persistence-1-tab"
+                class="nav-link active"
+                data-typo3-tab="#styleguide-persistence-1"
+                aria-controls="styleguide-persistence-1"
+                aria-selected="true"
+                tabindex="0"
+                role="tab"
+            >
+                Tab 1
+            </button>
+        </li>
+        <li role="presentation" class="nav-item">
+            <button
+                type="button"
+                id="styleguide-persistence-2-tab"
+                class="nav-link"
+                data-typo3-tab="#styleguide-persistence-2"
+                aria-controls="styleguide-persistence-2"
+                aria-selected="false"
+                tabindex="-1"
+                role="tab"
+            >
+                Tab 2
+            </button>
+        </li>
+    </ul>
+    <div class="tab-content">
+        <div role="tabpanel" class="tab-pane active" id="styleguide-persistence-1" aria-labelledby="styleguide-persistence-1-tab">
+            <div class="panel">
+                <div class="panel-body">Switch to Tab 2 and reload the page. The last active tab will be restored.</div>
+            </div>
+        </div>
+        <div role="tabpanel" class="tab-pane" id="styleguide-persistence-2" aria-labelledby="styleguide-persistence-2-tab">
+            <div class="panel">
+                <div class="panel-body">This tab was restored from the browser session.</div>
+            </div>
+        </div>
+    </div>
+</div>
+        </textarea>
+      </typo3-t3editor-codemirror>
+    </div>
+  </div>
+</div>

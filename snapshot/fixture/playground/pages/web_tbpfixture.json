@@ -1,0 +1,125 @@
+{
+  "template": "Fixture/Index",
+  "docHeader": {
+    "buttons": [
+      {
+        "type": "link",
+        "position": "left",
+        "group": 1,
+        "href": "#new",
+        "title": "LLL:EXT:tbp_fixture/Resources/Private/Language/locallang.xlf:button.new",
+        "icon": "actions-plus",
+        "showLabelText": true,
+        "classes": "t3js-fixture-new"
+      },
+      {
+        "type": "link",
+        "position": "left",
+        "group": 1,
+        "href": "#edit",
+        "title": "Edit \"selection\" <all>",
+        "icon": "actions-open",
+        "dataAttributes": { "action": "edit", "uid": "42" },
+        "disabled": true
+      },
+      {
+        "type": "input",
+        "position": "left",
+        "group": 2,
+        "name": "_savedok",
+        "value": "1",
+        "form": "fixture-form",
+        "title": "LLL:EXT:tbp_fixture/Resources/Private/Language/locallang.xlf:button.save",
+        "icon": "actions-document-save",
+        "showLabelText": true
+      },
+      {
+        "type": "input",
+        "position": "left",
+        "group": 2,
+        "name": "_saveandclosedok",
+        "value": "1",
+        "title": "Save and close",
+        "icon": "actions-document-save-close",
+        "dataAttributes": { "close": "true" },
+        "disabled": true
+      },
+      {
+        "type": "generic",
+        "position": "left",
+        "group": 3,
+        "tag": "button",
+        "label": "Preview",
+        "title": "Open the preview",
+        "icon": "actions-view",
+        "showLabelText": true,
+        "classes": "t3js-fixture-preview",
+        "attributes": { "data-dispatch-action": "TYPO3.WindowManager.localOpen", "aria-haspopup": "dialog" }
+      },
+      {
+        "type": "generic",
+        "position": "left",
+        "group": 3,
+        "tag": "a",
+        "href": "#history",
+        "label": "History",
+        "icon": "actions-history"
+      },
+      {
+        "type": "dropdown",
+        "position": "right",
+        "group": 1,
+        "label": "View",
+        "icon": "actions-menu",
+        "showLabelText": true,
+        "items": [
+          { "type": "header", "label": "Layout" },
+          { "type": "radio", "href": "#layout-list", "label": "List", "icon": "actions-viewmode-list", "active": true },
+          { "type": "radio", "href": "#layout-tiles", "label": "Tiles", "icon": "actions-viewmode-tiles" },
+          { "type": "divider" },
+          { "type": "toggle", "href": "#thumbnails", "label": "Thumbnails", "active": true },
+          { "type": "toggle", "href": "#clipboard", "label": "Clipboard", "icon": "actions-clipboard" },
+          { "type": "divider" },
+          {
+            "type": "item",
+            "href": "#export",
+            "label": "Export",
+            "title": "Export as CSV",
+            "icon": "actions-download",
+            "attributes": { "data-format": "csv" }
+          }
+        ]
+      },
+      {
+        "type": "dropdown",
+        "position": "right",
+        "group": 1,
+        "label": "More",
+        "title": "More actions",
+        "icon": "actions-menu-alternative",
+        "disabled": true,
+        "items": [{ "type": "item", "href": "#info", "label": "Info" }]
+      },
+      {
+        "type": "fullyRendered",
+        "position": "right",
+        "group": 2,
+        "html": "<span class=\"badge badge-success\">Live</span>"
+      }
+    ]
+  },
+  "flashMessages": [
+    { "severity": "notice", "message": "A notice without title." },
+    {
+      "severity": "info",
+      "title": "Info",
+      "message": "LLL:EXT:tbp_fixture/Resources/Private/Language/locallang.xlf:flash.info"
+    },
+    { "severity": "ok", "title": "OK", "message": "Saved." },
+    { "severity": "warning", "title": "Warning", "message": "Check <this> & that." },
+    { "severity": "error", "title": "Error", "message": "Something failed." }
+  ],
+  "variables": {
+    "records": [{ "uid": 1, "title": "First" }, { "uid": 2, "title": "Second & last" }]
+  }
+}

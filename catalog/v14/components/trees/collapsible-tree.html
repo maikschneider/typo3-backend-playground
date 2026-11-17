@@ -1,0 +1,238 @@
+<h2>
+  Collapsible tree
+</h2>
+<p>
+  Collapsible trees are used to show the configuration in a more structured way. Lower levels can be opened and closed, while the entries are collapsed by default. If a user opens entries, this state is saved in the session. There are additional data attributes that can be added to
+  <code>
+    div.treelist-collapse
+  </code>
+  to configure the collapse state.
+</p>
+<div class="styleguide-example">
+  <div class="styleguide-example-content">
+    <div class="example example--checkered" id="codeuniqid0001-example">
+      <ul class="treelist">
+        <li>
+          <typo3-backend-tree-node-toggle aria-expanded="true" class="treelist-control collapsed" data-bs-target="#collapse-list-1686230946" data-bs-toggle="collapse">
+          </typo3-backend-tree-node-toggle>
+          <span class="treelist-group treelist-group-monospace">
+            <span class="treelist-label">
+              items
+            </span>
+          </span>
+          <div class="treelist-collapse collapse show" id="collapse-list-1686230946">
+            <ul class="treelist">
+              <li>
+                <typo3-backend-tree-node-toggle aria-expanded="true" class="treelist-control collapsed" data-bs-target="#collapse-list-2511c918639b1bd8" data-bs-toggle="collapse">
+                </typo3-backend-tree-node-toggle>
+                <span class="treelist-group treelist-group-monospace">
+                  <span class="treelist-label">
+                    key1
+                  </span>
+                </span>
+                <div class="treelist-collapse collapse show" id="collapse-list-2511c918639b1bd8">
+                  <ul class="treelist">
+                    <li>
+                      <span class="treelist-group treelist-group-monospace">
+                        <span class="treelist-label">
+                          0
+                        </span>
+                        <span class="treelist-operator">
+                          =
+                        </span>
+                        <span class="treelist-value">
+                          Option 1
+                        </span>
+                      </span>
+                    </li>
+                    <li>
+                      <span class="treelist-group treelist-group-monospace">
+                        <span class="treelist-label">
+                          1
+                        </span>
+                        <span class="treelist-operator">
+                          =
+                        </span>
+                        <span class="treelist-value">
+                          Description 1
+                        </span>
+                      </span>
+                    </li>
+                  </ul>
+                </div>
+              </li>
+              <li>
+                <typo3-backend-tree-node-toggle aria-expanded="true" class="treelist-control collapsed" data-bs-target="#collapse-list-032f17e98235ecae" data-bs-toggle="collapse">
+                </typo3-backend-tree-node-toggle>
+                <span class="treelist-group treelist-group-monospace">
+                  <span class="treelist-label">
+                    key2
+                  </span>
+                </span>
+                <div class="treelist-collapse collapse show" id="collapse-list-032f17e98235ecae">
+                  <ul class="treelist">
+                    <li>
+                      <span class="treelist-group treelist-group-monospace">
+                        <span class="treelist-label">
+                          0
+                        </span>
+                        <span class="treelist-operator">
+                          =
+                        </span>
+                        <span class="treelist-value">
+                          Option 2
+                        </span>
+                      </span>
+                    </li>
+                  </ul>
+                </div>
+              </li>
+            </ul>
+          </div>
+        </li>
+        <li>
+          <span class="treelist-group treelist-group-monospace">
+            <span class="treelist-label">
+              exampleInterval
+            </span>
+            <span class="treelist-operator">
+              =
+            </span>
+            <span class="treelist-value">
+              15 minutes
+            </span>
+          </span>
+        </li>
+        <li>
+          <typo3-backend-tree-node-toggle aria-expanded="false" class="treelist-control collapsed" data-bs-target="#collapse-list-68d1352020c51580" data-bs-toggle="collapse">
+          </typo3-backend-tree-node-toggle>
+          <span class="treelist-group treelist-group-monospace">
+            <span class="treelist-label">
+              EXT
+            </span>
+          </span>
+          <div class="treelist-collapse collapse" id="collapse-list-68d1352020c51580">
+            <ul class="treelist">
+              <li>
+                <span class="treelist-group treelist-group-monospace">
+                  <span class="treelist-label">
+                    exampleConfiguration
+                  </span>
+                  <span class="treelist-operator">
+                    =
+                  </span>
+                  <span class="treelist-value">
+                    lorem ipsum dolor
+                  </span>
+                </span>
+              </li>
+            </ul>
+          </div>
+        </li>
+        <li>
+          <span class="treelist-group treelist-group-monospace">
+            <span class="treelist-label">
+              USER
+            </span>
+            <span class="treelist-operator">
+              =
+            </span>
+          </span>
+        </li>
+      </ul>
+    </div>
+  </div>
+  <div class="styleguide-example-code">
+    <div class="example example--code">
+      <div class="styleguide-example-code-header">
+        <typo3-copy-to-clipboard class="btn btn-sm btn-default styleguide-example-code-copy" text="<ul class=&quot;treelist&quot;> <li> <typo3-backend-tree-node-toggle class=&quot;treelist-control collapsed&quot; data-bs-toggle=&quot;collapse&quot; data-bs-target=&quot;#collapse-list-1686230946&quot; aria-expanded=&quot;true&quot;></typo3-backend-tree-node-toggle> <span class=&quot;treelist-group treelist-group-monospace&quot;> <span class=&quot;treelist-label&quot;>items</span> </span> <div class=&quot;treelist-collapse collapse show&quot; id=&quot;collapse-list-1686230946&quot;> <ul class=&quot;treelist&quot;> <li> <typo3-backend-tree-node-toggle class=&quot;treelist-control collapsed&quot; data-bs-toggle=&quot;collapse&quot; data-bs-target=&quot;#collapse-list-2511c918639b1bd8&quot; aria-expanded=&quot;true&quot;></typo3-backend-tree-node-toggle> <span class=&quot;treelist-group treelist-group-monospace&quot;> <span class=&quot;treelist-label&quot;>key1</span> </span> <div class=&quot;treelist-collapse collapse show&quot; id=&quot;collapse-list-2511c918639b1bd8&quot;> <ul class=&quot;treelist&quot;> <li> <span class=&quot;treelist-group treelist-group-monospace&quot;> <span class=&quot;treelist-label&quot;>0</span> <span class=&quot;treelist-operator&quot;>=</span> <span class=&quot;treelist-value&quot;>Option 1</span> </span> </li> <li> <span class=&quot;treelist-group treelist-group-monospace&quot;> <span class=&quot;treelist-label&quot;>1</span> <span class=&quot;treelist-operator&quot;>=</span> <span class=&quot;treelist-value&quot;>Description 1</span> </span> </li> </ul> </div> </li> <li> <typo3-backend-tree-node-toggle class=&quot;treelist-control collapsed&quot; data-bs-toggle=&quot;collapse&quot; data-bs-target=&quot;#collapse-list-032f17e98235ecae&quot; aria-expanded=&quot;true&quot;></typo3-backend-tree-node-toggle> <span class=&quot;treelist-group treelist-group-monospace&quot;> <span class=&quot;treelist-label&quot;>key2</span> </span> <div class=&quot;treelist-collapse collapse show&quot; id=&quot;collapse-list-032f17e98235ecae&quot;> <ul class=&quot;treelist&quot;> <li> <span class=&quot;treelist-group treelist-group-monospace&quot;> <span class=&quot;treelist-label&quot;>0</span> <span class=&quot;treelist-operator&quot;>=</span> <span class=&quot;treelist-value&quot;>Option 2</span> </span> </li> </ul> </div> </li> </ul> </div> </li> <li> <span class=&quot;treelist-group treelist-group-monospace&quot;> <span class=&quot;treelist-label&quot;>exampleInterval</span> <span class=&quot;treelist-operator&quot;>=</span> <span class=&quot;treelist-value&quot;>15 minutes</span> </span> </li> <li> <typo3-backend-tree-node-toggle class=&quot;treelist-control collapsed&quot; data-bs-toggle=&quot;collapse&quot; data-bs-target=&quot;#collapse-list-68d1352020c51580&quot; aria-expanded=&quot;false&quot;></typo3-backend-tree-node-toggle> <span class=&quot;treelist-group treelist-group-monospace&quot;> <span class=&quot;treelist-label&quot;>EXT</span> </span> <div class=&quot;treelist-collapse collapse&quot; id=&quot;collapse-list-68d1352020c51580&quot;> <ul class=&quot;treelist&quot;> <li> <span class=&quot;treelist-group treelist-group-monospace&quot;> <span class=&quot;treelist-label&quot;>exampleConfiguration</span> <span class=&quot;treelist-operator&quot;>=</span> <span class=&quot;treelist-value&quot;>lorem ipsum dolor</span> </span> </li> </ul> </div> </li> <li> <span class=&quot;treelist-group treelist-group-monospace&quot;> <span class=&quot;treelist-label&quot;>USER</span> <span class=&quot;treelist-operator&quot;>=</span> </span> </li> </ul>" title="Copy code to clipboard">
+          <span aria-hidden="true" class="t3js-icon icon icon-size-small icon-state-default icon-actions-clipboard" data-identifier="actions-clipboard">
+            <span class="icon-markup">
+              <svg class="icon-color">
+                <use xlink:href="/_t3/14/public/core/Icons/T3Icons/sprites/actions.svg#actions-clipboard">
+                </use>
+              </svg>
+            </span>
+          </span>
+          Copy
+        </typo3-copy-to-clipboard>
+      </div>
+      <typo3-t3editor-codemirror mode="{&quot;name&quot;:&quot;@codemirror/lang-html&quot;,&quot;exportName&quot;:&quot;html&quot;,&quot;flags&quot;:2,&quot;items&quot;:[{&quot;type&quot;:&quot;invoke&quot;,&quot;method&quot;:null,&quot;args&quot;:[]}]}" readonly="readonly">
+        <textarea rows="72" wrap="off">
+<ul class="treelist">
+    <li>
+        <typo3-backend-tree-node-toggle class="treelist-control collapsed" data-bs-toggle="collapse" data-bs-target="#collapse-list-1686230946" aria-expanded="true"></typo3-backend-tree-node-toggle>
+        <span class="treelist-group treelist-group-monospace">
+            <span class="treelist-label">items</span>
+        </span>
+        <div class="treelist-collapse collapse show" id="collapse-list-1686230946">
+            <ul class="treelist">
+                <li>
+                    <typo3-backend-tree-node-toggle class="treelist-control collapsed" data-bs-toggle="collapse" data-bs-target="#collapse-list-2511c918639b1bd8" aria-expanded="true"></typo3-backend-tree-node-toggle>
+                    <span class="treelist-group treelist-group-monospace">
+                        <span class="treelist-label">key1</span>
+                    </span>
+                    <div class="treelist-collapse collapse show" id="collapse-list-2511c918639b1bd8">
+                        <ul class="treelist">
+                            <li>
+                                <span class="treelist-group treelist-group-monospace">
+                                    <span class="treelist-label">0</span> <span class="treelist-operator">=</span> <span class="treelist-value">Option 1</span>
+                                </span>
+                            </li>
+                            <li>
+                                <span class="treelist-group treelist-group-monospace">
+                                    <span class="treelist-label">1</span> <span class="treelist-operator">=</span> <span class="treelist-value">Description 1</span>
+                                </span>
+                            </li>
+                        </ul>
+                    </div>
+                </li>
+                <li>
+                    <typo3-backend-tree-node-toggle class="treelist-control collapsed" data-bs-toggle="collapse" data-bs-target="#collapse-list-032f17e98235ecae" aria-expanded="true"></typo3-backend-tree-node-toggle>
+                    <span class="treelist-group treelist-group-monospace">
+                        <span class="treelist-label">key2</span>
+                    </span>
+                    <div class="treelist-collapse collapse show" id="collapse-list-032f17e98235ecae">
+                        <ul class="treelist">
+                            <li>
+                                <span class="treelist-group treelist-group-monospace">
+                                    <span class="treelist-label">0</span> <span class="treelist-operator">=</span> <span class="treelist-value">Option 2</span>
+                                </span>
+                            </li>
+                        </ul>
+                    </div>
+                </li>
+            </ul>
+        </div>
+    </li>
+    <li>
+        <span class="treelist-group treelist-group-monospace">
+            <span class="treelist-label">exampleInterval</span> <span class="treelist-operator">=</span> <span class="treelist-value">15 minutes</span>
+        </span>
+    </li>
+    <li>
+        <typo3-backend-tree-node-toggle class="treelist-control collapsed" data-bs-toggle="collapse" data-bs-target="#collapse-list-68d1352020c51580" aria-expanded="false"></typo3-backend-tree-node-toggle>
+        <span class="treelist-group treelist-group-monospace">
+            <span class="treelist-label">EXT</span>
+        </span>
+        <div class="treelist-collapse collapse" id="collapse-list-68d1352020c51580">
+            <ul class="treelist">
+                <li>
+                    <span class="treelist-group treelist-group-monospace">
+                        <span class="treelist-label">exampleConfiguration</span> <span class="treelist-operator">=</span> <span class="treelist-value">lorem ipsum dolor</span>
+                    </span>
+                </li>
+            </ul>
+        </div>
+    </li>
+    <li>
+        <span class="treelist-group treelist-group-monospace">
+            <span class="treelist-label">USER</span> <span class="treelist-operator">=</span>
+        </span>
+    </li>
+</ul>
+        </textarea>
+      </typo3-t3editor-codemirror>
+    </div>
+  </div>
+</div>

@@ -2,7 +2,7 @@ import { createReadStream, existsSync, statSync, watch } from 'node:fs';
 import { createServer, type IncomingMessage, type ServerResponse } from 'node:http';
 import type { AddressInfo } from 'node:net';
 import { extname, join, resolve, sep } from 'node:path';
-import { adapterFor } from '../adapters/index.ts';
+import { adapterFor, coreAjaxPrefix, recordedSettings } from '../adapters/index.ts';
 import { isMajor, type Major, typo3Dir } from '../paths.ts';
 import { findLabelDomains, labelModule } from '../project/label-domains.ts';
 import type { Project } from '../project/project.ts';
@@ -109,7 +109,7 @@ export async function startServer(project: Project, options: ServerOptions): Pro
   async function ajaxRoute(major: Major, path: string, request: IncomingMessage, response: ServerResponse) {
     const url = new URL(request.url ?? '/', 'http://playground');
     const body = await readBody(request);
-    if (path === '/_core/icons') {
+    if (path === `${coreAjaxPrefix}icons`) {
       const raw = url.searchParams.get('icon') ?? (body as { icon?: string } | null)?.icon;
       const [identifier = '', size = 'small', overlay = null, state = 'default'] = JSON.parse(raw ?? '[]') as (
         | string
@@ -124,8 +124,22 @@ export async function startServer(project: Project, options: ServerOptions): Pro
       );
       return;
     }
-    if (path === '/_core/usersettings_process') {
+    if (path === `${coreAjaxPrefix}usersettings_process`) {
       send(response, 200, 'application/json', '{}');
+      return;
+    }
+    if (path.startsWith(coreAjaxPrefix)) {
+      const identifier = path.slice(coreAjaxPrefix.length);
+      const settings = recordedSettings(major, {}) as { ajaxUrls: Record<string, string> };
+      if (!(identifier in settings.ajaxUrls))
+        throw new HttpError(404, `TYPO3 ${major} has no AJAX route ${identifier}`);
+      options.log(`warning: the core AJAX route ${identifier} is not available in the playground`);
+      send(
+        response,
+        501,
+        'application/json',
+        JSON.stringify({ error: `${identifier} is not available in the playground` }),
+      );
       return;
     }
     const route = (await project.ajaxRoutes()).find((candidate) => candidate.path === path);

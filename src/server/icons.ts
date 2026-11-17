@@ -38,10 +38,10 @@ export class Icons {
     }
   }
 
+  /** `IconRegistry::registerAlias()` copies the target's configuration, so an alias keeps its own identifier. */
   private resolve(identifier: string): [string, Registered] {
-    const id = this.icons.has(identifier) ? identifier : (this.aliases.get(identifier) ?? identifier);
-    const icon = this.icons.get(id);
-    if (icon) return [id, icon];
+    const icon = this.icons.get(identifier) ?? this.icons.get(this.aliases.get(identifier) ?? identifier);
+    if (icon) return [identifier, icon];
     const fallback = this.icons.get('default-not-found');
     if (!fallback) throw new Error('icons.json has no default-not-found icon');
     return ['default-not-found', fallback];
