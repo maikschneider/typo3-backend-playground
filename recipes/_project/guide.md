@@ -17,6 +17,14 @@ tbp catalog modal size                         # markup recorded in real TYPO3; 
 
 `shot` writes `shots/<module-id>-v13.png` and `-v14.png` and exits non-zero on a console error (failed requests included) or a missing `--wait` selector. It needs a Chromium: a cached Playwright Chromium is found automatically, otherwise run `npx playwright-core install chromium` once. `port-check` exits non-zero on errors and names file, line and TYPO3 version. `tbp smoke` checks the package's core assets on both versions; it needs no project. `tbp catalog` searches the markup recorded in real TYPO3 13 and 14 (styleguide components, backend frame, docheader); copy from it instead of guessing core markup.
 
+## Backend frame
+
+Use `tbp serve --frame` or `tbp shot <module-id> --frame --typo3 13,14` to open modules inside the recorded backend frame. Standalone mode remains the default. Framed screenshots are named `shots/<module-id>-frame-v13.png` and `-v14.png`; click and wait selectors search the module iframe and then the top frame (modals and notifications).
+
+The module menu combines recorded core modules with the project's `Modules.php`. Modules inherit their parent's navigation component unless `inheritNavigationComponentFromMainModule` is false (as in the wizard recipe). The module recipe inherits the page tree. Tree selection passes `id=` to the module; reload and browser back/forward preserve the deep link. Set `startModule` in `playground.json` to choose the initial module.
+
+The page tree uses recorded styleguide pages. Override it with `playground/page-tree.json`, an array of core tree nodes (`identifier`, `parentIdentifier`, `name`, `depth`, `stateIdentifier`, `icon`, `hasChildren`, `expanded`); copy the shape from `catalog/v13/frame/page-tree-data.json` or its v14 equivalent. Tree data is sample data, not TYPO3 records. Drag/drop and context actions are disabled; core modules show placeholders, live search is disabled, and unsupported backend actions answer 501. There is no PHP, login or persistence behind the frame.
+
 ## Folders
 
 | Path | Ported? | Contents |

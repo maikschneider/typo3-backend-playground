@@ -76,6 +76,12 @@ class CampaignWizard {
     );
     await MultiStepWizard.addFinalProcessingSlide((_slide, settings) => this.save(settings));
     MultiStepWizard.show();
+    // TYPO3 14.3 sets Modal.currentModal one animation frame after the wizard's modal callback reads it, which
+    // then throws and skips the first slide's setup (core race). The modal has rendered the slides by the
+    // next microtask, before that callback continues.
+    queueMicrotask(() => {
+      Modal.currentModal ??= MultiStepWizard.getComponent().get(0).closest('typo3-backend-modal');
+    });
   }
 
   async save(settings) {

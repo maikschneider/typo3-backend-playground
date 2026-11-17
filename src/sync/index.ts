@@ -86,10 +86,14 @@ export async function sync(major: Major, source: string, ref: string = pinnedTag
 
   for (const ext of sysexts) {
     const from = join(sysextDir(source, ext), 'Resources/Public');
-    const skipped = prune.filter((rule) => rule.ext === ext).map((rule) => join(from, rule.path));
+    const rules = prune.filter((rule) => rule.ext === ext);
+    const skipped = rules.map((rule) => join(from, rule.path));
+    const kept = rules.flatMap((rule) => (rule.keep ?? []).map((path) => join(from, path)));
     cpSync(from, join(out, 'public', ext), {
       recursive: true,
-      filter: (path) => !skipped.some((skip) => path === skip || path.startsWith(`${skip}/`)),
+      filter: (path) =>
+        kept.some((keep) => keep === path || keep.startsWith(`${path}/`)) ||
+        !skipped.some((skip) => path === skip || path.startsWith(`${skip}/`)),
     });
   }
   cpSync(join(source, 'Build/Sources/TypeScript'), join(out, 'sources'), { recursive: true });

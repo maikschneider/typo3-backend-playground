@@ -86,7 +86,7 @@ export async function ajaxUrls(context: PageContext): Promise<Record<string, str
 }
 
 /** JSON for an inline `<script>`: `</script>` and `<!--` can't break out. */
-function scriptJson(value: unknown): string {
+export function scriptJson(value: unknown): string {
   return JSON.stringify(value).replaceAll('<', '\\u003C');
 }
 
@@ -278,19 +278,78 @@ export function pageFlashMessages(context: PageContext, page: PageData, file: st
   );
 }
 
+/** What a module page needs besides the template: identity of the module and the controller's page data. */
+export interface PageSpec {
+  identifier: string;
+  title: string;
+  iconIdentifier: string | null;
+  /** Route path below `/typo3`, e.g. `/module/web/demo` */
+  path: string;
+  template: { source: string; file: string };
+  /** `Resources/Private` of the extension (layouts, partials), null for built-in pages */
+  privateDir: string | null;
+  page: PageData;
+  pageFile: string;
+}
+
 export async function renderModulePage(context: PageContext, module: Module, options: { dev: boolean }) {
-  const { major, labels } = context;
-  const adapter = adapterFor(major);
   const page = context.project.page(module.identifier);
-  const pageFile = `playground/pages/${module.identifier}.json`;
-  const templatesDir = join(module.extension.dir, 'Resources/Private');
-  const templateFile = templatePath(join(templatesDir, 'Templates'), page.template, major);
+  const privateDir = join(module.extension.dir, 'Resources/Private');
+  const templateFile = templatePath(join(privateDir, 'Templates'), page.template, context.major);
   if (templateFile === null) {
     throw new ProjectError(
-      `Template ${join(templatesDir, 'Templates', page.template)}.html not found (playground/pages/${module.identifier}.json "template")`,
+      `Template ${join(privateDir, 'Templates', page.template)}.html not found (playground/pages/${module.identifier}.json "template")`,
     );
   }
+  return renderPage(
+    context,
+    {
+      identifier: module.identifier,
+      title: moduleTitle(module, context.labels),
+      iconIdentifier: typeof module.config.iconIdentifier === 'string' ? module.config.iconIdentifier : null,
+      path: module.path,
+      template: { source: readFileSync(templateFile, 'utf8'), file: templateFile },
+      privateDir,
+      page,
+      pageFile: `playground/pages/${module.identifier}.json`,
+    },
+    options,
+  );
+}
 
+/** A core module the playground can't run: its title and icon in core's module layout, plus a notice. */
+export async function renderPlaceholderPage(
+  context: PageContext,
+  module: { identifier: string; title: string; iconIdentifier: string | null; path: string },
+  options: { dev: boolean },
+) {
+  const source = `<f:layout name="Module" />
+<f:section name="Content">
+<h1>{title}</h1>
+<f:be.infobox title="{title} isn't available in the playground" state="-1">
+<p>The playground runs the modules of your prototype. Core modules need PHP, so this is a placeholder.</p>
+</f:be.infobox>
+</f:section>`;
+  return renderPage(
+    context,
+    {
+      ...module,
+      template: { source, file: `(placeholder of ${module.identifier})` },
+      privateDir: null,
+      page: { template: '', title: module.title, variables: { title: module.title } },
+      pageFile: `(placeholder of ${module.identifier})`,
+    },
+    options,
+  );
+}
+
+/** Reloads a standalone module page on file changes; inside the frame, the frame reloads itself. */
+export const moduleReloadScript = `if (window.top === window) new EventSource('/_playground/events').addEventListener('reload', () => location.reload());`;
+
+async function renderPage(context: PageContext, spec: PageSpec, options: { dev: boolean }): Promise<RenderedPage> {
+  const { major, labels } = context;
+  const adapter = adapterFor(major);
+  const { page, pageFile, privateDir } = spec;
   const pageRenderer = createPageRendererState();
   const env: FluidEnvironment = {
     major,
@@ -298,15 +357,15 @@ export async function renderModulePage(context: PageContext, module: Module, opt
     icon: (identifier, size, overlay, state, title) => context.icons.markup(identifier, size, overlay, state, title),
     publicUrl: context.publicUrl,
     template: (kind, name) => {
-      const file = templatePath(join(templatesDir, kind), name, major);
+      const file = privateDir === null ? null : templatePath(join(privateDir, kind), name, major);
       return file === null ? null : { source: readFileSync(file, 'utf8'), file };
     },
     moduleLayout: (renderSection) => {
       const defaults = adapter.docHeaderDefaults({
-        moduleIdentifier: module.identifier,
-        moduleTitle: moduleTitle(module, labels),
-        moduleIcon: typeof module.config.iconIdentifier === 'string' ? module.config.iconIdentifier : null,
-        url: `/${major}/typo3${module.path}`,
+        moduleIdentifier: spec.identifier,
+        moduleTitle: spec.title,
+        moduleIcon: spec.iconIdentifier,
+        url: `/${major}/typo3${spec.path}`,
         label: (reference) => {
           const match = /^LLL:(EXT:[^:]+):(.+)$/.exec(reference);
           return (match && labels.label(match[1] ?? '', match[2] ?? '')) ?? '';
@@ -314,7 +373,7 @@ export async function renderModulePage(context: PageContext, module: Module, opt
         icon: (identifier) => context.icons.markup(identifier, 'small', null, 'default', null),
       });
       return adapter.moduleLayout({
-        moduleName: module.identifier,
+        moduleName: spec.identifier,
         // The controller's buttons come before the ones core adds in docHeaderContent()
         docHeader: { ...defaults, buttons: [...docHeaderButtons(context, page, pageFile), ...defaults.buttons] },
         flashMessages: pageFlashMessages(context, page, pageFile),
@@ -328,27 +387,16 @@ export async function renderModulePage(context: PageContext, module: Module, opt
     warnings: [],
   };
   const body = new FluidLite(env).render(
-    readFileSync(templateFile, 'utf8'),
-    templateFile,
+    spec.template.source,
+    spec.template.file,
     (page.variables ?? {}) as Record<string, Value>,
   );
 
-  const lang: Record<string, string> = {};
-  for (const file of [...adapter.manifest.topFrameLabelFiles, ...(page.labelFiles ?? [])]) {
-    const fileLabels = labels.file(file);
-    if (fileLabels === null) throw new ProjectError(`Label file ${file} not found`);
-    Object.assign(lang, fileLabels);
-  }
-  Object.assign(lang, pageRenderer.inlineLabels);
+  const lang = { ...topFrameLabels(context, page.labelFiles ?? []), ...pageRenderer.inlineLabels };
 
   const settings = { ...adapter.settings(await ajaxUrls(context)), ...pageRenderer.inlineSettings };
   const modules = [...new Set([...adapter.headModules(), ...pageRenderer.javaScriptModules])];
-  const title = pageRenderer.pageTitle ?? page.title ?? module.identifier;
-  // $GLOBALS['TYPO3_CONF_VARS']['BE']['stylesheets']['backend'] = 'EXT:backend/Resources/Public/Css': every file in it
-  const stylesheets = readdirSync(join(typo3Dir(major), 'public/backend/Css'))
-    .filter((file) => file.endsWith('.css'))
-    .sort()
-    .map((file) => `/_t3/${major}/public/backend/Css/${file}`);
+  const title = pageRenderer.pageTitle ?? page.title ?? spec.identifier;
   const htmlAttributes = Object.entries(adapter.htmlAttributes())
     .map(([name, value]) => ` ${name}="${escapeHtml(value)}"`)
     .join('');
@@ -357,12 +405,14 @@ export async function renderModulePage(context: PageContext, module: Module, opt
     `<title>${escapeHtml(title)}</title>`,
     `<link rel="icon" href="/_t3/${major}/public/backend/Icons/favicon.ico">`,
     '<meta name="viewport" content="width=device-width, initial-scale=1">',
-    ...[...stylesheets, ...pageRenderer.cssFiles].map((href) => `<link rel="stylesheet" href="${escapeHtml(href)}">`),
+    ...[...backendStylesheets(major), ...pageRenderer.cssFiles].map(
+      (href) => `<link rel="stylesheet" href="${escapeHtml(href)}">`,
+    ),
     `<script type="importmap">${scriptJson(importMap(context))}</script>`,
     `<script>window.TYPO3 = Object.assign(window.TYPO3 || {}, ${scriptJson({ settings, lang })});</script>`,
     `<script type="module">${modules.map((module) => `import ${scriptJson(module)};`).join('')}</script>`,
     ...pageRenderer.jsFiles.map((src) => `<script src="${escapeHtml(src)}"></script>`),
-    ...(options.dev ? ['<script type="module" src="/_playground/reload.js"></script>'] : []),
+    ...(options.dev ? [`<script type="module">${moduleReloadScript}</script>`] : []),
   ];
   const html = `<!DOCTYPE html>
 <html${htmlAttributes}>
@@ -374,5 +424,24 @@ ${body}
 </body>
 </html>
 `;
-  return { html, warnings: env.warnings, unsupported: [...env.unsupported] } satisfies RenderedPage;
+  return { html, warnings: env.warnings, unsupported: [...env.unsupported] };
+}
+
+/** `$GLOBALS['TYPO3_CONF_VARS']['BE']['stylesheets']['backend'] = 'EXT:backend/Resources/Public/Css'`: every file in it */
+export function backendStylesheets(major: Major): string[] {
+  return readdirSync(join(typo3Dir(major), 'public/backend/Css'))
+    .filter((file) => file.endsWith('.css'))
+    .sort()
+    .map((file) => `/_t3/${major}/public/backend/Css/${file}`);
+}
+
+/** The labels core puts into `TYPO3.lang` of the top frame (`BackendController`), plus `extra` files. */
+export function topFrameLabels(context: PageContext, extra: string[] = []): Record<string, string> {
+  const lang: Record<string, string> = {};
+  for (const file of [...adapterFor(context.major).manifest.topFrameLabelFiles, ...extra]) {
+    const fileLabels = context.labels.file(file);
+    if (fileLabels === null) throw new ProjectError(`Label file ${file} not found`);
+    Object.assign(lang, fileLabels);
+  }
+  return lang;
 }

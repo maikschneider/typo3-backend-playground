@@ -1,5 +1,6 @@
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { join, relative } from 'node:path';
+import type { Locator, Page } from 'playwright-core';
 import type { Major } from '../paths.ts';
 import type { Module, Project } from '../project/project.ts';
 import { startServer } from '../server/server.ts';
@@ -14,6 +15,8 @@ export interface ShotOptions {
   out: string;
   /** Pause after the last step so animations (modal fade, carousel) settle. */
   settleMs: number;
+  /** Open the module inside the backend frame (menu, page tree) instead of standalone. */
+  frame?: boolean;
 }
 
 export interface ConsoleEntry {
@@ -50,7 +53,14 @@ export function parseViewport(value: string): { width: number; height: number } 
 /** One PNG per TYPO3 version plus `<module>.console.json`; errors = console errors, page errors, failed steps. */
 export async function shot(project: Project, options: ShotOptions): Promise<ShotResult[]> {
   const module = await findModule(project, options.target);
-  const server = await startServer(project, { port: 0, host: '127.0.0.1', dev: false, log: () => {} });
+  const name = options.frame ? `${module.identifier}-frame` : module.identifier;
+  const server = await startServer(project, {
+    port: 0,
+    host: '127.0.0.1',
+    dev: false,
+    frame: options.frame === true,
+    log: () => {},
+  });
   const browser = await launchChromium().catch(async (error: unknown) => {
     await server.close();
     throw error;
@@ -83,17 +93,16 @@ export async function shot(project: Project, options: ShotOptions): Promise<Shot
         if (!response?.ok()) {
           errors.push(`${url} answered ${response?.status()}: ${(await response?.text())?.slice(0, 500)}`);
         }
+        if (options.frame) await frameReady(page, module.identifier);
         for (const selector of options.clicks) {
-          await page.click(selector, { timeout: 10_000 });
+          await (await visible(page, selector, options.frame === true, 10_000)).click();
         }
-        if (options.wait) {
-          await page.waitForSelector(options.wait, { state: 'visible', timeout: 15_000 });
-        }
+        if (options.wait) await visible(page, options.wait, options.frame === true, 15_000);
         await page.waitForTimeout(options.settleMs);
       } catch (error) {
         errors.push((error as Error).message.split('\n')[0] ?? String(error));
       }
-      const file = join(options.out, `${module.identifier}-v${major}.png`);
+      const file = join(options.out, `${name}-v${major}.png`);
       await page.screenshot({ path: file });
       await context.close();
       results.push({ major, file, console: consoleEntries, errors });
@@ -103,8 +112,35 @@ export async function shot(project: Project, options: ShotOptions): Promise<Shot
     await server.close();
   }
   const log = Object.fromEntries(results.map((result) => [`v${result.major}`, result.console]));
-  writeFileSync(join(options.out, `${module.identifier}.console.json`), `${JSON.stringify(log, null, 2)}\n`);
+  writeFileSync(join(options.out, `${name}.console.json`), `${JSON.stringify(log, null, 2)}\n`);
   return results;
+}
+
+/** The module page in the frame's iframe has loaded and the navigation component (if any) shows its nodes. */
+async function frameReady(page: Page, identifier: string): Promise<void> {
+  await moduleFrame(page).locator(`.module[data-module-name="${identifier}"]`).waitFor({ timeout: 15_000 });
+  const navigation = page.locator('typo3-backend-navigation-component-pagetree, #typo3-pagetree');
+  if ((await navigation.count()) > 0) await page.locator('[role="treeitem"]').first().waitFor({ timeout: 15_000 });
+}
+
+function moduleFrame(page: Page) {
+  return page.frameLocator('iframe[name="list_frame"]');
+}
+
+/**
+ * The first visible match of `selector`. In the frame it's looked up in the module first, then in the top
+ * frame, where core renders modals and notifications opened by the module.
+ */
+async function visible(page: Page, selector: string, frame: boolean, timeout: number): Promise<Locator> {
+  const candidates = frame ? [moduleFrame(page).locator(selector), page.locator(selector)] : [page.locator(selector)];
+  const deadline = Date.now() + timeout;
+  for (;;) {
+    for (const candidate of candidates) {
+      if (await candidate.first().isVisible()) return candidate.first();
+    }
+    if (Date.now() > deadline) throw new Error(`${selector} is not visible after ${timeout} ms`);
+    await page.waitForTimeout(100);
+  }
 }
 
 export function reportShot(results: ShotResult[], cwd: string): boolean {

@@ -1,6 +1,5 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { parseHtml, serializeHtml } from '../../snapshot/html.ts';
 import {
   normalizeHtml,
   normalizeJson,
@@ -9,6 +8,7 @@ import {
   normalizeSystemInformation,
   normalizeUniqueIds,
 } from '../../snapshot/normalize.ts';
+import { parseHtml, serializeHtml } from '../../src/html-tree.ts';
 
 const context = { major: 14 as const, assets: { '0123456789abcdef0123456789abcdef': 'backend' }, ownExtensions: [] };
 

@@ -5,11 +5,13 @@ import { escapeHtml } from '../html.ts';
  * `SvgSpriteIconProvider`, `SvgIconProvider`/`BitmapIconProvider`).
  */
 
-export type IconSource = { sprite: string } | { source: string };
+/** `inline` is SVG source (`alternativeMarkupIdentifier="inline"`). */
+export type IconSource = { sprite: string } | { source: string } | { inline: string };
 
 const dimensions: Record<string, number> = { small: 16, default: 32, medium: 32, large: 48, mega: 64, overlay: 16 };
 
 export function iconInner(icon: IconSource, size: string): string {
+  if ('inline' in icon) return icon.inline;
   if ('sprite' in icon) return `<svg class="icon-color"><use xlink:href="${escapeHtml(icon.sprite)}" /></svg>`;
   const px = dimensions[size] ?? 16;
   return `<img src="${escapeHtml(icon.source)}" width="${px}" height="${px}" alt="" />`;

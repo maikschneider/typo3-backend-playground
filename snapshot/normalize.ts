@@ -1,5 +1,13 @@
+import {
+  type ElementNode,
+  find,
+  findAll,
+  type HtmlNode,
+  hasClass,
+  parseHtml,
+  serializeHtml,
+} from '../src/html-tree.ts';
 import type { Major } from '../src/paths.ts';
-import { type ElementNode, find, findAll, type HtmlNode, hasClass, parseHtml, serializeHtml } from './html.ts';
 
 /**
  * Normalizer of the snapshot job (PLAN.md 5.1 step 6): makes recordings independent of the run (tokens,

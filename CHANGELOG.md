@@ -6,6 +6,9 @@ All notable changes to this project are documented in this file. The format foll
 
 ### Added
 
+- Opt-in backend frame (`serve --frame`, `shot --frame`): recorded topbar, module menu with prototype modules, live page tree, module iframe, deep links and browser history, core module placeholders and frame smoke on both majors.
+- Menu contract and frame navigation browser tests for TYPO3 13 and 14.
+
 - Repository skeleton: npm package `typo3-backend-playground` (bins `typo3-backend-playground` and `tbp`, CLI stub), TypeScript, Biome, `node:test`.
 - PHP config evaluator (`src/project/php-config.ts`) that reads `JavaScriptModules.php`, `Backend/Modules.php` and `Backend/AjaxRoutes.php` without PHP.
 - `npm run sync`: builds `dist/typo3/v13` and `v14` (core assets, TS sources, import map, label modules, `TYPO3.lang` JSON, manifest) from the tags pinned in `typo3-versions.json`.

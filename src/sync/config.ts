@@ -37,11 +37,13 @@ export const notShipped: { name: string; why: string }[] = [
   { name: 'chart.js', why: 'dashboard' },
 ];
 
-/** Paths (relative to `Resources/Public/` of a sysext) that are not copied. */
-export const prune: { ext: string; path: string; why: string }[] = [
+/** Paths (relative to `Resources/Public/` of a sysext) that are not copied, except the files in `keep`. */
+export const prune: { ext: string; path: string; why: string; keep?: string[] }[] = [
   {
     ext: 'core',
     path: 'Icons/T3Icons/svgs',
     why: 'one SVG per icon (≈ 4 MB); the sprites plus icons.json render every icon through <use>',
+    // The backend frame's user toolbar item shows it as an <img> (`Avatar` without an image)
+    keep: ['Icons/T3Icons/svgs/avatar/avatar-default.svg'],
   },
 ];

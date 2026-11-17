@@ -23,11 +23,14 @@ Usage: typo3-backend-playground <command> [options]   (alias: tbp)
 Commands:
   new <dir> --recipe <name> --ext <vendor/ext_key> [--typo3 13,14]
       Create a prototype project from a recipe (${listRecipes().join(', ')}).
-  serve [--port 8080] [--host 127.0.0.1]
+  serve [--port 8080] [--host 127.0.0.1] [--frame]
       Serve the project in the current directory; reloads the browser on file changes.
-  shot <module-id|path> [--typo3 13,14] [--click <selector>]... [--wait <selector>]
+      --frame opens modules inside the backend frame at /<13|14>/typo3/. Standalone is the default.
+  shot <module-id|path> [--typo3 13,14] [--frame] [--click <selector>]... [--wait <selector>]
        [--viewport 1400x900] [--out shots]
       One screenshot per TYPO3 version. Exits non-zero on console errors or a missing --wait selector.
+      --frame shows the module inside the backend frame (menu, page tree); --click and --wait then
+      look in the module first, then in the top frame (modals).
   smoke [--typo3 13,14]
       Checks the bundled core assets: imports every core module, runs modal, notification, icon and
       wizard, and expects a clean console. Needs no project.
@@ -83,18 +86,24 @@ packages/ is the extension, playground/ is sample data that is never ported (see
   if (command === 'serve') {
     const { values } = parseArgs({
       args: rest,
-      options: { port: { type: 'string', default: '8080' }, host: { type: 'string', default: '127.0.0.1' } },
+      options: {
+        port: { type: 'string', default: '8080' },
+        host: { type: 'string', default: '127.0.0.1' },
+        frame: { type: 'boolean', default: false },
+      },
     });
     const project = Project.find(process.cwd());
     const server = await startServer(project, {
       port: Number(values.port),
       host: values.host,
       dev: true,
+      frame: values.frame,
       log: (message) => console.log(message),
     });
     const modules = await project.modules();
     console.log(`Serving ${project.root} at ${server.url}`);
     for (const major of project.config().typo3) {
+      if (values.frame) console.log(`  TYPO3 ${major} backend: ${server.url}/${major}/typo3/`);
       for (const module of modules) console.log(`  TYPO3 ${major}: ${server.url}/${major}/typo3${module.path}`);
     }
     await new Promise<void>((done) => {
@@ -115,11 +124,14 @@ packages/ is the extension, playground/ is sample data that is never ported (see
         wait: { type: 'string' },
         viewport: { type: 'string', default: '1400x900' },
         out: { type: 'string', default: 'shots' },
+        frame: { type: 'boolean', default: false },
       },
     });
     const [target] = positionals;
     if (!target) {
-      console.error('Usage: tbp shot <module-id|path> [--typo3 13,14] [--click <selector>]... [--wait <selector>]');
+      console.error(
+        'Usage: tbp shot <module-id|path> [--typo3 13,14] [--frame] [--click <selector>]... [--wait <selector>]',
+      );
       return 2;
     }
     const project = Project.find(process.cwd());
@@ -131,6 +143,7 @@ packages/ is the extension, playground/ is sample data that is never ported (see
       viewport: parseViewport(values.viewport),
       out: resolve(values.out),
       settleMs: 600,
+      frame: values.frame,
     });
     return reportShot(results, process.cwd()) ? 0 : 1;
   }
