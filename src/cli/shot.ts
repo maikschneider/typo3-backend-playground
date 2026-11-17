@@ -11,13 +11,12 @@ import { startServer } from '../server/server.ts';
 import { launchChromium } from './browser.ts';
 
 /** A step before the screenshot, in command-line order; `fill` also selects an option of a `<select>`. */
-export type ShotAction = { click: string } | { fill: string; value: string } | { check: string };
+export type ShotAction = { click: string } | { fill: string; value: string } | { check: string } | { wait: string };
 
 export interface ShotOptions {
   target: string;
   majors: Major[];
   actions: ShotAction[];
-  wait: string | null;
   viewport: { width: number; height: number };
   out: string;
   /** Pause after the last step so animations (modal fade, carousel) settle. */
@@ -47,6 +46,18 @@ export function parseFill(argument: string): { fill: string; value: string } {
     }
   }
   throw new Error(`--fill needs <selector>=<value>, got "${argument}"`);
+}
+
+/** `--click`, `--fill`, `--check` and `--wait` of `parseArgs()` tokens, in command-line order. */
+export function shotActions(tokens: { kind: string; name?: string; value?: string }[]): ShotAction[] {
+  return tokens.flatMap((token): ShotAction[] => {
+    if (token.kind !== 'option' || token.value === undefined) return [];
+    if (token.name === 'click') return [{ click: token.value }];
+    if (token.name === 'check') return [{ check: token.value }];
+    if (token.name === 'wait') return [{ wait: token.value }];
+    if (token.name === 'fill') return [parseFill(token.value)];
+    return [];
+  });
 }
 
 /** File name part of an optional color scheme: `-dark` */
@@ -136,7 +147,6 @@ export async function shot(project: Project, options: ShotOptions): Promise<Shot
         }
         if (options.frame) await frameReady(page, module.identifier);
         for (const action of options.actions) await runAction(page, action, options.frame === true);
-        if (options.wait) await visible(page, options.wait, options.frame === true, 15_000);
         await page.waitForTimeout(options.settleMs);
       } catch (error) {
         errors.push((error as Error).message.split('\n')[0] ?? String(error));
@@ -156,7 +166,9 @@ export async function shot(project: Project, options: ShotOptions): Promise<Shot
 }
 
 async function runAction(page: Page, action: ShotAction, frame: boolean): Promise<void> {
-  if ('click' in action) {
+  if ('wait' in action) {
+    await visible(page, action.wait, frame, 15_000);
+  } else if ('click' in action) {
     await (await visible(page, action.click, frame, 10_000)).click();
   } else if ('check' in action) {
     await (await visible(page, action.check, frame, 10_000)).check();
