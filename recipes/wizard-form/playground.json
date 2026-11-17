@@ -1,0 +1,6 @@
+{
+  "name": "wizard-form-demo",
+  "typo3": [13, 14],
+  "extensions": ["packages/wizard_form_demo"],
+  "startModule": "web_wizardformdemo"
+}

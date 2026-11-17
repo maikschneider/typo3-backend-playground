@@ -1,0 +1,19 @@
+{
+  "nextUid": 3,
+  "events": [
+    {
+      "uid": 1,
+      "title": "Spring product launch",
+      "date": "2027-03-18",
+      "category": "conference",
+      "published": true
+    },
+    {
+      "uid": 2,
+      "title": "Accessibility basics",
+      "date": "2027-02-11",
+      "category": "workshop",
+      "published": false
+    }
+  ]
+}
