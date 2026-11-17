@@ -11,7 +11,7 @@ import { readXlf } from '../project/xlf.ts';
 import { iconRequest } from '../shell/icon-registry.ts';
 import { localUrl, parseEditRequest, type RecordValues, recordsOf, renderEditForm } from './edit-form.ts';
 import { coreAjaxResponse, frameModel, renderFrame, startModule, systemInformationMenu } from './frame.ts';
-import { type DemoState, mockBody } from './mock-response.ts';
+import { type DemoState, decodeBody, mockBody } from './mock-response.ts';
 import { initialState, type MockRequest, runMock } from './mocks.ts';
 import { pageContext, renderModulePage, renderPlaceholderPage } from './module-page.ts';
 
@@ -85,21 +85,7 @@ function send(response: ServerResponse, status: number, type: string, body: stri
 async function readBody(request: IncomingMessage): Promise<unknown> {
   const chunks: Buffer[] = [];
   for await (const chunk of request) chunks.push(chunk as Buffer);
-  if (chunks.length === 0) return null;
-  const raw = Buffer.concat(chunks);
-  const type = request.headers['content-type'] ?? '';
-  if (type.includes('application/json')) return JSON.parse(raw.toString('utf8'));
-  if (type.includes('application/x-www-form-urlencoded') || type.includes('multipart/form-data')) {
-    const form = await new Request('http://playground/', {
-      method: 'POST',
-      headers: { 'content-type': type },
-      body: raw,
-    })
-      .formData()
-      .catch(() => null);
-    if (form) return Object.fromEntries([...form.entries()].map(([key, value]) => [key, String(value)]));
-  }
-  return raw.toString('utf8');
+  return decodeBody(request.headers['content-type'] ?? '', new Uint8Array(Buffer.concat(chunks)));
 }
 
 const reloadClient = `new EventSource('/_playground/events').addEventListener('reload', () => location.reload());\n`;

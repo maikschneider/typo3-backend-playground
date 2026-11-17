@@ -10,6 +10,7 @@ import { readScenario } from '../../src/export/scenario.ts';
 import { serveStatic } from '../../src/export/static-server.ts';
 import { packageRoot } from '../../src/paths.ts';
 import { Project } from '../../src/project/project.ts';
+import { decodeBody } from '../../src/server/mock-response.ts';
 
 /** `tbp export` (PLAN.md 11) without a browser: URLs, file list, scenario validation. Needs `npm run sync 13 14`. */
 
@@ -216,5 +217,26 @@ describe('export: browser modules', () => {
       assert.doesNotMatch(code, /\.ts'/, `${path} still imports .ts`);
       assert.doesNotMatch(code, /:\s*(string|number|boolean)\b[,)]/, `${path} still has type annotations`);
     }
+  });
+});
+
+describe('mocks: request bodies (serve and exports)', () => {
+  const bytes = (text: string) => new TextEncoder().encode(text);
+
+  it('decodes JSON, form fields and text, and keeps a malformed form as text', async () => {
+    assert.equal(await decodeBody('application/json', bytes('')), null);
+    assert.deepEqual(await decodeBody('application/json', bytes('{"a":1}')), { a: 1 });
+    assert.deepEqual(await decodeBody('application/x-www-form-urlencoded', bytes('a=1&b=x+y')), { a: '1', b: 'x y' });
+    const multipart = new Request('http://x/', {
+      method: 'POST',
+      body: (() => {
+        const form = new FormData();
+        form.set('title', 'Autumn');
+        return form;
+      })(),
+    });
+    const type = multipart.headers.get('content-type') ?? '';
+    assert.deepEqual(await decodeBody(type, new Uint8Array(await multipart.arrayBuffer())), { title: 'Autumn' });
+    assert.equal(await decodeBody('multipart/form-data; boundary=x', bytes('not a form')), 'not a form');
   });
 });

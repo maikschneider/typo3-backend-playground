@@ -49,3 +49,15 @@ export function normalizeMock(value: unknown): MockResponse {
 export function mockBody(response: MockResponse): string {
   return typeof response.body === 'string' ? response.body : JSON.stringify(response.body);
 }
+
+/** `request.body` of a mock: parsed JSON, form fields as strings, else the text; null without a body. */
+export async function decodeBody(type: string, raw: Uint8Array<ArrayBuffer>): Promise<unknown> {
+  if (raw.length === 0) return null;
+  const text = new TextDecoder().decode(raw);
+  if (type.includes('application/json')) return JSON.parse(text);
+  if (type.includes('application/x-www-form-urlencoded') || type.includes('multipart/form-data')) {
+    const form = await new Response(raw, { headers: { 'content-type': type } }).formData().catch(() => null);
+    if (form) return Object.fromEntries([...form.entries()].map(([key, value]) => [key, String(value)]));
+  }
+  return text;
+}
