@@ -36,7 +36,9 @@ npm run build      # src/ → dist/
 
 CI (`.github/workflows/ci.yml`) runs the same npm scripts: `check:static`, `test` (after `sync 13 14`), `smoke` (builds, then runs the built CLI) and `test:recipes:13` / `test:recipes:14` (after `chromium` and `sync <major>`). `nightly-main.yml` builds TYPO3 `main` into the 14 slot (`npm run sync -- 14 --ref main`) and runs smoke and the 14 recipe e2e against it as an early warning; it commits and publishes nothing.
 
-`npm run sync <major>…` clones the tag pinned in `typo3-versions.json` sparsely into `.cache/` and builds `dist/typo3/v<major>`; `--ref <tag|branch>` builds another tag or branch into that major's slot without touching the pin, and `--source <checkout>` uses an existing TYPO3 checkout at that ref instead (both: one major per call).
+`npm run sync <major>…` clones the tag pinned in `typo3-versions.json` sparsely into `.cache/` and builds `dist/typo3/v<major>`, including `THIRD-PARTY-NOTICES.md`; `--ref <tag|branch>` builds another tag or branch into that major's slot without touching the pin, and `--source <checkout>` uses an existing TYPO3 checkout at that ref instead (both: one major per call). The sync fails if a bundled library has a license outside the allow-list in `src/sync/config.ts` (gate G7).
+
+`npm run sync:bot` is what `sync.yml` runs daily: it pins the newest patch tag of every major (or `--tag vX.Y.Z`), syncs, runs smoke and, with `--commit`, commits the pin; on a failure it restores the pin. `npm run sync:bot -- --tag v14.3.10 --dry-run` tests a tag, older ones included, shows the pin diff and restores the pin (`npm run sync 14` rebuilds the pinned assets afterwards). Manual workflow runs are dry runs unless `dry-run` is unchecked on `main`. The sync never publishes. Pushing the bot commit to `main` needs `contents: write` for `GITHUB_TOKEN`; if branch protection blocks it, the push step fails.
 
 `npm run g10 -- <typo3-checkout>…` evaluates every core `JavaScriptModules.php`, `Backend/Modules.php` and `Backend/AjaxRoutes.php` of a TYPO3 monorepo checkout with the PHP config evaluator.
 

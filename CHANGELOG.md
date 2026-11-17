@@ -19,6 +19,8 @@ All notable changes to this project are documented in this file. The format foll
 - Recipe `ajax-action` (a button per row → `AjaxRequest` with a spinner → success or warning notification) with `PORTING.md`.
 - `npm run sync -- <major> --ref <tag|branch>` builds another TYPO3 tag or branch into a major's slot without changing the pin.
 - CI workflow (typecheck and lint, unit, smoke, recipe e2e on 13 and 14) and a nightly smoke and recipe e2e against TYPO3 `main`.
+- `npm run sync` writes `THIRD-PARTY-NOTICES.md` per TYPO3 version and fails on a bundled library whose license is not allow-listed.
+- Sync workflow and `npm run sync:bot`: daily, pins the newest TYPO3 patch tags, syncs, runs smoke and commits the pin as the bot; manual runs take a `tag` and are dry runs by default. Nothing is published.
 
 ### Fixed
 
