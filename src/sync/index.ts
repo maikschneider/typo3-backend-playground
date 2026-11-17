@@ -7,7 +7,7 @@ import { findLabelDomains, labelModule } from '../project/label-domains.ts';
 import { readPhpConfig } from '../project/php-config.ts';
 import { readXlf } from '../project/xlf.ts';
 import { prune, sysexts } from './config.ts';
-import { checkoutTag, fetchTag, git } from './fetch.ts';
+import { checkoutRef, fetchRef, git } from './fetch.ts';
 
 /**
  * Builds `dist/typo3/v<major>` from the pinned tag (PLAN.md section 2):
@@ -15,7 +15,9 @@ import { checkoutTag, fetchTag, git } from './fetch.ts';
  */
 
 export interface Manifest {
+  /** Version without the `v` (`14.3.11`), or the branch name (`main`). */
   typo3: string;
+  /** Tag or branch the assets were built from. */
   tag: string;
   sourceSha: string | null;
   sysexts: string[];
@@ -61,13 +63,16 @@ function xlfFiles(dir: string): string[] {
     .map((entry) => join(entry.parentPath, entry.name))
     .sort();
 }
-export async function sync(major: Major, source: string): Promise<Manifest> {
-  const tag = pinnedTag(major);
+/**
+ * `ref` defaults to the pin. Another tag or a branch (`main` for the nightly early warning, PLAN.md 7)
+ * builds the major's slot from that ref instead; the pin itself is never changed here.
+ */
+export async function sync(major: Major, source: string, ref: string = pinnedTag(major)): Promise<Manifest> {
   let sourceSha: string | null = null;
   if (existsSync(join(source, '.git'))) {
-    const actual = checkoutTag(source);
-    if (actual !== tag) {
-      throw new Error(`${source} is at ${actual ?? 'no tag'}, but typo3-versions.json pins ${tag}`);
+    const actual = checkoutRef(source);
+    if (!actual.includes(ref)) {
+      throw new Error(`${source} is at ${actual.join(', ') || 'a detached HEAD'}, but ${ref} was requested`);
     }
     sourceSha = git(['rev-parse', 'HEAD'], source);
   }
@@ -122,8 +127,8 @@ export async function sync(major: Major, source: string): Promise<Manifest> {
   }
 
   const manifest: Manifest = {
-    typo3: tag.replace(/^v/, ''),
-    tag,
+    typo3: ref.replace(/^v/, ''),
+    tag: ref,
     sourceSha,
     sysexts: [...sysexts],
     features: {
@@ -144,16 +149,23 @@ function writeOut(file: string, content: string): void {
 if (import.meta.main) {
   const { values, positionals } = parseArgs({
     allowPositionals: true,
-    options: { source: { type: 'string' } },
+    options: { source: { type: 'string' }, ref: { type: 'string' } },
   });
   const majorsToSync = positionals.map(Number);
-  if (majorsToSync.length === 0 || !majorsToSync.every(isMajor) || (values.source && majorsToSync.length > 1)) {
-    console.error('Usage: node src/sync/index.ts <13|14>… [--source <typo3-checkout-at-the-pinned-tag>]');
+  if (
+    majorsToSync.length === 0 ||
+    !majorsToSync.every(isMajor) ||
+    ((values.source || values.ref) && majorsToSync.length > 1)
+  ) {
+    console.error(
+      'Usage: node src/sync/index.ts <13|14>… [--ref <tag|branch>] [--source <typo3-checkout-at-that-ref>]',
+    );
     process.exit(2);
   }
   for (const major of majorsToSync) {
-    const source = values.source ?? fetchTag(pinnedTag(major), join(packageRoot, '.cache'));
-    const manifest = await sync(major, source);
+    const ref = values.ref ?? pinnedTag(major);
+    const source = values.source ?? fetchRef(ref, join(packageRoot, '.cache'));
+    const manifest = await sync(major, source, ref);
     console.log(`synced TYPO3 ${manifest.typo3} from ${source} → ${relative(process.cwd(), typo3Dir(major))}`);
   }
 }

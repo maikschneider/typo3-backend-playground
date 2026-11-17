@@ -15,27 +15,31 @@ export function git(args: string[], cwd?: string): string {
   return result.stdout.trim();
 }
 
-/** Tag of a TYPO3 checkout's HEAD, or null if HEAD is not exactly a tag. */
-export function checkoutTag(dir: string): string | null {
-  try {
-    return git(['describe', '--tags', '--exact-match', 'HEAD'], dir);
-  } catch {
-    return null;
-  }
+function tagsAtHead(dir: string): string[] {
+  return git(['tag', '--points-at', 'HEAD'], dir).split('\n').filter(Boolean);
+}
+
+/** Tags pointing at a checkout's HEAD plus its branch; empty for a detached HEAD without a tag. */
+export function checkoutRef(dir: string): string[] {
+  const refs = tagsAtHead(dir);
+  const branch = git(['rev-parse', '--abbrev-ref', 'HEAD'], dir);
+  if (branch !== 'HEAD') refs.push(branch);
+  return refs;
 }
 
 /**
- * Partial clone of one tag (PLAN.md 2.1): no blobs outside the sparse set are downloaded.
- * Cached under `<cacheRoot>/typo3-<tag>`; an existing checkout of the same tag is reused.
+ * Partial clone of one tag or branch (PLAN.md 2.1): no blobs outside the sparse set are downloaded.
+ * Cached under `<cacheRoot>/typo3-<ref>`; an existing checkout of the same tag is reused, a branch is
+ * always cloned fresh.
  */
-export function fetchTag(tag: string, cacheRoot: string): string {
-  const dir = join(cacheRoot, `typo3-${tag}`);
-  if (existsSync(join(dir, '.git')) && checkoutTag(dir) === tag) {
+export function fetchRef(ref: string, cacheRoot: string): string {
+  const dir = join(cacheRoot, `typo3-${ref}`);
+  if (existsSync(join(dir, '.git')) && tagsAtHead(dir).includes(ref)) {
     git(['sparse-checkout', 'set', ...sparsePaths], dir);
     return dir;
   }
   rmSync(dir, { recursive: true, force: true });
-  git(['clone', '--depth', '1', '--filter=blob:none', '--sparse', '--branch', tag, repositoryUrl, dir]);
+  git(['clone', '--depth', '1', '--filter=blob:none', '--sparse', '--branch', ref, repositoryUrl, dir]);
   git(['sparse-checkout', 'set', ...sparsePaths], dir);
   return dir;
 }
