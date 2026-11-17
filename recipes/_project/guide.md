@@ -7,7 +7,7 @@
 ## Quick start
 
 ```sh
-tbp new demo --recipe wizard --ext acme/demo   # recipes: wizard, module, ajax-action, lit-element
+tbp new demo --recipe wizard --ext acme/demo   # recipes: wizard, wizard-form, module, ajax-action, lit-element
 cd demo
 tbp serve                                      # http://127.0.0.1:8080/<13|14>/typo3/module/<path>, reloads on save
 tbp shot web_demo --click '#open-wizard' --wait '.modal-multi-step-wizard' --typo3 13,14
@@ -40,7 +40,7 @@ tbp shot --scenario plan-an-event --typo3 13,14  # one PNG per tour step: shots/
 - Demo state: `playground/state.json` is the start state. An `.mjs` mock gets it as the second argument and may change it: `export default (request, state) => ({ body })`. An export keeps it per browser tab, `tbp serve` in memory until it stops. "Reset demo" restores the start. Pages are rendered once, so data that changes has to come from an AJAX route.
 - Scenarios: `playground/scenarios/<name>.json` is `{"title", "steps": [{"title", "text", "module", "params", "actions", "highlight"}]}`; the first step needs a `module`. Actions: `{"click": sel}`, `{"fill": sel, "value": "…"}` (also for `<select>`), `{"check": sel}`, `{"wait": sel}`; selectors are looked up in the module iframe, then in the top frame, not inside shadow roots. Next continues from the current screen; Back, reloads and deep links (`/<13|14>/typo3/?tour=<name>&step=<n>`) replay from step 1 on a fresh demo state. Keys: → and ← (PageDown, PageUp), `h` hides the overlay.
 - The badge "Prototype · sample data" is on by default; `"badge"` in `playground.json` changes the text or hides it (`false`). The presenter lives outside the TYPO3 markup and adds nothing to `packages/`.
-- `examples/showcase` in the package is a complete click dummy: a module whose list loads through AJAX, a wizard with real form fields (text, date, select, switch) that creates a record into the demo state, the page tree, and a tour. Start there for a wizard with inputs; the `wizard` recipe has only a text field and a switch.
+- `examples/showcase` in the package is a complete click dummy: a module whose list loads through AJAX, a wizard with real form fields (text, date, select, switch) that creates a record into the demo state, the page tree, and a tour. Its wizard validates each step like the `wizard-form` recipe, which is the same interaction without the page tree, ready to `tbp new`.
 
 ## Folders
 
@@ -93,6 +93,17 @@ An argument the targeted TYPO3 version doesn't register throws, as in real Fluid
 | Bootstrap `.progress` | styled | unstyled: use `<typo3-backend-progress-bar>` (both) |
 | Color scheme | `"colorScheme"` in `playground.json`: `auto` (default, follows the browser), `light`, `dark` → `data-color-scheme` | same |
 
+## Build a new interaction
+
+Core has no ready component for most new interactions (a modal with a validated multi-step form, say). Compose one from core parts:
+
+1. Search the catalog: `tbp catalog input`, `tbp catalog select`, `tbp catalog modal`; `--show <id>` prints the markup with its states (`components/input/state`).
+2. Pick the core component that carries it: `@typo3/backend/multi-step-wizard.js` for steps, `@typo3/backend/modal.js` for one dialog, `@typo3/backend/notification.js` for feedback. Read its TypeScript in `dist/typo3/v13/sources/` and `v14/sources/` and compare both.
+3. Compose from the closest recipe (`wizard-form` for a form wizard) and keep its layout: slides as DOM nodes, labels in xlf, AJAX through a route and its mock.
+4. Validate twice: per step in the browser (see "Wizard gotchas"), and in the mock with the same rules and a 400 that names the invalid fields. The PHP stub copies the mock's rules and response shape.
+5. Shoot every state on both versions, then look at every PNG: `tbp shot <module-id> --click '<open>' --wait '#<field>[data-ready]' --fill '#<field>=' --typo3 13,14` for the invalid step, then the summary and the saved list, with `--color-scheme light,dark` and `--out shots/<state>` per state.
+6. `tbp port-check` must report no errors; then port with `PORTING.md`.
+
 ## Modal gotchas
 
 - Modals and notifications opened from a module render in the top frame of the real backend. Pass modal content (and wizard slides) as DOM nodes or a lit template; a string is shown as text.
@@ -112,7 +123,7 @@ An argument the targeted TYPO3 version doesn't register throws, as in real Fluid
 ## Wizard gotchas
 
 - Pass slide content to `MultiStepWizard.addSlide()` as DOM nodes; a string is inserted as text.
-- Set `MultiStepWizard.setup.forceSelection = false` (the property, not `set('forceSelection', …)`), or call `unlockNextStep()` per slide; otherwise "Next" stays disabled.
+- "Next" starts disabled on every slide (`MultiStepWizard.setup.forceSelection`, true by default; set the property, not `set('forceSelection', …)`). Unlock it per slide, or set it to `false` for a wizard without validation.
 - Validate per step: keep `forceSelection` (true, the default), and in each slide's callback (the 6th `addSlide()` argument, run on every visit) unlock "Next" only while the fields are valid; slides without fields (the summary too) call `unlockNextStep()` in theirs. Assign `oninput` instead of adding listeners, so they don't pile up on revisits:
   ```js
   MultiStepWizard.addSlide('basics', title, slide, SeverityEnum.info, step, () => {
@@ -126,6 +137,7 @@ An argument the targeted TYPO3 version doesn't register throws, as in real Fluid
     validate();
   });
   ```
+  The `wizard-form` recipe does this for a text field, a date, a select and a switch, shows errors only once a field was changed, and validates the same rules in its mock and PHP stub.
 - 13 runs the first slide's callback after the modal has faded in (`typo3-modal-shown`), 14 right away. `.carousel-item.active` matches before that on 13, so a `--fill` or scenario `fill` can land before the callback listens. Let the callback set a marker (`data-ready` above) and wait for it.
 - Don't import `@typo3/backend/java-script-module-import-event-handler.js`. The backend frame loads it, and so does the playground; without it the wizard's progress tracker is missing.
 - TYPO3 15 removes `MultiStepWizard` without a replacement; a wizard prototype ports to 13 and 14 only.

@@ -38,7 +38,7 @@ tbp shot web_demo --click '#open-wizard' --wait '.modal-multi-step-wizard' --typ
 tbp port-check                          # does packages/demo run unchanged in TYPO3?
 ```
 
-In a project that installs the package locally (`npm install typo3-backend-playground`), run it as `npx tbp`. `tbp --help` lists every command and option. A project holds the extension in `packages/<ext_key>/`, laid out as it will ship, and sample data and AJAX mocks in `playground/`. Recipes for `tbp new`: `wizard`, `module`, `ajax-action` and `lit-element`, each with a `PORTING.md`.
+In a project that installs the package locally (`npm install typo3-backend-playground`), run it as `npx tbp`. `tbp --help` lists every command and option. A project holds the extension in `packages/<ext_key>/`, laid out as it will ship, and sample data and AJAX mocks in `playground/`. Recipes for `tbp new`: `wizard`, `wizard-form`, `module`, `ajax-action` and `lit-element`, each with a `PORTING.md`.
 
 ## Use cases
 
@@ -50,7 +50,7 @@ In a project that installs the package locally (`npm install typo3-backend-playg
 
 ### Modals and wizards
 
-Core `Modal` and `MultiStepWizard`, opened in the top frame as in the real backend. `--recipe wizard` goes from the module to a wizard, an AJAX save and a notification; `--recipe module` creates and deletes through modals. For a wizard with real form fields (text, date, select, switch), start from [`examples/showcase`](examples/showcase). `tbp shot --fill '<selector>=<value>' --check <selector>` screenshots validated form states.
+Core `Modal` and `MultiStepWizard`, opened in the top frame as in the real backend. `--recipe wizard` goes from the module to a wizard, an AJAX save and a notification; `--recipe module` creates and deletes through modals. `--recipe wizard-form` is a wizard with real form fields (text, date, select, switch) that validates each step before "Next" unlocks, validates again in its mock and PHP stub, and adds the saved row to the list. `tbp shot --fill '<selector>=<value>' --check <selector>` screenshots validated form states.
 
 ![A modal form over the module recipe in TYPO3 13](docs/assets/modal-v13.png)
 

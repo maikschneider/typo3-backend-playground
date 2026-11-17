@@ -6,6 +6,8 @@ All notable changes to this project are documented in this file. The format foll
 
 ### Added
 
+- Recipe `wizard-form`: a docheader button opens a `MultiStepWizard` with a text field, a date, a select and a switch; each step unlocks "Next" only while its fields are valid (core `.has-error`/`.is-invalid`), the summary posts to an AJAX route whose mock and PHP stub validate the same rules, and the list reloads from the demo state. In the port test on real TYPO3 13 and 14.
+- Guide and skill: "Build a new interaction", from the catalog to `port-check`.
 - `"colorScheme"` in `playground.json` (`auto`, `light`, `dark`): `serve` and `export` set `data-color-scheme` on module pages and the frame like TYPO3 13 and 14; `shot --color-scheme light,dark` takes one screenshot per scheme.
 - `shot --fill '<selector>=<value>'` (also for `<select>`) and `--check <selector>`; `--click`, `--fill`, `--check` and `--wait` run in the given order, `--wait` may repeat.
 - `port-check` warns on computed `TYPO3.lang[…]` keys, which it can't check.
@@ -51,6 +53,7 @@ All notable changes to this project are documented in this file. The format foll
 - The package ships `docs/assets`, `docs/maintaining.md` and `docs/port-trial.md` (the README links them), and no longer the repository's `AGENTS.md`; the agent rules are `recipes/_project/guide.md`, which `tbp new` writes into every project.
 - `smoke` runs on the module recipe, skips the wizard check when the synced TYPO3 has no `MultiStepWizard` (TYPO3 `main`) and names failed requests and a catalog recorded from another tag.
 - `tbp new` prints the module URL and says that the recipe's labels keep their wording.
+- The showcase wizard validates each step ("Next" stays locked until title and date are valid), and its tour waits for the step to listen.
 - The project guide and skill cover per-step wizard validation, 13's late first slide callback, form field markup, native date inputs and the showcase as the starting point for wizards with inputs.
 - The `ajax-action` recipe's extension key is `warmup_demo`: `ajax_action_demo` broke its AJAX route on TYPO3 13.
 - The README is a short introduction; development, sync, snapshot, port test and publishing are in `docs/maintaining.md`.
@@ -66,6 +69,6 @@ All notable changes to this project are documented in this file. The format foll
 - `TYPO3.settings.ajaxUrls` keys on TYPO3 13 drop every `ajax_` of the route identifier, like core's `PageRenderer`.
 - The TYPO3 14 breadcrumb of a module with page tree links the module with `id=0` and shows the page tree root, like core.
 - Icon markup keeps the identifier of an icon alias (e.g. `actions-document-save`) like TYPO3's `IconRegistry`, instead of the alias target.
-
+- A tour `fill` action leaves the field again, so → / ← / h work on the step that filled it.
 - Fluid-lite error messages count lines of the template file, including the removed `<html>` wrapper.
 - Fluid-lite finds `*.fluid.html` templates, layouts and partials on TYPO3 14, preferred over `*.html` like Fluid 5.
