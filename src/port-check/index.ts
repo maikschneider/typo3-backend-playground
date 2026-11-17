@@ -405,6 +405,16 @@ function checkJs(checker: Checker, contexts: Map<Major, PageContext>, script: So
     );
   }
 
+  for (const match of code.matchAll(/\bTYPO3\.lang\[(?!\s*(['"])[^'"]+\1\s*\])/g)) {
+    checker.add(
+      'warn',
+      'labels',
+      file,
+      lineAt(text, match.index),
+      'computed TYPO3.lang[…] key: port-check cannot check it; write the key literally',
+    );
+  }
+
   const keys = [
     ...[...code.matchAll(/\bTYPO3\.lang\[\s*(['"])([^'"]+)\1\s*\]/g)].map((match) => ({
       key: match[2] ?? '',
