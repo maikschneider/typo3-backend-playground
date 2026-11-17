@@ -6,9 +6,14 @@ All notable changes to this project are documented in this file. The format foll
 
 ### Added
 
+- `port-check` checks the PHP stubs behind every module and AJAX route (class file and method), icon identifiers and `Icons.php` sources, `data-bs-content` modal triggers on TYPO3 14 and AJAX route identifiers that TYPO3 13 mangles (`ajax_`).
+- Recipe `lit-element`: a lit web component in the light DOM with core's progress bar that saves its state through an AJAX route, with `PORTING.md`.
+- Port test (`npm run port-test`, job in `snapshot.yml`): installs every recipe unchanged into real TYPO3 13 and 14, compares each module page with the playground render and runs the recipe flows of the e2e tests in the real backend.
+- Companion skill for coding agents in `skills/typo3-backend-playground/SKILL.md`, shipped in the package.
+- `tbp --help` prints where the core TypeScript sources are.
+- `docs/port-trial.md`: the manual fresh-agent port trial; `docs/maintaining.md`: maintainer documentation moved out of the README.
 - Opt-in backend frame (`serve --frame`, `shot --frame`): recorded topbar, module menu with prototype modules, live page tree, module iframe, deep links and browser history, core module placeholders and frame smoke on both majors.
 - Menu contract and frame navigation browser tests for TYPO3 13 and 14.
-
 - Repository skeleton: npm package `typo3-backend-playground` (bins `typo3-backend-playground` and `tbp`, CLI stub), TypeScript, Biome, `node:test`.
 - PHP config evaluator (`src/project/php-config.ts`) that reads `JavaScriptModules.php`, `Backend/Modules.php` and `Backend/AjaxRoutes.php` without PHP.
 - `npm run sync`: builds `dist/typo3/v13` and `v14` (core assets, TS sources, import map, label modules, `TYPO3.lang` JSON, manifest) from the tags pinned in `typo3-versions.json`.
@@ -32,11 +37,15 @@ All notable changes to this project are documented in this file. The format foll
 
 ### Changed
 
+- The `ajax-action` recipe's extension key is `warmup_demo`: `ajax_action_demo` broke its AJAX route on TYPO3 13.
+- The README is a short introduction; development, sync, snapshot, port test and publishing are in `docs/maintaining.md`.
 - Module pages get the `TYPO3.settings` recorded in real TYPO3 instead of a hand-written minimum. Core AJAX routes point to `/<major>/typo3/ajax/_core/<id>`; the playground answers `icons` and `usersettings_process`, every other core route with 501.
 - The sync bot records changed majors into the catalog in the same commit as the pin, and a release refuses a catalog of another TYPO3 version.
 
 ### Fixed
 
+- `TYPO3.settings.ajaxUrls` keys on TYPO3 13 drop every `ajax_` of the route identifier, like core's `PageRenderer`.
+- The TYPO3 14 breadcrumb of a module with page tree links the module with `id=0` and shows the page tree root, like core.
 - Icon markup keeps the identifier of an icon alias (e.g. `actions-document-save`) like TYPO3's `IconRegistry`, instead of the alias target.
 
 - Fluid-lite error messages count lines of the template file, including the removed `<html>` wrapper.
