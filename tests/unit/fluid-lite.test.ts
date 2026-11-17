@@ -266,4 +266,10 @@ describe('Fluid-lite ViewHelper whitelist', () => {
     );
     assert.throws(() => render('\n<f:if condition="1">'), /Test\.html:2: <f:if> is never closed/);
   });
+
+  it('counts source lines across a removed <html> wrapper', () => {
+    const wrapped =
+      '<html\n    xmlns:f="http://typo3.org/ns/TYPO3/CMS/Fluid/ViewHelpers"\n    data-namespace-typo3-fluid="true"\n>\n\n<f:if condition="1">';
+    assert.throws(() => render(wrapped), /Test\.html:6: <f:if> is never closed/);
+  });
 });

@@ -282,11 +282,16 @@ export function parseTemplate(source: string, file: string): ParsedTemplate {
   // `<html xmlns:be="…" data-namespace-typo3-fluid="true">` declares namespaces and is not rendered.
   // Tags of a declared namespace Fluid-lite doesn't know render as unsupported.
   const html = /<html\b([^>]*)>/i.exec(body);
+  // Lines after a removed <html> tag shift up by the tag's line breaks; error messages count source lines.
+  let removedAt = Number.POSITIVE_INFINITY;
+  let removedLines = 0;
   if (html) {
     for (const [, prefix = '', uri = ''] of (html[1] ?? '').matchAll(/xmlns:([A-Za-z0-9]+)\s*=\s*"([^"]*)"/g)) {
       namespaces.set(prefix, namespaceUris[uri] ?? prefix);
     }
     if (/data-namespace-typo3-fluid\s*=\s*"true"/.test(html[1] ?? '')) {
+      removedAt = html.index;
+      removedLines = html[0].split('\n').length - 1;
       const before = body.slice(0, html.index);
       const after = body.slice(html.index + html[0].length);
       const close = after.lastIndexOf('</html>');
@@ -295,6 +300,7 @@ export function parseTemplate(source: string, file: string): ParsedTemplate {
   }
 
   const context: ParserContext = { file, namespaces };
+  const sourceLine = (offset: number) => lineAt(body, offset, 1) + (offset >= removedAt ? removedLines : 0);
   const root: Node[] = [];
   const stack: { node: Node & { type: 'vh' }; line: number }[] = [];
   const current = (): Node[] => stack.at(-1)?.node.children ?? root;
@@ -306,8 +312,8 @@ export function parseTemplate(source: string, file: string): ParsedTemplate {
     const canonical = namespaces.get(prefix);
     if (canonical === undefined) continue;
     const offset = match.index;
-    const line = lineAt(body, offset, 1);
-    current().push(...parseText(body.slice(pos, offset), context, lineAt(body, pos, 1)));
+    const line = sourceLine(offset);
+    current().push(...parseText(body.slice(pos, offset), context, sourceLine(pos)));
     pos = offset + whole.length;
     const fullName = `${canonical}:${name}`;
     if (closing) {
@@ -331,6 +337,6 @@ export function parseTemplate(source: string, file: string): ParsedTemplate {
   if (unclosed) {
     throw new FluidLiteError(`${file}:${unclosed.line}: <${unclosed.node.name}> is never closed`);
   }
-  current().push(...parseText(body.slice(pos), context, lineAt(body, pos, 1)));
+  current().push(...parseText(body.slice(pos), context, sourceLine(pos)));
   return { file, nodes: root };
 }
