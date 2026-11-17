@@ -2,7 +2,7 @@
 
 Prototype TYPO3 13 and 14 backend UIs (modules, modals, wizards) with the real compiled core CSS and JavaScript, without PHP at runtime. Prototype files are laid out like an extension, so they copy into a TYPO3 extension unchanged.
 
-> **Status: pre-release.** The package is not published yet. Module-only mode, the `wizard` and `module` recipes, `smoke` and `port-check` work (phase 1b); the design and roadmap are in [PLAN.md](PLAN.md).
+> **Status: pre-release.** The package is not published yet. Module-only mode, the `wizard`, `module` and `ajax-action` recipes, `smoke` and `port-check` work, and CI runs on every PR; the design and roadmap are in [PLAN.md](PLAN.md).
 
 ## Quick start (from a checkout)
 
@@ -20,7 +20,7 @@ tbp shot web_demo --click '#open-wizard' --wait '.modal-multi-step-wizard' --typ
 tbp port-check                          # does packages/demo run unchanged in TYPO3?
 ```
 
-Recipes: `wizard` (modal → multi-step wizard → AJAX save → notification) and `module` (docheader buttons, flash messages, a table, create and delete through modals and AJAX). `tbp smoke` checks the bundled core assets of both TYPO3 versions; it needs no project.
+Recipes: `wizard` (modal → multi-step wizard → AJAX save → notification), `module` (docheader buttons, flash messages, a table, create and delete through modals and AJAX) and `ajax-action` (a button per row → `AjaxRequest` with a spinner → success or warning notification). `tbp smoke` checks the bundled core assets of both TYPO3 versions; it needs no project.
 
 `tbp` is also the bin alias of the installed package. A project's own `AGENTS.md` covers the rules for writing prototypes; each recipe's `PORTING.md` shows how to move `packages/<ext>` into a real TYPO3 project.
 
@@ -29,12 +29,14 @@ Recipes: `wizard` (modal → multi-step wizard → AJAX save → notification) a
 Requires Node ≥ 22.18. No PHP, Composer or bun needed.
 
 ```sh
-npm run check      # typecheck + lint + unit tests
+npm run check      # check:static (typecheck + lint) + unit tests
 npm run test:e2e   # recipe click-through and smoke on TYPO3 13 and 14 (needs synced assets + Chromium)
 npm run build      # src/ → dist/
 ```
 
-`npm run sync <major>…` clones the tag pinned in `typo3-versions.json` sparsely into `.cache/` and builds `dist/typo3/v<major>`; `--source <checkout>` uses an existing TYPO3 checkout at that tag instead (one major per call).
+CI (`.github/workflows/ci.yml`) runs the same npm scripts: `check:static`, `test` (after `sync 13 14`), `smoke` (builds, then runs the built CLI) and `test:recipes:13` / `test:recipes:14` (after `chromium` and `sync <major>`). `nightly-main.yml` builds TYPO3 `main` into the 14 slot (`npm run sync -- 14 --ref main`) and runs smoke and the 14 recipe e2e against it as an early warning; it commits and publishes nothing.
+
+`npm run sync <major>…` clones the tag pinned in `typo3-versions.json` sparsely into `.cache/` and builds `dist/typo3/v<major>`; `--ref <tag|branch>` builds another tag or branch into that major's slot without touching the pin, and `--source <checkout>` uses an existing TYPO3 checkout at that ref instead (both: one major per call).
 
 `npm run g10 -- <typo3-checkout>…` evaluates every core `JavaScriptModules.php`, `Backend/Modules.php` and `Backend/AjaxRoutes.php` of a TYPO3 monorepo checkout with the PHP config evaluator.
 

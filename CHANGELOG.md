@@ -16,6 +16,9 @@ All notable changes to this project are documented in this file. The format foll
 - Recipe `module` (docheader buttons, flash messages, a table, create in a modal form, delete after confirm, AJAX mocks) with `PORTING.md`.
 - CLI command `smoke`: imports every core module and runs modal, notification, icon and wizard on TYPO3 13 and 14.
 - CLI command `port-check`: static checks that `packages/` runs unchanged in TYPO3 (imports, routes and mocks, labels, frame hacks, hard-coded URLs, inline scripts, Fluid arguments).
+- Recipe `ajax-action` (a button per row → `AjaxRequest` with a spinner → success or warning notification) with `PORTING.md`.
+- `npm run sync -- <major> --ref <tag|branch>` builds another TYPO3 tag or branch into a major's slot without changing the pin.
+- CI workflow (typecheck and lint, unit, smoke, recipe e2e on 13 and 14) and a nightly smoke and recipe e2e against TYPO3 `main`.
 
 ### Fixed
 
