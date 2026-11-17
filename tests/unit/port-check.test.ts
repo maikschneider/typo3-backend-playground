@@ -17,6 +17,7 @@ const ext = 'packages/pc_demo';
 const js = `${ext}/Resources/Public/JavaScript/imports.js`;
 const template = `${ext}/Resources/Private/Templates/Imports/Index.html`;
 const page = 'playground/pages/web_pcdemo.json';
+const ajaxController = `${ext}/Classes/Controller/ImportAjaxController.php`;
 
 let count = 0;
 async function check(
@@ -46,7 +47,7 @@ const summary = (findings: Finding[]) =>
   );
 
 describe('port-check', () => {
-  for (const recipe of ['wizard', 'module', 'ajax-action']) {
+  for (const recipe of ['wizard', 'module', 'ajax-action', 'lit-element']) {
     it(`is clean on the ${recipe} recipe`, async () => {
       assert.deepEqual(summary(await check(recipe)), []);
     });
@@ -100,6 +101,20 @@ describe('port-check', () => {
       rule: 'routes-mocks',
       seed: (dir) => unlinkSync(join(dir, 'playground/mocks/pc_demo_delete.mjs')),
       match: /route "pc_demo_delete" has no mock/,
+    },
+    {
+      rule: 'routes-mocks',
+      seed: (dir) => {
+        edit(dir, `${ext}/Configuration/Backend/AjaxRoutes.php`, (text) =>
+          text.replace("'pc_demo_create'", "'pc_demo_ajax_create'"),
+        );
+        renameSync(
+          join(dir, 'playground/mocks/pc_demo_create.mjs'),
+          join(dir, 'playground/mocks/pc_demo_ajax_create.mjs'),
+        );
+      },
+      match: /TYPO3 13 removes every "ajax_" .* as "pc_demo_create"/,
+      majors: [13],
     },
     {
       rule: 'routes-mocks',
@@ -220,6 +235,69 @@ describe('port-check', () => {
       level: 'warn',
       seed: (dir) => appendFileSync(join(dir, js), "\nMultiStepWizard.addSlide('a', 'A', 'some text', 0, 'Step');\n"),
       match: /content given as a string/,
+    },
+    {
+      rule: 'classes',
+      seed: (dir) =>
+        edit(dir, ajaxController, (text) => text.replace('function deleteAction(', 'function removeAction(')),
+      match: /route pc_demo_delete: Acme\\PcDemo\\Controller\\ImportAjaxController has no method deleteAction\(\)/,
+    },
+    {
+      rule: 'classes',
+      seed: (dir) => unlinkSync(join(dir, `${ext}/Classes/Controller/ImportController.php`)),
+      match:
+        /web_pcdemo route _default: .*ImportController needs packages\/pc_demo\/Classes\/Controller\/ImportController\.php/,
+    },
+    {
+      rule: 'classes',
+      seed: (dir) =>
+        edit(dir, `${ext}/Configuration/Backend/AjaxRoutes.php`, (text) =>
+          text.replace(
+            "ImportAjaxController::class . '::createAction'",
+            "'Vendor\\\\Elsewhere\\\\Thing::createAction'",
+          ),
+        ),
+      match: /route pc_demo_create: Vendor\\Elsewhere\\Thing is not autoloaded/,
+    },
+    {
+      rule: 'icons',
+      level: 'warn',
+      seed: intoTemplate('<core:icon identifier="actions-no-such-icon" />'),
+      match: /icon "actions-no-such-icon" is neither a core icon nor in Configuration\/Icons\.php/,
+    },
+    {
+      rule: 'icons',
+      level: 'warn',
+      seed: prependJs(
+        'const icon = `<typo3-backend-icon identifier="actions-js-typo" size="small"></typo3-backend-icon>`;',
+      ),
+      match: /icon "actions-js-typo"/,
+    },
+    {
+      rule: 'icons',
+      level: 'warn',
+      seed: (dir) => edit(dir, page, (text) => text.replace('"icon": "actions-plus"', '"icon": "actions-plus-typo"')),
+      match: /icon "actions-plus-typo"/,
+    },
+    {
+      rule: 'icons',
+      level: 'warn',
+      seed: (dir) =>
+        edit(dir, `${ext}/Configuration/Backend/Modules.php`, (text) =>
+          text.replace("'iconIdentifier' => 'module-pc-demo'", "'iconIdentifier' => 'module-unregistered'"),
+        ),
+      match: /icon "module-unregistered"/,
+    },
+    {
+      rule: 'icons',
+      seed: (dir) => unlinkSync(join(dir, `${ext}/Resources/Public/Icons/Extension.svg`)),
+      match: /icon "module-pc-demo": EXT:pc_demo\/Resources\/Public\/Icons\/Extension\.svg does not exist/,
+    },
+    {
+      rule: 'modal-trigger',
+      seed: intoTemplate('<button class="btn t3js-modal-trigger" data-bs-content="Sure?">Go</button>'),
+      match: /TYPO3 14 ignores data-bs-content/,
+      majors: [14],
     },
   ];
 

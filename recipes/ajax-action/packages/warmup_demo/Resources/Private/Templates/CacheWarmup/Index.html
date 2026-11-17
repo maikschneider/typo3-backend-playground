@@ -1,0 +1,43 @@
+<html
+    xmlns:f="http://typo3.org/ns/TYPO3/CMS/Fluid/ViewHelpers"
+    data-namespace-typo3-fluid="true"
+>
+
+<f:layout name="Module" />
+
+<f:section name="Content">
+    <f:be.pageRenderer includeJavaScriptModules="{0: '@acme/warmup-demo/warmup.js'}" />
+
+    <h1><f:translate key="LLL:EXT:warmup_demo/Resources/Private/Language/locallang.xlf:heading" /></h1>
+    <p class="lead"><f:translate key="LLL:EXT:warmup_demo/Resources/Private/Language/locallang.xlf:intro" /></p>
+
+    <div class="table-fit">
+        <table class="table table-striped table-hover" id="warmup-demo-sites">
+            <thead>
+                <tr>
+                    <th><f:translate key="LLL:EXT:warmup_demo/Resources/Private/Language/locallang.xlf:table.site" /></th>
+                    <th><f:translate key="LLL:EXT:warmup_demo/Resources/Private/Language/locallang.xlf:table.base" /></th>
+                    <th><f:translate key="LLL:EXT:warmup_demo/Resources/Private/Language/locallang.xlf:table.pages" /></th>
+                    <th class="col-control"><span class="visually-hidden"><f:translate key="LLL:EXT:warmup_demo/Resources/Private/Language/locallang.xlf:table.actions" /></span></th>
+                </tr>
+            </thead>
+            <tbody>
+                <f:for each="{sites}" as="site">
+                    <tr data-site="{site.identifier}">
+                        <td class="col-title">{site.title}</td>
+                        <td class="col-nowrap">{site.base}</td>
+                        <td class="col-pages">{site.cachedPages}</td>
+                        <td class="col-control">
+                            <button type="button" class="btn btn-default btn-sm t3js-warmup-demo-warmup">
+                                <core:icon identifier="actions-refresh" />
+                                <f:translate key="LLL:EXT:warmup_demo/Resources/Private/Language/locallang.xlf:warmup_demo.action.warmup" />
+                            </button>
+                        </td>
+                    </tr>
+                </f:for>
+            </tbody>
+        </table>
+    </div>
+</f:section>
+
+</html>

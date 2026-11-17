@@ -2,7 +2,7 @@ name: Release
 
 # Manual tool release (PLAN.md 1.1, D4): runs the CI jobs, previews the release, then publishes the next
 # version to npm with dist-tag `latest` through npm trusted publishing (OIDC, no NPM_TOKEN) and pushes the
-# tag vX.Y.Z. Logic: scripts/release.ts (`npm run release`). The one-time setup is in README.md "Publishing".
+# tag vX.Y.Z. Logic: scripts/release.ts (`npm run release`). The one-time setup is in docs/maintaining.md "Publishing".
 
 on:
   workflow_dispatch:
@@ -45,7 +45,7 @@ jobs:
   publish:
     name: Publish to npm
     needs: [ci, preview]
-    # PUBLISH GUARD: publishing stays off until Maik has done the one-time setup (README.md "Publishing")
+    # PUBLISH GUARD: publishing stays off until Maik has done the one-time setup (docs/maintaining.md "Publishing")
     # and OKs the release. It needs all of:
     #   1. a manual run (workflow_dispatch; this workflow has no other trigger) on main,
     #   2. the repository variable NPM_PUBLISH_ENABLED set to 'true' (unset by default, so this job is skipped),

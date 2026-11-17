@@ -37,6 +37,7 @@
     "sync": "node src/sync/index.ts",
     "sync:bot": "node scripts/sync-bot.ts",
     "snapshot": "node snapshot/run.ts",
+    "port-test": "node snapshot/port-test.ts",
     "release": "node scripts/release.ts",
     "chromium": "playwright-core install chromium",
     "smoke": "npm run build && node dist/cli/index.js smoke",

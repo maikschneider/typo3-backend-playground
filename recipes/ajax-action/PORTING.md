@@ -1,14 +1,14 @@
 # Porting the AJAX action prototype
 
-`packages/ajax_action_demo/` is the extension. Everything below `playground/` is sample data for the playground and is never ported.
+`packages/warmup_demo/` is the extension. Everything below `playground/` is sample data for the playground and is never ported.
 
 ## Copy
 
-Copy `packages/ajax_action_demo/` into your TYPO3 project (for example `packages/ajax_action_demo/`) and require it:
+Copy `packages/warmup_demo/` into your TYPO3 project (for example `packages/warmup_demo/`) and require it:
 
 ```sh
 composer config repositories.local path 'packages/*'
-composer require acme/ajax-action-demo:@dev
+composer require acme/warmup-demo:@dev
 vendor/bin/typo3 extension:setup
 ```
 
@@ -20,10 +20,10 @@ The PHP in `Classes/Controller/` already works; replace the sample data with you
 
 | Playground | PHP |
 |---|---|
-| `playground/pages/web_ajaxactiondemo.json` → `"template": "CacheWarmup/Index"` | `$view->renderResponse('CacheWarmup/Index')` in `CacheWarmupController::indexAction()` |
+| `playground/pages/web_warmupdemo.json` → `"template": "CacheWarmup/Index"` | `$view->renderResponse('CacheWarmup/Index')` in `CacheWarmupController::indexAction()` |
 | `… → "variables"` | `$view->assign('sites', …)` |
-| `… → "labelFiles"` | `$this->pageRenderer->addInlineLanguageLabelFile('EXT:ajax_action_demo/Resources/Private/Language/locallang.xlf')` |
-| `playground/mocks/ajax_action_demo_warmup.mjs` → returned `body` | `CacheWarmupAjaxController::warmupAction()` returns the same JSON with `JsonResponse` |
+| `… → "labelFiles"` | `$this->pageRenderer->addInlineLanguageLabelFile('EXT:warmup_demo/Resources/Private/Language/locallang.xlf')` |
+| `playground/mocks/warmup_demo_warmup.mjs` → returned `body` | `CacheWarmupAjaxController::warmupAction()` returns the same JSON with `JsonResponse` |
 
 The JavaScript reads `success` from the response body: `false` shows a warning, an HTTP error status shows an error notification. Keep that contract when the controller gets real logic.
 
@@ -35,7 +35,7 @@ The JavaScript reads `success` from the response body: `false` shows a warning, 
 | AJAX route | `Configuration/Backend/AjaxRoutes.php` | as is | as is |
 | JS import map | `Configuration/JavaScriptModules.php` | as is | as is |
 | Module icon | `Configuration/Icons.php` | as is | as is |
-| Labels for JS | `addInlineLanguageLabelFile()` → `TYPO3.lang` | required | works; a 14-only extension can import `~labels/ajax_action_demo.messages` instead |
+| Labels for JS | `addInlineLanguageLabelFile()` → `TYPO3.lang` | required | works; a 14-only extension can import `~labels/warmup_demo.messages` instead |
 | Template name | `CacheWarmup/Index.html` | required | works; a 14-only extension may rename it to `Index.fluid.html` |
 
 `Configuration/Services.yaml` makes the controllers autowired services.
@@ -46,4 +46,4 @@ The JavaScript reads `success` from the response body: `false` shows a warning, 
 
 ## Verify
 
-Run `tbp port-check` first; it must report no errors. Then open the module **Web > Cache warmup** (TYPO3 14: **Content > Cache warmup**), warm up "Main site" and "Archive" and compare with `tbp shot web_ajaxactiondemo --click 'tr[data-site="main"] button' --wait '.alert-success' --typo3 13,14`. The browser console must stay clean.
+Run `tbp port-check` first; it must report no errors. Then open the module **Web > Cache warmup** (TYPO3 14: **Content > Cache warmup**), warm up "Main site" and "Archive" and compare with `tbp shot web_warmupdemo --click 'tr[data-site="main"] button' --wait '.alert-success' --typo3 13,14`. The browser console must stay clean.

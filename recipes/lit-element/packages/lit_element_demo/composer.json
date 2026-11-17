@@ -1,0 +1,20 @@
+{
+  "name": "acme/lit-element-demo",
+  "type": "typo3-cms-extension",
+  "description": "Backend module with a lit web component that saves its state through an AJAX route",
+  "license": "GPL-2.0-or-later",
+  "require": {
+    "typo3/cms-backend": "^13.4 || ^14.3",
+    "typo3/cms-core": "^13.4 || ^14.3"
+  },
+  "autoload": {
+    "psr-4": {
+      "Acme\\LitElementDemo\\": "Classes/"
+    }
+  },
+  "extra": {
+    "typo3/cms": {
+      "extension-key": "lit_element_demo"
+    }
+  }
+}

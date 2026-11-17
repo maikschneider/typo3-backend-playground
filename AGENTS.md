@@ -7,7 +7,7 @@
 ## Quick start
 
 ```sh
-tbp new demo --recipe wizard --ext acme/demo   # recipes: wizard, module, ajax-action
+tbp new demo --recipe wizard --ext acme/demo   # recipes: wizard, module, ajax-action, lit-element
 cd demo
 tbp serve                                      # http://127.0.0.1:8080/<13|14>/typo3/module/<path>, reloads on save
 tbp shot web_demo --click '#open-wizard' --wait '.modal-multi-step-wizard' --typo3 13,14
@@ -15,7 +15,7 @@ tbp port-check                                 # static checks: does packages/ r
 tbp catalog modal size                         # markup recorded in real TYPO3; --show <id> prints it
 ```
 
-`shot` writes `shots/<module-id>-v13.png` and `-v14.png` and exits non-zero on a console error (failed requests included) or a missing `--wait` selector. It needs a Chromium: a cached Playwright Chromium is found automatically, otherwise run `npx playwright-core install chromium` once. `port-check` exits non-zero on errors and names file, line and TYPO3 version. `tbp smoke` checks the package's core assets on both versions; it needs no project. `tbp catalog` searches the markup recorded in real TYPO3 13 and 14 (styleguide components, backend frame, docheader); copy from it instead of guessing core markup.
+`shot` writes `shots/<module-id>-v13.png` and `-v14.png` and exits non-zero on a console error (failed requests included) or a missing `--wait` selector. It needs a Chromium: a cached Playwright Chromium is found automatically, otherwise run `npx playwright-core install chromium` once. `port-check` exits non-zero on errors and names file, line and TYPO3 version; it checks imports, routes and mocks, the PHP stubs behind every route, labels, icons, frame hacks, hard-coded URLs, inline scripts and Fluid arguments per version. `tbp smoke` checks the package's core assets on both versions; it needs no project. `tbp catalog` searches the markup recorded in real TYPO3 13 and 14 (styleguide components, backend frame, docheader); copy from it instead of guessing core markup.
 
 ## Backend frame
 
@@ -42,11 +42,11 @@ Never edit the package's `dist/` (core assets).
 - PHP config files (`Modules.php`, `AjaxRoutes.php`, `JavaScriptModules.php`, `Icons.php`) must be plain `return [...]` arrays of literals and `::class` constants; the playground reads them without PHP.
 - Import only bare specifiers (`@typo3/backend/modal.js`, `@acme/demo/wizard.js`). Every own prefix is registered in `Configuration/JavaScriptModules.php`.
 - Never write `top.`, `parent.` or `window.TYPO3 =`, never hard-code `/_t3/`, `/_ext/` or `/typo3/` URLs, and never put an inline `<script>` in a template. AJAX URLs come from `TYPO3.settings.ajaxUrls.<route id>`.
-- Every route in `AjaxRoutes.php` needs a mock and every mock needs a route. A route without a mock answers 501. A mock is a JSON body, an envelope `{status, headers, body, delay}`, or an `.mjs` module exporting `(request) => envelope`.
+- Every route in `AjaxRoutes.php` needs a mock and every mock needs a route, and its `target` needs the class and method in `Classes/`. Keep `ajax_` out of route identifiers (and so out of extension keys): TYPO3 13 removes every `ajax_` from them in `TYPO3.settings.ajaxUrls`. A route without a mock answers 501. A mock is a JSON body, an envelope `{status, headers, body, delay}`, or an `.mjs` module exporting `(request) => envelope`.
 - Labels live in xlf. Templates use full `LLL:EXT:` keys (or `extensionName`); JS reads `TYPO3.lang['<key>']` from the files listed in `labelFiles`, which works on 13 and 14. Write the key literally so `port-check` can check it. `~labels/<ext>.<domain>` imports are 14-only.
 - Docheader buttons and flash messages come from the controller, so they live in the page JSON, not in the template. Button types: `link`, `input`, `generic`, `dropdown` (items `item`, `radio`, `toggle`, `divider`, `header`) and `fullyRendered`. A link button needs `href`, `title` and `icon`, an input button `name`, `value`, `title` and `icon`, a generic button `label` and `icon`, a dropdown `label`, `items` and `icon` or `showLabelText`; core throws otherwise, and so does the playground. The module recipe's `PORTING.md` maps every key to its PHP call.
 - Keep the PHP stubs in sync with the page JSON and the mocks: they are what gets ported.
-- Look up core APIs in the TypeScript sources, `dist/typo3/v13/sources/` and `dist/typo3/v14/sources/` inside the package. The compiled JS is minified.
+- Look up core APIs in the TypeScript sources, `dist/typo3/v13/sources/` and `dist/typo3/v14/sources/` inside the package (`tbp --help` prints both paths). The compiled JS is minified.
 
 ## Fluid-lite
 
@@ -69,11 +69,20 @@ An argument the targeted TYPO3 version doesn't register throws, as in real Fluid
 | JS labels | `TYPO3.lang` via `labelFiles` | same, plus `~labels/` |
 | `f:translate domain` | throws | works |
 | `.t3js-modal-trigger` content | `data-content` or `data-bs-content` | `data-content` only |
+| `TYPO3.settings.ajaxUrls` key | route identifier without any `ajax_` | route identifier |
+| Breadcrumb of a page tree module | none | module (`?id=0`) + page tree root (site name; the playground shows the project name) |
+| Bootstrap `.progress` | styled | unstyled: use `<typo3-backend-progress-bar>` (both) |
 
 ## Modal gotchas
 
 - Modals and notifications opened from a module render in the top frame of the real backend. Pass modal content (and wizard slides) as DOM nodes or a lit template; a string is shown as text.
 - `Modal.advanced()`/`Modal.confirm()` button triggers get `(event, modal)`; close with `modal.hideModal()`.
+
+## Lit element gotchas
+
+- Render into the light DOM (`createRenderRoot() { return this; }`) so the backend CSS styles the element; the shadow DOM gets none of it.
+- Plain JavaScript has no decorators: declare `static properties`. `lit`, `lit/directives/*` and core elements (`@typo3/backend/element/*`) come from core's import map.
+- Pass server data as a JSON attribute (`items="{itemsJson}"`, the controller assigns `json_encode()`), and bind form state with `live()` when a failed request has to reset it.
 
 ## Wizard gotchas
 
@@ -92,7 +101,9 @@ An argument the targeted TYPO3 version doesn't register throws, as in real Fluid
 
 - Source of truth: `PLAN.md`. Keep it as-built: mark deviations with `[as-built]`.
 - Toolchain: Node ≥ 22.18, npm, `tsc`, `node:test`, Biome, `playwright-core`. No bun, no PHP. TS sources run directly (`node file.ts`); imports use `.ts` extensions.
-- `npm run sync 13 14` before anything that serves pages or runs the unit tests (`dist/typo3/` is not committed). `npm run test:e2e` clicks the wizard, module and ajax-action recipes and runs `smoke` on both majors. CI (`.github/workflows/ci.yml`) runs `check:static`, `test`, `smoke` and `test:recipes:13`/`14`; change a gate in `package.json`, never only in the workflow.
+- `npm run sync 13 14` before anything that serves pages or runs the unit tests (`dist/typo3/` is not committed). `npm run test:e2e` clicks the wizard, module, ajax-action and lit-element recipes and runs `smoke` on both majors. CI (`.github/workflows/ci.yml`) runs `check:static`, `test`, `smoke` and `test:recipes:13`/`14`; change a gate in `package.json`, never only in the workflow.
+- `npm run port-test -- <13|14> --docker` installs every recipe unchanged into real TYPO3 and runs the same flows as the recipe e2e (`tests/e2e/recipes/flows.ts`); `snapshot.yml` runs it on CI. A new recipe needs a flow there. Maintainer docs (sync, snapshot, port test, publishing) live in `docs/maintaining.md`; the README stays a short user intro.
+- `skills/typo3-backend-playground/SKILL.md` is the companion skill that ships in the package; keep its commands and version matrix in sync with the CLI and the guide. `docs/port-trial.md` is the manual fresh-agent trial (G5).
 - Before every commit: `npm run check` (typecheck + lint + unit) green on the final tree. New tests must fail without the code they cover.
 - Every `port-check` rule has a seeded violation in `tests/unit/port-check.test.ts`; a new rule gets one too.
 - Conventional Commits. One PR per phase, base `main`.

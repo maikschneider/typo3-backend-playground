@@ -1,8 +1,8 @@
 #!/usr/bin/env node
 import { readFileSync } from 'node:fs';
-import { resolve } from 'node:path';
+import { join, resolve } from 'node:path';
 import { parseArgs } from 'node:util';
-import { majors, parseMajors } from '../paths.ts';
+import { majors, parseMajors, typo3Dir } from '../paths.ts';
 import { portCheck, reportPortCheck } from '../port-check/index.ts';
 import { Project } from '../project/project.ts';
 import { startServer } from '../server/server.ts';
@@ -35,15 +35,19 @@ Commands:
       Checks the bundled core assets: imports every core module, runs modal, notification, icon and
       wizard, and expects a clean console. Needs no project.
   port-check [--typo3 13,14]
-      Static checks that packages/ runs unchanged in TYPO3: imports, routes and mocks, labels,
-      frame hacks, inline scripts, hard-coded URLs, Fluid arguments. Exits non-zero on errors.
+      Static checks that packages/ runs unchanged in TYPO3: imports, routes and mocks, PHP stubs,
+      labels, icons, frame hacks, inline scripts, hard-coded URLs, Fluid arguments, modal triggers.
+      Exits non-zero on errors.
   catalog [words...] [--typo3 13,14] [--show <id>]
       Search the markup recorded in real TYPO3 (styleguide components, docheader, backend frame);
       --show prints one fragment. Needs no project.
 
 Options:
   --version   Print the version
-  --help      Print this help`;
+  --help      Print this help
+
+Core TypeScript sources (look up APIs here; the compiled JS is minified):
+${majors.map((major) => `  TYPO3 ${major}: ${join(typo3Dir(major), 'sources')}`).join('\n')}`;
 
 async function main(argv: string[]): Promise<number> {
   const [command, ...rest] = argv;

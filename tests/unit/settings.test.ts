@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import { adapterFor, loadManifest, recordedSettings } from '../../src/adapters/index.ts';
+import { ajaxUrlKey } from '../../src/server/module-page.ts';
 
 describe('adapter: recorded settings', () => {
   it('uses the recorded module settings with core AJAX routes pointing to the playground', () => {
@@ -20,5 +21,14 @@ describe('adapter: recorded settings', () => {
     assert.equal(identifier(13), `tbp-${loadManifest(13).typo3}`);
     assert.equal(identifier(14), `tbp-${loadManifest(14).typo3}`);
     assert.notEqual(identifier(13), identifier(14));
+  });
+});
+
+describe('ajaxUrlKey', () => {
+  it('drops every "ajax_" on TYPO3 13 and keeps the identifier on 14, like PageRenderer', () => {
+    assert.equal(ajaxUrlKey(13, 'acme_save'), 'acme_save');
+    assert.equal(ajaxUrlKey(13, 'my_ajax_tools_save'), 'my_tools_save');
+    assert.equal(ajaxUrlKey(13, 'ajax_demo_save'), 'demo_save');
+    assert.equal(ajaxUrlKey(14, 'my_ajax_tools_save'), 'my_ajax_tools_save');
   });
 });

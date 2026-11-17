@@ -79,7 +79,7 @@ jobs:
           echo "sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
 
   # PUBLISH GUARD (same as release.yml): the D4 publish path stays off until Maik has done the one-time setup
-  # (README.md "Publishing") and OKs it. It needs all of:
+  # (docs/maintaining.md "Publishing") and OKs it. It needs all of:
   #   1. a manual run (workflow_dispatch) on main that committed (dry-run unchecked); scheduled runs never publish,
   #   2. the repository variable NPM_PUBLISH_ENABLED set to 'true' (unset by default, so these jobs are skipped),
   #   3. the D4 gate below,
