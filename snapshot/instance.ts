@@ -93,6 +93,9 @@ export class Instance {
       repositories: [{ type: 'path', url: packages.repository, options: { symlink: false } }],
       config: {
         'allow-plugins': { 'typo3/class-alias-loader': true, 'typo3/cms-composer-installers': true },
+        // The pins match the synced assets; a throwaway local instance must install them even after a security
+        // release (Composer refuses versions with advisories by default)
+        policy: { advisories: { block: false } },
         'sort-packages': true,
       },
     };
