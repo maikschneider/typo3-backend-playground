@@ -6,14 +6,17 @@ import { exportSite } from '../export/export.ts';
 import { scenarioNames } from '../export/scenario.ts';
 import { serveStatic } from '../export/static-server.ts';
 import type { Major } from '../paths.ts';
-import { type Module, type Project, ProjectError } from '../project/project.ts';
+import { type ColorScheme, type Module, Project, ProjectError } from '../project/project.ts';
 import { startServer } from '../server/server.ts';
 import { launchChromium } from './browser.ts';
+
+/** A step before the screenshot, in command-line order; `fill` also selects an option of a `<select>`. */
+export type ShotAction = { click: string } | { fill: string; value: string } | { check: string };
 
 export interface ShotOptions {
   target: string;
   majors: Major[];
-  clicks: string[];
+  actions: ShotAction[];
   wait: string | null;
   viewport: { width: number; height: number };
   out: string;
@@ -21,6 +24,39 @@ export interface ShotOptions {
   settleMs: number;
   /** Open the module inside the backend frame (menu, page tree) instead of standalone. */
   frame?: boolean;
+  /** Overrides `colorScheme` of playground.json and adds it to the file names. */
+  colorScheme?: ColorScheme;
+}
+
+/** `--fill '<selector>=<value>'`: splits at the first `=` outside brackets and quotes (`[name="x"]=y`). */
+export function parseFill(argument: string): { fill: string; value: string } {
+  let depth = 0;
+  let quote: string | null = null;
+  for (let i = 0; i < argument.length; i++) {
+    const char = argument[i];
+    if (quote !== null) {
+      if (char === quote) quote = null;
+    } else if (char === '"' || char === "'") {
+      quote = char;
+    } else if (char === '[' || char === '(') {
+      depth++;
+    } else if (char === ']' || char === ')') {
+      depth--;
+    } else if (char === '=' && depth === 0 && i > 0) {
+      return { fill: argument.slice(0, i), value: argument.slice(i + 1) };
+    }
+  }
+  throw new Error(`--fill needs <selector>=<value>, got "${argument}"`);
+}
+
+/** File name part of an optional color scheme: `-dark` */
+function schemeSuffix(scheme: ColorScheme | undefined): string {
+  return scheme === undefined ? '' : `-${scheme}`;
+}
+
+/** Playwright's `prefers-color-scheme`; `auto` keeps the browser default (light). */
+function contextScheme(scheme: ColorScheme | undefined): 'light' | 'dark' | undefined {
+  return scheme === 'light' || scheme === 'dark' ? scheme : undefined;
 }
 
 export interface ConsoleEntry {
@@ -57,8 +93,9 @@ export function parseViewport(value: string): { width: number; height: number } 
 /** One PNG per TYPO3 version plus `<module>.console.json`; errors = console errors, page errors, failed steps. */
 export async function shot(project: Project, options: ShotOptions): Promise<ShotResult[]> {
   const module = await findModule(project, options.target);
-  const name = options.frame ? `${module.identifier}-frame` : module.identifier;
-  const server = await startServer(project, {
+  const name = `${module.identifier}${options.frame ? '-frame' : ''}${schemeSuffix(options.colorScheme)}`;
+  const scheme = options.colorScheme;
+  const server = await startServer(scheme ? new Project(project.root, { colorScheme: scheme }) : project, {
     port: 0,
     host: '127.0.0.1',
     dev: false,
@@ -73,7 +110,7 @@ export async function shot(project: Project, options: ShotOptions): Promise<Shot
   try {
     mkdirSync(options.out, { recursive: true });
     for (const major of options.majors) {
-      const context = await browser.newContext({ viewport: options.viewport });
+      const context = await browser.newContext({ viewport: options.viewport, colorScheme: contextScheme(scheme) });
       const page = await context.newPage();
       const consoleEntries: ConsoleEntry[] = [];
       const errors: string[] = [];
@@ -98,9 +135,7 @@ export async function shot(project: Project, options: ShotOptions): Promise<Shot
           errors.push(`${url} answered ${response?.status()}: ${(await response?.text())?.slice(0, 500)}`);
         }
         if (options.frame) await frameReady(page, module.identifier);
-        for (const selector of options.clicks) {
-          await (await visible(page, selector, options.frame === true, 10_000)).click();
-        }
+        for (const action of options.actions) await runAction(page, action, options.frame === true);
         if (options.wait) await visible(page, options.wait, options.frame === true, 15_000);
         await page.waitForTimeout(options.settleMs);
       } catch (error) {
@@ -118,6 +153,18 @@ export async function shot(project: Project, options: ShotOptions): Promise<Shot
   const log = Object.fromEntries(results.map((result) => [`v${result.major}`, result.console]));
   writeFileSync(join(options.out, `${name}.console.json`), `${JSON.stringify(log, null, 2)}\n`);
   return results;
+}
+
+async function runAction(page: Page, action: ShotAction, frame: boolean): Promise<void> {
+  if ('click' in action) {
+    await (await visible(page, action.click, frame, 10_000)).click();
+  } else if ('check' in action) {
+    await (await visible(page, action.check, frame, 10_000)).check();
+  } else {
+    const field = await visible(page, action.fill, frame, 10_000);
+    if ((await field.evaluate((element) => element.tagName)) === 'SELECT') await field.selectOption(action.value);
+    else await field.fill(action.value);
+  }
 }
 
 /** The module page in the frame's iframe has loaded and the navigation component (if any) shows its nodes. */
@@ -152,6 +199,8 @@ export interface ScenarioShotOptions {
   majors: Major[];
   viewport: { width: number; height: number };
   out: string;
+  /** Overrides `colorScheme` of playground.json and adds it to the file names. */
+  colorScheme?: ColorScheme;
 }
 
 /**
@@ -167,7 +216,12 @@ export async function shotScenario(project: Project, options: ScenarioShotOption
   const site = mkdtempSync(join(tmpdir(), 'tbp-scenario-'));
   const results: ShotResult[] = [];
   try {
-    await exportSite(project, { out: site, base: '/', majors: options.majors });
+    const scheme = options.colorScheme;
+    await exportSite(scheme ? new Project(project.root, { colorScheme: scheme }) : project, {
+      out: site,
+      base: '/',
+      majors: options.majors,
+    });
     const steps = (
       JSON.parse(readFileSync(join(site, '_playground/scenarios', `${options.scenario}.json`), 'utf8')) as {
         steps: unknown[];
@@ -181,7 +235,7 @@ export async function shotScenario(project: Project, options: ScenarioShotOption
     try {
       mkdirSync(options.out, { recursive: true });
       for (const major of options.majors) {
-        const context = await browser.newContext({ viewport: options.viewport });
+        const context = await browser.newContext({ viewport: options.viewport, colorScheme: contextScheme(scheme) });
         const page = await context.newPage();
         const consoleEntries: ConsoleEntry[] = [];
         const errors: string[] = [];
@@ -196,7 +250,10 @@ export async function shotScenario(project: Project, options: ScenarioShotOption
         const presenter = page.locator('tbp-presenter');
         await page.goto(`${server.url}/${major}/typo3/?tour=${encodeURIComponent(options.scenario)}`);
         for (let step = 1; step <= steps; step++) {
-          const file = join(options.out, `${options.scenario}-v${major}-${String(step).padStart(2, '0')}.png`);
+          const file = join(
+            options.out,
+            `${options.scenario}${schemeSuffix(scheme)}-v${major}-${String(step).padStart(2, '0')}.png`,
+          );
           try {
             if (step > 1) await presenter.locator('button[data-action="next"]').click({ timeout: 10_000 });
             await page

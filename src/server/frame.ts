@@ -1,6 +1,6 @@
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { adapterFor, catalogFile, coreFileExists } from '../adapters/index.ts';
+import { adapterFor, catalogFile, colorSchemeAttributes, coreFileExists } from '../adapters/index.ts';
 import { type ElementNode, find, findAll, type HtmlNode, hasClass, parseHtml, serializeHtml } from '../html-tree.ts';
 import type { Major } from '../paths.ts';
 import type { Module, Project } from '../project/project.ts';
@@ -309,6 +309,10 @@ export async function renderFrame(
   const { major } = context;
   const nodes = recordedFrame(major);
   replaceSitename(nodes, context.project.config().name);
+  const html = find(nodes, (node) => node.name === 'html');
+  for (const [name, value] of Object.entries(colorSchemeAttributes(context.project.config().colorScheme))) {
+    html?.attributes.set(name, value);
+  }
 
   for (const script of findAll(nodes, (node) => node.name === 'script')) {
     const text = script.children[0];

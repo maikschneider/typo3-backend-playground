@@ -2,6 +2,7 @@ import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { type Major, packageRoot, typo3Dir } from '../paths.ts';
 import { type ImportMap, resolveSpecifier } from '../project/importmap.ts';
+import type { ColorScheme } from '../project/project.ts';
 import type { DocHeaderContext, DocHeaderData, ModuleLayoutParts } from '../shell/types.ts';
 import * as shell13 from '../shell/v13.ts';
 import * as shell14 from '../shell/v14.ts';
@@ -38,6 +39,14 @@ export function loadManifest(major: Major): Manifest {
     throw new Error(`TYPO3 ${major} assets were synced by an older playground (${file}). Run: npm run sync ${major}`);
   }
   return manifest;
+}
+
+/**
+ * `PageRenderer` @13 (`setHtmlTag` in `render()`) and @14 (`getThemeAndColorSchemeHtmlTagAttributes()`): a user's
+ * color scheme other than `auto` becomes `data-color-scheme`; `auto` leaves it to `prefers-color-scheme`.
+ */
+export function colorSchemeAttributes(scheme: ColorScheme): Record<string, string> {
+  return scheme === 'auto' ? {} : { 'data-color-scheme': scheme };
 }
 
 /** A recording of the snapshot job (PLAN.md 5), e.g. `module/settings.json`. */
