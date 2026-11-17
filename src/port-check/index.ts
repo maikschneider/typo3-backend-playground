@@ -539,7 +539,13 @@ export async function portCheck(project: Project, majors: Major[]): Promise<Find
       checkModuleLabels(checker, context, module, join(module.extension.dir, 'Configuration/Backend/Modules.php'));
       if (!page) continue;
       for (const [index, button] of (page.docHeader?.buttons ?? []).entries()) {
-        checkLabelReference(checker, context, pageFile, button.title, `docHeader.buttons[${index}].title`);
+        const where = `docHeader.buttons[${index}]`;
+        checkLabelReference(checker, context, pageFile, button.title, `${where}.title`);
+        checkLabelReference(checker, context, pageFile, button.label, `${where}.label`);
+        for (const [itemIndex, item] of (button.items ?? []).entries()) {
+          checkLabelReference(checker, context, pageFile, item.label, `${where}.items[${itemIndex}].label`);
+          checkLabelReference(checker, context, pageFile, item.title, `${where}.items[${itemIndex}].title`);
+        }
       }
       for (const [index, message] of (page.flashMessages ?? []).entries()) {
         checkLabelReference(checker, context, pageFile, message.title, `flashMessages[${index}].title`);
