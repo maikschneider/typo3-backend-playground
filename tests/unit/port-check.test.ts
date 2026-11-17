@@ -48,7 +48,7 @@ const summary = (findings: Finding[]) =>
   );
 
 describe('port-check', () => {
-  for (const recipe of ['wizard', 'wizard-form', 'module', 'ajax-action', 'lit-element']) {
+  for (const recipe of ['wizard', 'wizard-form', 'module', 'ajax-action', 'lit-element', 'formengine-element']) {
     it(`is clean on the ${recipe} recipe`, async () => {
       assert.deepEqual(summary(await check(recipe)), []);
     });
@@ -62,7 +62,14 @@ describe('port-check', () => {
     assert.deepEqual(summary(await check('module', renameTemplate, [14])), []);
   });
 
-  const cases: { rule: string; level?: string; seed: (dir: string) => void; match: RegExp; majors?: number[] }[] = [
+  const cases: {
+    rule: string;
+    level?: string;
+    recipe?: string;
+    seed: (dir: string) => void;
+    match: RegExp;
+    majors?: number[];
+  }[] = [
     {
       rule: 'php-config',
       seed: (dir) =>
@@ -310,11 +317,32 @@ describe('port-check', () => {
       match: /TYPO3 14 ignores data-bs-content/,
       majors: [14],
     },
+    {
+      rule: 'classes',
+      recipe: 'formengine-element',
+      seed: (dir) => unlinkSync(join(dir, `${ext}/Classes/Form/Element/StarRatingElement.php`)),
+      match:
+        /nodeRegistry "starRating": .*StarRatingElement needs packages\/pc_demo\/Classes\/Form\/Element\/StarRatingElement\.php/,
+    },
+    {
+      rule: 'render',
+      recipe: 'formengine-element',
+      seed: (dir) => unlinkSync(join(dir, 'playground/elements/starRating.json')),
+      match: /tx_pcdemo_product: No sample data for the FormEngine element "starRating"/,
+    },
+    {
+      rule: 'labels',
+      level: 'warn',
+      recipe: 'formengine-element',
+      seed: (dir) =>
+        edit(dir, 'playground/elements/starRating.json', (text) => text.replace(/,\s*"labelFiles": \[[^\]]*\]/, '')),
+      match: /TYPO3\.lang\["stars\.none"\] is in EXT:pc_demo\/Resources\/Private\/Language\/locallang\.xlf/,
+    },
   ];
 
-  for (const { rule, level = 'error', seed, match, majors = [] } of cases) {
+  for (const { rule, level = 'error', recipe = 'module', seed, match, majors = [] } of cases) {
     it(`${level} ${rule}: ${match.source}`, async () => {
-      const findings = await check('module', seed);
+      const findings = await check(recipe, seed);
       const hit = findings.find(
         (finding) => finding.rule === rule && finding.level === level && match.test(finding.message),
       );

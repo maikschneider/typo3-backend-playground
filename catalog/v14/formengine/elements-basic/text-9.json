@@ -1,0 +1,14 @@
+{
+  "table": "tx_styleguide_elements_basic",
+  "uid": 1,
+  "field": "text_9",
+  "tca": {
+    "label": "text_9",
+    "description": "readOnly=1",
+    "config": {
+      "type": "text",
+      "readOnly": 1
+    }
+  },
+  "instructions": []
+}

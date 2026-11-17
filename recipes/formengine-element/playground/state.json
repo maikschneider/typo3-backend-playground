@@ -1,0 +1,14 @@
+{
+  "records": {
+    "tx_ratingdemo_product": {
+      "1": {
+        "title": "Desk lamp",
+        "rating": "4",
+        "description": "Warm light, two brightness levels.",
+        "category": "hardware",
+        "release": "2026-03-01T00:00:00",
+        "featured": "1"
+      }
+    }
+  }
+}

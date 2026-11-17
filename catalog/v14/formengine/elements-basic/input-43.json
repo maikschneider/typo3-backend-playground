@@ -1,0 +1,15 @@
+{
+  "table": "tx_styleguide_elements_basic",
+  "uid": 1,
+  "field": "input_43",
+  "tca": {
+    "label": "input_43",
+    "description": "min=4, max=4",
+    "config": {
+      "type": "input",
+      "min": 4,
+      "max": 4
+    }
+  },
+  "instructions": []
+}

@@ -1,0 +1,17 @@
+{
+  "table": "tx_styleguide_elements_basic",
+  "uid": 1,
+  "field": "user_1",
+  "tca": {
+    "label": "user_1",
+    "description": "parameter=color=green",
+    "config": {
+      "type": "user",
+      "renderType": "user1Element",
+      "parameters": {
+        "color": "green"
+      }
+    }
+  },
+  "instructions": []
+}

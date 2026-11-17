@@ -1,0 +1,15 @@
+{
+  "table": "tx_styleguide_elements_basic",
+  "uid": 1,
+  "field": "color_3",
+  "tca": {
+    "label": "color_3",
+    "description": "type=color readOnly",
+    "config": {
+      "type": "color",
+      "size": 10,
+      "readOnly": true
+    }
+  },
+  "instructions": []
+}

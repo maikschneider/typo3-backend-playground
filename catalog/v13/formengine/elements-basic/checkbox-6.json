@@ -1,0 +1,22 @@
+{
+  "table": "tx_styleguide_elements_basic",
+  "uid": 1,
+  "field": "checkbox_6",
+  "tca": {
+    "label": "checkbox_6",
+    "description": "itemsProcFunc",
+    "config": {
+      "type": "check",
+      "items": [
+        {
+          "label": "foo"
+        },
+        {
+          "label": "bar"
+        }
+      ],
+      "itemsProcFunc": "TYPO3\\CMS\\Styleguide\\UserFunctions\\FormEngine\\TypeCheckbox8ItemsProcFunc->itemsProcFunc"
+    }
+  },
+  "instructions": []
+}

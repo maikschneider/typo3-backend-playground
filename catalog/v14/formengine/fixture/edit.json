@@ -1,0 +1,142 @@
+{
+  "settings": {},
+  "lang": {
+    "deleteItem": "Delete",
+    "deleteWarning": "Are you sure you want to delete this record",
+    "undoLastChange": "Undo/Redo last change (%s ago)",
+    "recordHistory": "View record change history",
+    "editWholeRecord": "Edit whole record",
+    "openDocs": "OPEN DOCUMENTS",
+    "noDocuments": "No open documents",
+    "noDocuments_msg": "There are no open documents available to edit.",
+    "noDocuments_msg2": "You can go to %s to find the page or the record you wish to edit.",
+    "noDocuments_msg3": "You can select one of your most recently edited records from this list",
+    "noDocuments_pagemodule.x-unused": "the Web>Page module",
+    "noDocuments_OR": "or",
+    "noDocuments_listmodule.x-unused": "the Web>List module",
+    "noEditForm": "Edit form could not be loaded",
+    "noEditForm.message": "The edit form could not be loaded for the requested records. This might be due to insufficient permissions.",
+    "noFieldsEditForm": "No fields to edit",
+    "noFieldsEditForm.message": "There are no editable fields available for the requested record. This might be due to insufficient permissions or a configuration mismatch.",
+    "buttons.confirm.duplicate_record_changed.cancel": "Cancel",
+    "button.confirm.duplicate_record_changed.no": "No, just duplicate the original",
+    "buttons.confirm.duplicate_record_changed.yes": "Yes, save and duplicate this record",
+    "buttons.confirm.close_without_save.yes": "Discard changes",
+    "buttons.confirm.close_without_save.no": "Keep editing",
+    "buttons.confirm.save_and_close": "Save and close",
+    "label.confirm.duplicate_record_changed.title": "Do you want to save before duplicating this record",
+    "label.confirm.duplicate_record_changed.content": "You currently have unsaved changes. Do you want to save your changes before duplicating this record",
+    "label.confirm.new_record_changed.title": "Do you want to save before adding",
+    "label.confirm.new_record_changed.content": "You need to save your changes before creating a new record. Do you want to save and create now",
+    "buttons.confirm.new_record_changed.cancel": "Cancel",
+    "buttons.confirm.new_record_changed.no": "No, just add",
+    "buttons.confirm.new_record_changed.yes": "Yes, save and create now",
+    "label.confirm.view_record_changed.title": "Do you want to save before viewing",
+    "label.confirm.view_record_changed.content": "You currently have unsaved changes. You can either discard these changes or save and view them.",
+    "label.confirm.view_record_changed.invalid_form": "The form appears to be invalid, therefore \"Save changes and view\" is not available.",
+    "label.confirm.view_record_changed.content.is-new-page": "You need to save your changes before viewing the page. Do you want to save and view them now",
+    "buttons.confirm.view_record_changed.cancel": "Cancel",
+    "buttons.confirm.view_record_changed.no-save": "View without changes",
+    "buttons.confirm.view_record_changed.save": "Save changes and view",
+    "label.confirm.close_without_save.title": "Unsaved changes",
+    "label.confirm.close_without_save.content": "You currently have unsaved changes which will be discarded if you close without saving.",
+    "label.confirm.add_record_unsaved_parent.title": "Save before creating a new record",
+    "label.confirm.add_record_unsaved_parent.content": "This record has not been saved yet, so a new related record could not be linked back to it. Save it first to create and link a new record, or discard your changes to cancel.",
+    "buttons.confirm.add_record_unsaved_parent.save": "Save and continue",
+    "buttons.confirm.delete_file.no": "Cancel",
+    "buttons.confirm.delete_file.yes": "Yes, delete this file",
+    "buttons.confirm.delete_folder.no": "Cancel",
+    "buttons.confirm.delete_folder.yes": "Yes, delete this folder",
+    "buttons.confirm.delete_record.no": "Cancel",
+    "buttons.confirm.delete_record.yes": "Delete",
+    "label.confirm.delete_record.title": "Delete this record",
+    "label.confirm.delete_record.content": "Are you sure you want to delete the record '%s'",
+    "buttons.confirm.delete_elements.no": "Cancel",
+    "buttons.confirm.delete_elements.yes": "Yes, delete these elements",
+    "label.alert.save_with_error.title": "You have errors in your form!",
+    "label.alert.save_with_error.content": "Please check the form, there is at least one error in your form.",
+    "buttons.alert.save_with_error.ok": "OK",
+    "buttons.reviewFailedValidationFields": "Review fields with failed validations",
+    "buttons.pageTsConfig": "PageTS Config",
+    "notification.record_saved.title.singular": "Record saved",
+    "notification.record_saved.title.plural": "Records saved",
+    "notification.record_saved.message": "Record \"%s\" has been successfully saved.",
+    "notification.mass_saving.message": "%s records have been successfully saved.",
+    "notification.record_updated.title": "Record updated",
+    "notification.record_updated.message": "Record \"%s\" has been updated. The view is being refreshed.",
+    "openFullEditView": "Open full editing view",
+    "search.find_record": "Find records",
+    "search.no_records_found": "No records found",
+    "flexform.section.delete.title": "Delete this container",
+    "flexform.section.delete.message": "Are you sure you want to delete this container",
+    "tcatree.findItem": "Filter by item",
+    "tcatree.expandAll": "Expand all",
+    "tcatree.collapseAll": "Collapse all",
+    "tcatree.toggleHideUnchecked": "Toggle hide unchecked"
+  },
+  "instructions": [
+    {
+      "type": "javaScriptModuleInstruction",
+      "payload": {
+        "name": "@typo3/backend/form-engine.js",
+        "exportName": null,
+        "flags": 2,
+        "items": [
+          {
+            "type": "invoke",
+            "method": "initialize",
+            "args": [
+              "/14/typo3/wizard/record/browse"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "type": "javaScriptModuleInstruction",
+      "payload": {
+        "name": "@typo3/backend/form-engine/element/select-single-element.js",
+        "exportName": null,
+        "flags": 2,
+        "items": [
+          {
+            "type": "invoke",
+            "method": "initializeOnReady",
+            "args": [
+              "#tceforms-select-uniqid0001",
+              {
+                "onChange": [
+                  {
+                    "name": "typo3-backend-form-update-value",
+                    "data": {
+                      "tableName": "tx_tbpfixture_item",
+                      "identifier": "4711",
+                      "fieldName": "category",
+                      "elementName": "data[tx_tbpfixture_item][4711][category]"
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "type": "javaScriptModuleInstruction",
+      "payload": {
+        "name": "@typo3/backend/form-engine/field-control/link-popup.js",
+        "exportName": null,
+        "flags": 2,
+        "items": [
+          {
+            "type": "instance",
+            "args": [
+              "#t3js-formengine-fieldcontrol-uniqid0002"
+            ]
+          }
+        ]
+      }
+    }
+  ]
+}

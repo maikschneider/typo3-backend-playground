@@ -1,0 +1,32 @@
+{
+  "table": "tx_styleguide_elements_basic",
+  "uid": 1,
+  "field": "checkbox_20",
+  "tca": {
+    "label": "checkbox_20",
+    "description": "renderType=checkboxLabeledToggle multiple",
+    "config": {
+      "type": "check",
+      "renderType": "checkboxLabeledToggle",
+      "items": [
+        {
+          "label": "foo",
+          "labelChecked": "On",
+          "labelUnchecked": "Off"
+        },
+        {
+          "label": "bar",
+          "labelChecked": "On",
+          "labelUnchecked": "Off"
+        },
+        {
+          "label": "inv",
+          "labelChecked": "On",
+          "labelUnchecked": "Off",
+          "invertStateDisplay": true
+        }
+      ]
+    }
+  },
+  "instructions": []
+}

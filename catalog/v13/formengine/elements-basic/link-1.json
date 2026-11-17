@@ -1,0 +1,31 @@
+{
+  "table": "tx_styleguide_elements_basic",
+  "uid": 1,
+  "field": "link_1",
+  "tca": {
+    "label": "link_1",
+    "description": "type=link",
+    "config": {
+      "type": "link",
+      "softref": "typolink"
+    }
+  },
+  "instructions": [
+    {
+      "type": "javaScriptModuleInstruction",
+      "payload": {
+        "name": "@typo3/backend/form-engine/field-control/link-popup.js",
+        "exportName": null,
+        "flags": 2,
+        "items": [
+          {
+            "type": "instance",
+            "args": [
+              "#t3js-formengine-fieldcontrol-uniqid0001"
+            ]
+          }
+        ]
+      }
+    }
+  ]
+}

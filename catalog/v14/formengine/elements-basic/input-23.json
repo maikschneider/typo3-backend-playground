@@ -1,0 +1,14 @@
+{
+  "table": "tx_styleguide_elements_basic",
+  "uid": 1,
+  "field": "input_23",
+  "tca": {
+    "label": "input_23",
+    "description": "eval=upper",
+    "config": {
+      "type": "input",
+      "eval": "upper"
+    }
+  },
+  "instructions": []
+}

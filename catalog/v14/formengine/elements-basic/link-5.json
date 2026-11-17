@@ -1,0 +1,38 @@
+{
+  "table": "tx_styleguide_elements_basic",
+  "uid": 1,
+  "field": "link_5",
+  "tca": {
+    "label": "link_5",
+    "description": "type=link allowedOptions=target,title custom browser title",
+    "config": {
+      "type": "link",
+      "appearance": {
+        "browserTitle": "Custom title",
+        "allowedOptions": [
+          "title",
+          "target"
+        ]
+      },
+      "softref": "typolink"
+    }
+  },
+  "instructions": [
+    {
+      "type": "javaScriptModuleInstruction",
+      "payload": {
+        "name": "@typo3/backend/form-engine/field-control/link-popup.js",
+        "exportName": null,
+        "flags": 2,
+        "items": [
+          {
+            "type": "instance",
+            "args": [
+              "#t3js-formengine-fieldcontrol-uniqid0001"
+            ]
+          }
+        ]
+      }
+    }
+  ]
+}

@@ -1,0 +1,29 @@
+{
+  "table": "tx_styleguide_elements_basic",
+  "uid": 1,
+  "field": "checkbox_27",
+  "tca": {
+    "label": "checkbox_27",
+    "description": "renderType=checkboxToggle multiple with cols=inline",
+    "config": {
+      "type": "check",
+      "renderType": "checkboxToggle",
+      "items": [
+        {
+          "label": "foo"
+        },
+        {
+          "label": "bar"
+        },
+        {
+          "label": "baz"
+        },
+        {
+          "label": "husel"
+        }
+      ],
+      "cols": "inline"
+    }
+  },
+  "instructions": []
+}

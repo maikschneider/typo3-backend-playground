@@ -66,6 +66,12 @@ Core `Modal` and `MultiStepWizard`, opened in the top frame as in the real backe
 
 ![A lit checklist with core's progress bar in TYPO3 13](docs/assets/lit-element-v13.png)
 
+### Edit forms and custom FormEngine elements
+
+`tbp serve` answers core's `record_edit` route with an edit form composed from the extension's `Configuration/TCA/<table>.php`, made of field rows recorded in real TYPO3, and core's `form-engine.js` runs on it: tabs, required fields, change tracking, save into the demo state. `--recipe formengine-element` adds a custom element (`renderType`) with its `AbstractFormElement` class.
+
+![A custom star rating element in core's edit form in TYPO3 14](docs/assets/formengine-element-v14.png)
+
 ### Click dummies with a guided tour
 
 `tbp export --base /my-repo/ --out site` writes a static site for any static host (GitHub Pages, Netlify, `python3 -m http.server`): the backend frame, the module pages and the mocks, answered in the browser, with demo state and a "Reset demo" button. Scenarios in `playground/scenarios/` add a guided tour, and `tbp shot --scenario <name> --typo3 13,14` turns it into slides. [`examples/showcase`](examples/showcase) is a complete example; it is also the live demo.
@@ -110,7 +116,7 @@ Core `Modal` and `MultiStepWizard`, opened in the top frame as in the real backe
 ## Limits
 
 - No PHP at runtime: controllers are stubs, data is sample data, and there is no login or persistence. Core modules show placeholders; live search, context menus and drag and drop are disabled.
-- FormEngine (record edit forms) comes after 1.0.
+- Edit forms compose six recorded field types (plus nearest matches) from `Configuration/TCA/<table>.php`; no palettes, inline or file relations, no DataHandler, and `export` skips them.
 - TYPO3 15 support is open: core main removed `MultiStepWizard` (see PLAN.md, "v15 readiness").
 
 ## Documentation

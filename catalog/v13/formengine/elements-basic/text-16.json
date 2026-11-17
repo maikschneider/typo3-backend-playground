@@ -1,0 +1,31 @@
+{
+  "table": "tx_styleguide_elements_basic",
+  "uid": 1,
+  "field": "text_16",
+  "tca": {
+    "label": "text_16",
+    "description": "valuePicker",
+    "config": {
+      "type": "text",
+      "cols": "40",
+      "rows": "5",
+      "valuePicker": {
+        "items": [
+          [
+            "Option 1",
+            "Dummy Text for Option 1"
+          ],
+          [
+            "Option 2",
+            "Dummy Text for Option 2"
+          ],
+          [
+            "Option 3",
+            "Dummy Text for Option 3"
+          ]
+        ]
+      }
+    }
+  },
+  "instructions": []
+}

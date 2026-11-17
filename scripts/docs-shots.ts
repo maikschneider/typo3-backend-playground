@@ -73,6 +73,14 @@ const shots: Shot[] = [
     wait: 'lit-element-demo-checklist typo3-backend-progress-bar[value="2"]',
     assets: { 13: 'lit-element-v13.png' },
   },
+  {
+    recipe: 'formengine-element',
+    extKey: 'rating_demo',
+    module: 'web_ratingdemo',
+    clicks: ['#rating-demo-new', 'rating-demo-stars button[data-value="4"]'],
+    wait: 'rating-demo-stars button.btn-primary[data-value="4"]',
+    assets: { 14: 'formengine-element-v14.png' },
+  },
 ];
 
 rmSync(work, { recursive: true, force: true });

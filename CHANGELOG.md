@@ -6,6 +6,11 @@ All notable changes to this project are documented in this file. The format foll
 
 ### Added
 
+- Edit forms: `serve` answers `record/edit` (`edit[<table>][<uid>]=edit|new`) with a form composed from `Configuration/TCA/<table>.php` and field rows recorded in real TYPO3 13 and 14 (`input`, `text`, `check`, `select`, `datetime`, `link`; nearest matches and skips listed in a panel); core's `form-engine.js` validates, switches tabs and saves into the demo state (`records.<table>.<uid>`). `be:link.newRecord` and `be:link.editRecord` link to it; `shot '/record/edit?…'` screenshots it.
+- Custom FormEngine elements: `nodeRegistry` entries in `ext_localconf.php` and `playground/elements/<renderType>.json` (template, JavaScript modules, label files); `port-check` checks the element class, its sample data and composes every table.
+- Recipe `formengine-element`: a star rating element in the edit form of the extension's own table, with `AbstractFormElement` class, TCA and `PORTING.md`; in the port test on real TYPO3 13 and 14.
+- Snapshot: `record_edit` recordings of the fixture table `tx_tbpfixture_item` (new and edit) and per-field fragments of `tx_styleguide_elements_basic`/`_select` (`tbp catalog formengine <type>`), and an edit form contract test.
+
 - Recipe `wizard-form`: a docheader button opens a `MultiStepWizard` with a text field, a date, a select and a switch; each step unlocks "Next" only while its fields are valid (core `.has-error`/`.is-invalid`), the summary posts to an AJAX route whose mock and PHP stub validate the same rules, and the list reloads from the demo state. In the port test on real TYPO3 13 and 14.
 - Guide and skill: "Build a new interaction", from the catalog to `port-check`.
 - `"colorScheme"` in `playground.json` (`auto`, `light`, `dark`): `serve` and `export` set `data-color-scheme` on module pages and the frame like TYPO3 13 and 14; `shot --color-scheme light,dark` takes one screenshot per scheme.

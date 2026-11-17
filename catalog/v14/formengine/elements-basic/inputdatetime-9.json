@@ -1,0 +1,15 @@
+{
+  "table": "tx_styleguide_elements_basic",
+  "uid": 1,
+  "field": "inputdatetime_9",
+  "tca": {
+    "label": "inputdatetime_9",
+    "description": "format=time readOnly",
+    "config": {
+      "type": "datetime",
+      "format": "time",
+      "readOnly": true
+    }
+  },
+  "instructions": []
+}

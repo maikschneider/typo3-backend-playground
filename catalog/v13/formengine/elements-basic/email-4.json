@@ -1,0 +1,16 @@
+{
+  "table": "tx_styleguide_elements_basic",
+  "uid": 1,
+  "field": "email_4",
+  "tca": {
+    "label": "email_4",
+    "description": "nullable with placeholder",
+    "config": {
+      "type": "email",
+      "nullable": true,
+      "placeholder": "info@example.org",
+      "softref": "email[subst]"
+    }
+  },
+  "instructions": []
+}

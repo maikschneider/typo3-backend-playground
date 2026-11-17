@@ -1,0 +1,15 @@
+{
+  "table": "tx_styleguide_elements_basic",
+  "uid": 1,
+  "field": "text_15",
+  "tca": {
+    "label": "text_15",
+    "description": "enableTabulator, fixedFont",
+    "config": {
+      "type": "text",
+      "enableTabulator": true,
+      "fixedFont": true
+    }
+  },
+  "instructions": []
+}

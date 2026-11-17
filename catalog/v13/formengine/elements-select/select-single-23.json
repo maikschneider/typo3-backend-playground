@@ -1,0 +1,64 @@
+{
+  "table": "tx_styleguide_elements_select",
+  "uid": 1,
+  "field": "select_single_23",
+  "tca": {
+    "label": "select_single_23 selectIcons, items with icons and no icons (first has NO icon)",
+    "config": {
+      "type": "select",
+      "renderType": "selectSingle",
+      "items": [
+        {
+          "label": "foo 1 (no icon)",
+          "value": "foo1"
+        },
+        {
+          "label": "foo 2 (with icon)",
+          "value": "foo2",
+          "icon": "EXT:styleguide/Resources/Public/Icons/tx_styleguide.svg"
+        },
+        {
+          "label": "foo 3 (no icon)",
+          "value": "foo3"
+        }
+      ],
+      "fieldWizard": {
+        "selectIcons": {
+          "disabled": false
+        }
+      }
+    }
+  },
+  "instructions": [
+    {
+      "type": "javaScriptModuleInstruction",
+      "payload": {
+        "name": "@typo3/backend/form-engine/element/select-single-element.js",
+        "exportName": null,
+        "flags": 2,
+        "items": [
+          {
+            "type": "invoke",
+            "method": "initializeOnReady",
+            "args": [
+              "#tceforms-select-uniqid0001",
+              {
+                "onChange": [
+                  {
+                    "name": "typo3-backend-form-update-value",
+                    "data": {
+                      "tableName": "tx_styleguide_elements_select",
+                      "identifier": "1",
+                      "fieldName": "select_single_23",
+                      "elementName": "data[tx_styleguide_elements_select][1][select_single_23]"
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ]
+}

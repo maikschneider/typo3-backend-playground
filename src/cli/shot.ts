@@ -7,6 +7,7 @@ import { scenarioNames } from '../export/scenario.ts';
 import { serveStatic } from '../export/static-server.ts';
 import type { Major } from '../paths.ts';
 import { type ColorScheme, type Module, Project, ProjectError } from '../project/project.ts';
+import { parseEditRequest } from '../server/edit-form.ts';
 import { startServer } from '../server/server.ts';
 import { launchChromium } from './browser.ts';
 
@@ -95,6 +96,23 @@ export async function findModule(project: Project, target: string): Promise<Modu
   return module;
 }
 
+/**
+ * What `shot` opens: a module (identifier or path) or an edit form (`/record/edit?edit[<table>][<uid>]=edit`), and the
+ * file name its screenshots get.
+ */
+async function shotTarget(
+  project: Project,
+  target: string,
+): Promise<{ name: string; path: string; module: Module | null }> {
+  const record = /^(?:\/typo3)?(\/record\/edit\?.+)$/.exec(target);
+  if (record?.[1]) {
+    const { table, uid, command } = parseEditRequest(new URL(record[1], 'http://playground').searchParams);
+    return { name: `record-${command}-${table}-${uid}`, path: record[1], module: null };
+  }
+  const module = await findModule(project, target);
+  return { name: module.identifier, path: module.path, module };
+}
+
 export function parseViewport(value: string): { width: number; height: number } {
   const match = /^(\d+)x(\d+)$/.exec(value);
   if (!match) throw new Error(`--viewport must look like 1400x900, got "${value}"`);
@@ -103,8 +121,11 @@ export function parseViewport(value: string): { width: number; height: number } 
 
 /** One PNG per TYPO3 version plus `<module>.console.json`; errors = console errors, page errors, failed steps. */
 export async function shot(project: Project, options: ShotOptions): Promise<ShotResult[]> {
-  const module = await findModule(project, options.target);
-  const name = `${module.identifier}${options.frame ? '-frame' : ''}${schemeSuffix(options.colorScheme)}`;
+  const target = await shotTarget(project, options.target);
+  if (options.frame && target.module === null) {
+    throw new Error('--frame opens modules; open the edit form from a module with --click instead');
+  }
+  const name = `${target.name}${options.frame ? '-frame' : ''}${schemeSuffix(options.colorScheme)}`;
   const scheme = options.colorScheme;
   const server = await startServer(scheme ? new Project(project.root, { colorScheme: scheme }) : project, {
     port: 0,
@@ -139,13 +160,13 @@ export async function shot(project: Project, options: ShotOptions): Promise<Shot
           consoleEntries.push({ type: 'http', text: `${response.status()} ${response.url()}` });
         }
       });
-      const url = `${server.url}/${major}/typo3${module.path}`;
+      const url = `${server.url}/${major}/typo3${target.path}`;
       try {
         const response = await page.goto(url, { waitUntil: 'networkidle' });
         if (!response?.ok()) {
           errors.push(`${url} answered ${response?.status()}: ${(await response?.text())?.slice(0, 500)}`);
         }
-        if (options.frame) await frameReady(page, module.identifier);
+        if (options.frame && target.module) await frameReady(page, target.module.identifier);
         for (const action of options.actions) await runAction(page, action, options.frame === true);
         await page.waitForTimeout(options.settleMs);
       } catch (error) {

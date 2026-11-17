@@ -1,0 +1,55 @@
+{
+  "table": "tx_styleguide_elements_select",
+  "uid": 1,
+  "field": "select_single_1",
+  "tca": {
+    "label": "select_single_1 two items, long text description",
+    "description": "field description",
+    "config": {
+      "type": "select",
+      "renderType": "selectSingle",
+      "items": [
+        {
+          "label": "foo and this here is very long text that maybe does not really fit into the form in one line. Ok let us add even more text to see how this looks like if wrapped. Is this enough now No Then let us add some even more useless text here!",
+          "value": 1
+        },
+        {
+          "label": "bar",
+          "value": "bar"
+        }
+      ]
+    }
+  },
+  "instructions": [
+    {
+      "type": "javaScriptModuleInstruction",
+      "payload": {
+        "name": "@typo3/backend/form-engine/element/select-single-element.js",
+        "exportName": null,
+        "flags": 2,
+        "items": [
+          {
+            "type": "invoke",
+            "method": "initializeOnReady",
+            "args": [
+              "#tceforms-select-uniqid0001",
+              {
+                "onChange": [
+                  {
+                    "name": "typo3-backend-form-update-value",
+                    "data": {
+                      "tableName": "tx_styleguide_elements_select",
+                      "identifier": "1",
+                      "fieldName": "select_single_1",
+                      "elementName": "data[tx_styleguide_elements_select][1][select_single_1]"
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ]
+}

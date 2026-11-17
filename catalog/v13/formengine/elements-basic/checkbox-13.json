@@ -1,0 +1,40 @@
+{
+  "table": "tx_styleguide_elements_basic",
+  "uid": 1,
+  "field": "checkbox_13",
+  "tca": {
+    "label": "checkbox_13",
+    "description": "cols=4",
+    "config": {
+      "type": "check",
+      "items": [
+        {
+          "label": "foo1"
+        },
+        {
+          "label": "foo2"
+        },
+        {
+          "label": "foo3 and this here is very long text that maybe does not really fit into the form in one line. Ok let us add even more text to see how"
+        },
+        {
+          "label": "foo4"
+        },
+        {
+          "label": "foo5"
+        },
+        {
+          "label": "foo6"
+        },
+        {
+          "label": "foo7"
+        },
+        {
+          "label": "foo8"
+        }
+      ],
+      "cols": "4"
+    }
+  },
+  "instructions": []
+}

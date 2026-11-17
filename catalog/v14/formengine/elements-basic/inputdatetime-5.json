@@ -1,0 +1,14 @@
+{
+  "table": "tx_styleguide_elements_basic",
+  "uid": 1,
+  "field": "inputdatetime_5",
+  "tca": {
+    "label": "inputdatetime_5",
+    "description": "format=time",
+    "config": {
+      "type": "datetime",
+      "format": "time"
+    }
+  },
+  "instructions": []
+}

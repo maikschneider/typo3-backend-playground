@@ -1,0 +1,14 @@
+{
+  "table": "tx_styleguide_elements_basic",
+  "uid": 1,
+  "field": "input_19",
+  "tca": {
+    "label": "input_19",
+    "description": "eval=trim",
+    "config": {
+      "type": "input",
+      "eval": "trim"
+    }
+  },
+  "instructions": []
+}

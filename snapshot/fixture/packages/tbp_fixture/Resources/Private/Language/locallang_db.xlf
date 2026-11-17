@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<xliff version="1.2" xmlns="urn:oasis:names:tc:xliff:document:1.2">
+	<file source-language="en" datatype="plaintext" original="EXT:tbp_fixture/Resources/Private/Language/locallang_db.xlf" date="2026-01-01T00:00:00Z" product-name="tbp_fixture">
+		<header/>
+		<body>
+			<trans-unit id="item" resname="item">
+				<source>Fixture item</source>
+			</trans-unit>
+			<trans-unit id="tab.general" resname="tab.general">
+				<source>General</source>
+			</trans-unit>
+			<trans-unit id="tab.details" resname="tab.details">
+				<source>Details</source>
+			</trans-unit>
+			<trans-unit id="item.title" resname="item.title">
+				<source>Title</source>
+			</trans-unit>
+			<trans-unit id="item.title.description" resname="item.title.description">
+				<source>Shown in lists.</source>
+			</trans-unit>
+			<trans-unit id="item.description" resname="item.description">
+				<source>Description</source>
+			</trans-unit>
+			<trans-unit id="item.featured" resname="item.featured">
+				<source>Featured</source>
+			</trans-unit>
+			<trans-unit id="item.category" resname="item.category">
+				<source>Category</source>
+			</trans-unit>
+			<trans-unit id="item.category.none" resname="item.category.none">
+				<source>None</source>
+			</trans-unit>
+			<trans-unit id="item.category.news" resname="item.category.news">
+				<source>News</source>
+			</trans-unit>
+			<trans-unit id="item.category.event" resname="item.category.event">
+				<source>Event</source>
+			</trans-unit>
+			<trans-unit id="item.release" resname="item.release">
+				<source>Release date</source>
+			</trans-unit>
+			<trans-unit id="item.link" resname="item.link">
+				<source>Link</source>
+			</trans-unit>
+		</body>
+	</file>
+</xliff>

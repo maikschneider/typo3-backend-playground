@@ -1,0 +1,15 @@
+{
+  "table": "tx_styleguide_elements_basic",
+  "uid": 1,
+  "field": "text_20",
+  "tca": {
+    "label": "text_20",
+    "description": "renderType=belayoutwizard",
+    "config": {
+      "type": "text",
+      "renderType": "belayoutwizard",
+      "default": "\nbackend_layout {\n  colCount = 2\n  rowCount = 2\n  rows {\n    1 {\n      columns {\n        1 {\n          name = Left\n          rowspan = 2\n          colPos = 1\n        }\n        2 {\n          name = Main\n          colPos = 0\n        }\n      }\n    }\n    2 {\n      columns {\n        1 {\n          name = Footer\n          colPos = 24\n        }\n      }\n    }\n  }\n}"
+    }
+  },
+  "instructions": []
+}

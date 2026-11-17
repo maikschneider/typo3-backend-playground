@@ -1,0 +1,18 @@
+{
+  "table": "tx_styleguide_elements_basic",
+  "uid": 1,
+  "field": "checkbox_2",
+  "tca": {
+    "label": "checkbox_2",
+    "description": "one checkbox with label",
+    "config": {
+      "type": "check",
+      "items": [
+        {
+          "label": "foo"
+        }
+      ]
+    }
+  },
+  "instructions": []
+}

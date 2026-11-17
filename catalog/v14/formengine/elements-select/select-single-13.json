@@ -1,0 +1,56 @@
+{
+  "table": "tx_styleguide_elements_select",
+  "uid": 1,
+  "field": "select_single_13",
+  "tca": {
+    "label": "select_single_13 l10n_display=defaultAsReadonly",
+    "l10n_mode": "exclude",
+    "l10n_display": "defaultAsReadonly",
+    "config": {
+      "type": "select",
+      "renderType": "selectSingle",
+      "items": [
+        {
+          "label": "foo",
+          "value": "foo"
+        },
+        {
+          "label": "bar",
+          "value": "bar"
+        }
+      ]
+    }
+  },
+  "instructions": [
+    {
+      "type": "javaScriptModuleInstruction",
+      "payload": {
+        "name": "@typo3/backend/form-engine/element/select-single-element.js",
+        "exportName": null,
+        "flags": 2,
+        "items": [
+          {
+            "type": "invoke",
+            "method": "initializeOnReady",
+            "args": [
+              "#tceforms-select-uniqid0001",
+              {
+                "onChange": [
+                  {
+                    "name": "typo3-backend-form-update-value",
+                    "data": {
+                      "tableName": "tx_styleguide_elements_select",
+                      "identifier": "1",
+                      "fieldName": "select_single_13",
+                      "elementName": "data[tx_styleguide_elements_select][1][select_single_13]"
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ]
+}

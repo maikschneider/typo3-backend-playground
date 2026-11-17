@@ -1,0 +1,40 @@
+{
+  "table": "tx_styleguide_elements_basic",
+  "uid": 1,
+  "field": "link_2",
+  "tca": {
+    "label": "link_2",
+    "description": "type=link allowedTypes=file allowedOptions=allowedFileExtensions=jpg,png",
+    "config": {
+      "type": "link",
+      "allowedTypes": [
+        "file"
+      ],
+      "appearance": {
+        "allowedFileExtensions": [
+          "jpg",
+          "png"
+        ]
+      },
+      "softref": "typolink"
+    }
+  },
+  "instructions": [
+    {
+      "type": "javaScriptModuleInstruction",
+      "payload": {
+        "name": "@typo3/backend/form-engine/field-control/link-popup.js",
+        "exportName": null,
+        "flags": 2,
+        "items": [
+          {
+            "type": "instance",
+            "args": [
+              "#t3js-formengine-fieldcontrol-uniqid0001"
+            ]
+          }
+        ]
+      }
+    }
+  ]
+}

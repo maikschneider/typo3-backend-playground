@@ -160,7 +160,12 @@ try {
       // The playground shows the project name where TYPO3 shows its site name (page tree root, breadcrumb)
       const sitename = prototype.project.config().name;
       const a = normalizeUniqueIds(real.replaceAll(recordedSitename, sitename), new Date(started), new Date());
-      const b = normalizeUniqueIds(playground, new Date(started), new Date());
+      // Record links return to the module; the playground's URLs carry the TYPO3 version
+      const b = normalizeUniqueIds(
+        playground.replaceAll(`returnUrl=/${major}/typo3/`, 'returnUrl=/typo3/'),
+        new Date(started),
+        new Date(),
+      );
       if (a === b) {
         report(prototype.recipe, 'module body equals the playground render', null);
       } else {

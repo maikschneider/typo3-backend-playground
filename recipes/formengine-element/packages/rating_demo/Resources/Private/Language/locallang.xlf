@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<xliff version="1.2" xmlns="urn:oasis:names:tc:xliff:document:1.2">
+	<file source-language="en" datatype="plaintext" original="EXT:rating_demo/Resources/Private/Language/locallang.xlf" date="2026-01-01T00:00:00Z" product-name="rating_demo">
+		<header/>
+		<body>
+			<trans-unit id="heading" resname="heading">
+				<source>Products</source>
+			</trans-unit>
+			<trans-unit id="intro" resname="intro">
+				<source>Products are TCA records. Their edit form shows the star rating, a custom FormEngine element.</source>
+			</trans-unit>
+			<trans-unit id="button.new" resname="button.new">
+				<source>New product</source>
+			</trans-unit>
+			<trans-unit id="stars.1" resname="stars.1">
+				<source>1 of 5 stars</source>
+			</trans-unit>
+			<trans-unit id="stars.2" resname="stars.2">
+				<source>2 of 5 stars</source>
+			</trans-unit>
+			<trans-unit id="stars.3" resname="stars.3">
+				<source>3 of 5 stars</source>
+			</trans-unit>
+			<trans-unit id="stars.4" resname="stars.4">
+				<source>4 of 5 stars</source>
+			</trans-unit>
+			<trans-unit id="stars.5" resname="stars.5">
+				<source>5 of 5 stars</source>
+			</trans-unit>
+			<trans-unit id="stars.none" resname="stars.none">
+				<source>Not rated</source>
+			</trans-unit>
+			<trans-unit id="stars.value" resname="stars.value">
+				<source>%s of 5</source>
+			</trans-unit>
+		</body>
+	</file>
+</xliff>

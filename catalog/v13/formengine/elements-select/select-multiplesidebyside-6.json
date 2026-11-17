@@ -1,0 +1,96 @@
+{
+  "table": "tx_styleguide_elements_select",
+  "uid": 1,
+  "field": "select_multiplesidebyside_6",
+  "tca": {
+    "label": "select_multiplesidebyside_6 fieldControl",
+    "config": {
+      "type": "select",
+      "renderType": "selectMultipleSideBySide",
+      "foreign_table": "tx_styleguide_staticdata",
+      "size": 5,
+      "autoSizeMax": 20,
+      "fieldControl": {
+        "editPopup": {
+          "disabled": false,
+          "options": {
+            "windowOpenParameters": "height=300,width=500,status=0,menubar=0,scrollbars=1"
+          }
+        },
+        "addRecord": {
+          "disabled": false
+        },
+        "listModule": {
+          "disabled": false
+        }
+      }
+    }
+  },
+  "instructions": [
+    {
+      "type": "javaScriptModuleInstruction",
+      "payload": {
+        "name": "@typo3/backend/form-engine/field-control/add-record.js",
+        "exportName": null,
+        "flags": 2,
+        "items": [
+          {
+            "type": "instance",
+            "args": [
+              "#t3js-formengine-fieldcontrol-uniqid0001"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "type": "javaScriptModuleInstruction",
+      "payload": {
+        "name": "@typo3/backend/form-engine/field-control/list-module.js",
+        "exportName": null,
+        "flags": 2,
+        "items": [
+          {
+            "type": "instance",
+            "args": [
+              "#t3js-formengine-fieldcontrol-uniqid0002"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "type": "javaScriptModuleInstruction",
+      "payload": {
+        "name": "@typo3/backend/form-engine/field-control/edit-popup.js",
+        "exportName": null,
+        "flags": 2,
+        "items": [
+          {
+            "type": "instance",
+            "args": [
+              "#t3js-formengine-fieldcontrol-uniqid0003"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "type": "javaScriptModuleInstruction",
+      "payload": {
+        "name": "@typo3/backend/form-engine/element/select-multiple-side-by-side-element.js",
+        "exportName": null,
+        "flags": 2,
+        "items": [
+          {
+            "type": "instance",
+            "args": [
+              "tceforms-multiselect-uniqid0004",
+              "tceforms-multiselect-uniqid0005"
+            ]
+          }
+        ]
+      }
+    }
+  ]
+}

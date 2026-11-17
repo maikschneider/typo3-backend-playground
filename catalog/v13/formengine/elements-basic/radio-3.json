@@ -1,0 +1,79 @@
+{
+  "table": "tx_styleguide_elements_basic",
+  "uid": 1,
+  "field": "radio_3",
+  "tca": {
+    "label": "radio_3",
+    "description": "many options",
+    "config": {
+      "type": "radio",
+      "items": [
+        {
+          "label": "foo1",
+          "value": 1
+        },
+        {
+          "label": "foo2",
+          "value": 2
+        },
+        {
+          "label": "foo3",
+          "value": 3
+        },
+        {
+          "label": "foo4",
+          "value": 4
+        },
+        {
+          "label": "foo5",
+          "value": 5
+        },
+        {
+          "label": "foo6",
+          "value": 6
+        },
+        {
+          "label": "foo7",
+          "value": 7
+        },
+        {
+          "label": "foo8",
+          "value": 8
+        },
+        {
+          "label": "foo9",
+          "value": 9
+        },
+        {
+          "label": "foo10",
+          "value": 10
+        },
+        {
+          "label": "foo11",
+          "value": 11
+        },
+        {
+          "label": "foo12",
+          "value": 12
+        },
+        {
+          "label": "foo13",
+          "value": 13
+        },
+        {
+          "label": "foo14",
+          "value": 14
+        },
+        {
+          "label": "foo15",
+          "value": 15
+        },
+        {
+          "label": "foo16",
+          "value": 16
+        }
+      ]
+    }
+  },
+  "instructions": []
+}

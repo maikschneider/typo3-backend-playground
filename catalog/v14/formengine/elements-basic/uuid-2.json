@@ -1,0 +1,14 @@
+{
+  "table": "tx_styleguide_elements_basic",
+  "uid": 1,
+  "field": "uuid_2",
+  "tca": {
+    "label": "uuid_2",
+    "description": "uuid without copy icon",
+    "config": {
+      "type": "uuid",
+      "enableCopyToClipboard": false
+    }
+  },
+  "instructions": []
+}

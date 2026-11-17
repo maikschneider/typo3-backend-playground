@@ -1,0 +1,29 @@
+{
+  "table": "tx_styleguide_elements_basic",
+  "uid": 1,
+  "field": "number_8",
+  "tca": {
+    "label": "number_8",
+    "description": "valuePicker",
+    "config": {
+      "type": "number",
+      "valuePicker": {
+        "items": [
+          {
+            "value": 1998,
+            "label": "First TYPO3 Release"
+          },
+          {
+            "value": 2006,
+            "label": "First TYPO3 Developer Days"
+          },
+          {
+            "value": 2024,
+            "label": "First TYPO3 Surfcamp"
+          }
+        ]
+      }
+    }
+  },
+  "instructions": []
+}

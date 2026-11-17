@@ -1,0 +1,22 @@
+{
+  "table": "tx_styleguide_elements_basic",
+  "uid": 1,
+  "field": "checkbox_26",
+  "tca": {
+    "label": "checkbox_26",
+    "description": "renderType=checkboxLabeledToggle single readOnly",
+    "config": {
+      "type": "check",
+      "renderType": "checkboxLabeledToggle",
+      "readOnly": true,
+      "items": [
+        {
+          "label": "foo",
+          "labelChecked": "Enabled",
+          "labelUnchecked": "Disabled"
+        }
+      ]
+    }
+  },
+  "instructions": []
+}

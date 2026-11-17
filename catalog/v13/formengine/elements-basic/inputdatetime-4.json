@@ -1,0 +1,14 @@
+{
+  "table": "tx_styleguide_elements_basic",
+  "uid": 1,
+  "field": "inputdatetime_4",
+  "tca": {
+    "label": "inputdatetime_4",
+    "description": "dbType=datetime format=datetime",
+    "config": {
+      "type": "datetime",
+      "dbType": "datetime"
+    }
+  },
+  "instructions": []
+}

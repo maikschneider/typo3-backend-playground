@@ -1,0 +1,14 @@
+{
+  "table": "tx_styleguide_elements_basic",
+  "uid": 1,
+  "field": "input_12",
+  "tca": {
+    "label": "input_12",
+    "description": "eval=md5",
+    "config": {
+      "type": "input",
+      "eval": "md5"
+    }
+  },
+  "instructions": []
+}

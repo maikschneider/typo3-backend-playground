@@ -1,0 +1,14 @@
+{
+  "table": "tx_styleguide_elements_basic",
+  "uid": 1,
+  "field": "input_27",
+  "tca": {
+    "label": "input_27",
+    "description": "placeholder=__row|input_26",
+    "config": {
+      "type": "input",
+      "placeholder": "__row|input_26"
+    }
+  },
+  "instructions": []
+}

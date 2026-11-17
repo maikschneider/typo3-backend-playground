@@ -24,6 +24,8 @@ export interface FluidEnvironment {
   publicUrl(path: string): string;
   /** Source of `Resources/Private/<kind>/<name>.html` of the template's extension, or null. */
   template(kind: 'Layouts' | 'Partials', name: string): { source: string; file: string } | null;
+  /** The backend request: `returnUrl` and `module` of record links default to it, like in core. */
+  request?: { uri: string; module: string };
   /** Renders core's `Module` layout around the template's sections. */
   moduleLayout(renderSection: (name: string) => string): string;
   pageRenderer: PageRendererState;
@@ -47,6 +49,26 @@ interface Scope {
   frame: Frame;
   /** Escape `{…}` output (false inside `f:format.raw` and other `escapeChildren = false` ViewHelpers). */
   escape: boolean;
+}
+
+/**
+ * `http_build_query(…, PHP_QUERY_RFC3986)` as Symfony's `UrlGenerator` writes a query: `rawurlencode()`, then
+ * `QUERY_FRAGMENT_DECODED` turns some characters back.
+ */
+function urlGeneratorEncode(value: string): string {
+  const decoded: Record<string, string> = {
+    '%2F': '/',
+    '%3F': '?',
+    '%40': '@',
+    '%3A': ':',
+    '%21': '!',
+    '%3B': ';',
+    '%2C': ',',
+    '%2A': '*',
+  };
+  return encodeURIComponent(value)
+    .replace(/[!'()*]/g, (character) => `%${character.charCodeAt(0).toString(16).toUpperCase()}`)
+    .replace(/%(2F|3F|40|3A|21|3B|2C|2A)/g, (match) => decoded[match] ?? match);
 }
 
 /** PHP string cast. */
@@ -373,6 +395,7 @@ export class FluidLite {
         return this.infobox(arg, childText);
       case 'f:be.link':
       case 'be:link.editRecord':
+      case 'be:link.newRecord':
         return this.link(name, args, arg, childText);
       default:
         return this.fail(scope, line, `<${name}> is whitelisted but not implemented`);
@@ -618,6 +641,45 @@ export class FluidLite {
       for (const [key, item] of Object.entries(additional)) attributes.push([key, toText(item)]);
     }
     const rendered = attributes.map(([key, value]) => ` ${key}="${escapeHtml(value)}"`).join('');
-    return `<a href="#"${rendered}>${children()}</a>`;
+    const href = name === 'f:be.link' ? '#' : this.recordEditUrl(name, arg);
+    return `<a href="${escapeHtml(href)}"${rendered}>${children()}</a>`;
+  }
+
+  /**
+   * `EditRecordViewHelper`/`NewRecordViewHelper`: the `record_edit` URL with `edit[<table>][<uid|pid>]`, (14) `module`
+   * and `returnUrl`, both defaulting to the current request; encoded like Symfony's `UrlGenerator`.
+   */
+  private recordEditUrl(name: string, arg: (key: string) => Value | undefined): string {
+    const table = toText(arg('table'));
+    const params: [string, string][] = [];
+    if (name === 'be:link.editRecord') {
+      params.push([`edit[${table}][${toText(arg('uid'))}]`, 'edit']);
+    } else {
+      const target = arg('uid') ?? arg('pid') ?? 0;
+      params.push([`edit[${table}][${toText(target)}]`, 'new']);
+    }
+    if (this.env.major >= 14) params.push(['module', toText(arg('module')) || (this.env.request?.module ?? '')]);
+    params.push(['returnUrl', toText(arg('returnUrl')) || (this.env.request?.uri ?? '')]);
+    const fields = toText(arg('fields'));
+    if (name === 'be:link.editRecord' && fields !== '') {
+      fields
+        .split(',')
+        .map((field) => field.trim())
+        .filter(Boolean)
+        .forEach((field, index) => {
+          params.push([`columnsOnly[${table}][${index}]`, field]);
+        });
+    }
+    const defaults = arg('defaultValues');
+    if (name === 'be:link.newRecord' && defaults && typeof defaults === 'object' && !Array.isArray(defaults)) {
+      const flatten = (prefix: string, value: Value) => {
+        if (value && typeof value === 'object') {
+          for (const [key, item] of Object.entries(value)) flatten(`${prefix}[${key}]`, item);
+        } else params.push([prefix, toText(value)]);
+      };
+      for (const [key, value] of Object.entries(defaults)) flatten(`defVals[${key}]`, value);
+    }
+    const query = params.map(([key, value]) => `${urlGeneratorEncode(key)}=${urlGeneratorEncode(value)}`).join('&');
+    return `/${this.env.major}/typo3/record/edit?${query}`;
   }
 }

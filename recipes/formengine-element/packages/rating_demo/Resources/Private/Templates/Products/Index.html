@@ -1,0 +1,18 @@
+<html
+    xmlns:f="http://typo3.org/ns/TYPO3/CMS/Fluid/ViewHelpers"
+    xmlns:be="http://typo3.org/ns/TYPO3/CMS/Backend/ViewHelpers"
+    data-namespace-typo3-fluid="true"
+>
+
+<f:layout name="Module" />
+
+<f:section name="Content">
+    <h1><f:translate key="LLL:EXT:rating_demo/Resources/Private/Language/locallang.xlf:heading" /></h1>
+    <p class="lead"><f:translate key="LLL:EXT:rating_demo/Resources/Private/Language/locallang.xlf:intro" /></p>
+    <be:link.newRecord table="tx_ratingdemo_product" pid="0" class="btn btn-primary" id="rating-demo-new">
+        <core:icon identifier="actions-plus" />
+        <f:translate key="LLL:EXT:rating_demo/Resources/Private/Language/locallang.xlf:button.new" />
+    </be:link.newRecord>
+</f:section>
+
+</html>

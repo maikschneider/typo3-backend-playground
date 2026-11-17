@@ -1,0 +1,15 @@
+{
+  "table": "tx_styleguide_elements_basic",
+  "uid": 1,
+  "field": "text_4",
+  "tca": {
+    "label": "text_4",
+    "description": "cols=20, rows=2",
+    "config": {
+      "type": "text",
+      "cols": 20,
+      "rows": 2
+    }
+  },
+  "instructions": []
+}

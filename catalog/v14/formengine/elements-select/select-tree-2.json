@@ -1,0 +1,54 @@
+{
+  "table": "tx_styleguide_elements_select",
+  "uid": 1,
+  "field": "select_tree_2",
+  "tca": {
+    "label": "select_tree_2 pages, showHeader=false, nonSelectableLevels=0,1, maxitems=4, size=10",
+    "config": {
+      "type": "select",
+      "renderType": "selectTree",
+      "foreign_table": "pages",
+      "maxitems": 4,
+      "size": 10,
+      "treeConfig": {
+        "parentField": "pid",
+        "appearance": {
+          "expandAll": true,
+          "showHeader": false,
+          "nonSelectableLevels": "0,1"
+        }
+      }
+    }
+  },
+  "instructions": [
+    {
+      "type": "javaScriptModuleInstruction",
+      "payload": {
+        "name": "@typo3/backend/form-engine/element/select-tree-element.js",
+        "exportName": "SelectTreeElement",
+        "flags": 2,
+        "items": [
+          {
+            "type": "instance",
+            "args": [
+              "tree_83952043eb07460f8d02800768d39ea6",
+              "tree_record_83952043eb07460f8d02800768d39ea6",
+              null,
+              [
+                {
+                  "name": "typo3-backend-form-update-value",
+                  "data": {
+                    "tableName": "tx_styleguide_elements_select",
+                    "identifier": "1",
+                    "fieldName": "select_tree_2",
+                    "elementName": "data[tx_styleguide_elements_select][1][select_tree_2]"
+                  }
+                }
+              ]
+            ]
+          }
+        ]
+      }
+    }
+  ]
+}

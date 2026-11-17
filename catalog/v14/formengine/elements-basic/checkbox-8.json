@@ -1,0 +1,17 @@
+{
+  "table": "tx_styleguide_elements_basic",
+  "uid": 1,
+  "field": "checkbox_8",
+  "tca": {
+    "label": "checkbox_8",
+    "description": "eval=maximumRecordsCheckedInPid, for this PID",
+    "config": {
+      "type": "check",
+      "eval": "maximumRecordsCheckedInPid",
+      "validation": {
+        "maximumRecordsCheckedInPid": 1
+      }
+    }
+  },
+  "instructions": []
+}

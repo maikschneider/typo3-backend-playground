@@ -1,0 +1,30 @@
+{
+  "table": "tx_styleguide_elements_basic",
+  "uid": 1,
+  "field": "color_2",
+  "tca": {
+    "label": "color_2",
+    "description": "type=color valuePicker",
+    "config": {
+      "type": "color",
+      "size": 10,
+      "valuePicker": {
+        "items": [
+          [
+            "blue",
+            "#0000FF"
+          ],
+          [
+            "red",
+            "#FF0000"
+          ],
+          [
+            "typo3 orange",
+            "#FF8700"
+          ]
+        ]
+      }
+    }
+  },
+  "instructions": []
+}

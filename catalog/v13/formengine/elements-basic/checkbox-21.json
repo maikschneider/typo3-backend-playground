@@ -1,0 +1,22 @@
+{
+  "table": "tx_styleguide_elements_basic",
+  "uid": 1,
+  "field": "checkbox_21",
+  "tca": {
+    "label": "checkbox_21",
+    "description": "renderType=checkboxLabeledToggle single inverted state display",
+    "config": {
+      "type": "check",
+      "renderType": "checkboxLabeledToggle",
+      "items": [
+        {
+          "label": "foo",
+          "labelChecked": "Enabled",
+          "labelUnchecked": "Disabled",
+          "invertStateDisplay": true
+        }
+      ]
+    }
+  },
+  "instructions": []
+}

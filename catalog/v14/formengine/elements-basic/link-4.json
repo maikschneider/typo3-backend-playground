@@ -1,0 +1,17 @@
+{
+  "table": "tx_styleguide_elements_basic",
+  "uid": 1,
+  "field": "link_4",
+  "tca": {
+    "label": "link_4",
+    "description": "type=link linkBrowser disabled",
+    "config": {
+      "type": "link",
+      "appearance": {
+        "enableBrowser": false
+      },
+      "softref": "typolink"
+    }
+  },
+  "instructions": []
+}

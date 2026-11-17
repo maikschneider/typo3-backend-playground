@@ -1,0 +1,16 @@
+{
+  "table": "tx_styleguide_elements_basic",
+  "uid": 1,
+  "field": "text_11",
+  "tca": {
+    "label": "text_11",
+    "description": "max=30",
+    "config": {
+      "type": "text",
+      "cols": 30,
+      "rows": 4,
+      "max": 30
+    }
+  },
+  "instructions": []
+}

@@ -1,0 +1,24 @@
+{
+  "table": "tx_styleguide_elements_basic",
+  "uid": 1,
+  "field": "radio_5",
+  "tca": {
+    "label": "radio_5",
+    "description": "itemsProcFunc",
+    "config": {
+      "type": "radio",
+      "items": [
+        {
+          "label": "foo",
+          "value": 1
+        },
+        {
+          "label": "bar",
+          "value": 2
+        }
+      ],
+      "itemsProcFunc": "TYPO3\\CMS\\Styleguide\\UserFunctions\\FormEngine\\TypeRadio5ItemsProcFunc->itemsProcFunc"
+    }
+  },
+  "instructions": []
+}

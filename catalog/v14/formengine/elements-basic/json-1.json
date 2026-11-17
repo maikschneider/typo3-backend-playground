@@ -1,0 +1,13 @@
+{
+  "table": "tx_styleguide_elements_basic",
+  "uid": 1,
+  "field": "json_1",
+  "tca": {
+    "label": "json_1",
+    "description": "json",
+    "config": {
+      "type": "json"
+    }
+  },
+  "instructions": []
+}

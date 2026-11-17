@@ -1,0 +1,14 @@
+{
+  "table": "tx_styleguide_elements_basic",
+  "uid": 1,
+  "field": "input_22",
+  "tca": {
+    "label": "input_22",
+    "description": "eval=uniqueInPid",
+    "config": {
+      "type": "input",
+      "eval": "uniqueInPid"
+    }
+  },
+  "instructions": []
+}

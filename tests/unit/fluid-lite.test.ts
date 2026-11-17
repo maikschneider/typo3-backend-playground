@@ -242,16 +242,39 @@ describe('Fluid-lite ViewHelper whitelist', () => {
     });
   });
 
-  it('needs xmlns:be for be: ViewHelpers; links render with href="#"', () => {
+  it('needs xmlns:be for be: ViewHelpers; record links point to the record/edit route', () => {
     assert.equal(
       render('<be:link.editRecord uid="1" table="pages">x</be:link.editRecord>'),
       '<be:link.editRecord uid="1" table="pages">x</be:link.editRecord>',
     );
     const declared =
       '<html xmlns:be="http://typo3.org/ns/TYPO3/CMS/Backend/ViewHelpers" data-namespace-typo3-fluid="true"><be:link.editRecord uid="1" table="pages" class="btn" contextual="1">x</be:link.editRecord></html>';
-    assert.equal(render(declared, {}, 14), '<a href="#" class="btn">x</a>');
-    // `contextual` is registered in 14 only; on 13 it is an ordinary tag attribute.
-    assert.equal(render(declared, {}, 13), '<a href="#" class="btn" contextual="1">x</a>');
+    assert.equal(
+      render(declared, {}, 14),
+      '<a href="/14/typo3/record/edit?edit%5Bpages%5D%5B1%5D=edit&amp;module=&amp;returnUrl=" class="btn">x</a>',
+    );
+    // `contextual` and `module` are registered in 14 only; on 13 contextual is an ordinary tag attribute.
+    assert.equal(
+      render(declared, {}, 13),
+      '<a href="/13/typo3/record/edit?edit%5Bpages%5D%5B1%5D=edit&amp;returnUrl=" class="btn" contextual="1">x</a>',
+    );
+  });
+
+  it('builds be:link.newRecord URLs like core, returning to the current request', () => {
+    const template =
+      '<html xmlns:be="http://typo3.org/ns/TYPO3/CMS/Backend/ViewHelpers" data-namespace-typo3-fluid="true"><be:link.newRecord table="tx_demo_item" pid="7" defaultValues="{tx_demo_item: {title: \'A b\'}}">New</be:link.newRecord></html>';
+    const request = { uri: '/typo3/module/web/demo?id=7', module: 'web_demo' };
+    assert.equal(
+      render(template, {}, 14, { ...environment(14), request }),
+      '<a href="/14/typo3/record/edit?edit%5Btx_demo_item%5D%5B7%5D=new&amp;module=web_demo&amp;returnUrl=/typo3/module/web/demo?id%3D7&amp;defVals%5Btx_demo_item%5D%5Btitle%5D=A%20b">New</a>',
+    );
+    assert.throws(
+      () =>
+        render(
+          '<html xmlns:be="http://typo3.org/ns/TYPO3/CMS/Backend/ViewHelpers" data-namespace-typo3-fluid="true"><be:link.newRecord pid="1">x</be:link.newRecord></html>',
+        ),
+      /table/,
+    );
   });
 
   it('resolves f:uri.resource to the extension URL', () => {

@@ -1,0 +1,28 @@
+{
+  "table": "tx_styleguide_elements_basic",
+  "uid": 1,
+  "field": "checkbox_12",
+  "tca": {
+    "label": "checkbox_12",
+    "description": "cols=3",
+    "config": {
+      "type": "check",
+      "items": [
+        {
+          "label": "foo1"
+        },
+        {
+          "label": "foo2"
+        },
+        {
+          "label": "foo3"
+        },
+        {
+          "label": "foo4"
+        }
+      ],
+      "cols": "3"
+    }
+  },
+  "instructions": []
+}

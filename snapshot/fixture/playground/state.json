@@ -1,0 +1,14 @@
+{
+  "records": {
+    "tx_tbpfixture_item": {
+      "4711": {
+        "title": "First item",
+        "description": "Two lines\nof text",
+        "featured": "1",
+        "category": "event",
+        "release": "2027-01-01T00:00:00",
+        "link": "https://typo3.org"
+      }
+    }
+  }
+}

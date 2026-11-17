@@ -1,0 +1,17 @@
+{
+  "table": "tx_styleguide_elements_basic",
+  "uid": 1,
+  "field": "text_19",
+  "tca": {
+    "label": "text_19",
+    "description": "renderType=textTable readOnly",
+    "config": {
+      "type": "text",
+      "renderType": "textTable",
+      "readOnly": true,
+      "cols": "40",
+      "rows": "5"
+    }
+  },
+  "instructions": []
+}

@@ -1,0 +1,13 @@
+{
+  "table": "tx_styleguide_elements_basic",
+  "uid": 1,
+  "field": "number_2",
+  "tca": {
+    "label": "number_2",
+    "description": "format=integer (default)",
+    "config": {
+      "type": "number"
+    }
+  },
+  "instructions": []
+}

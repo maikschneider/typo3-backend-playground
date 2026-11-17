@@ -1,0 +1,18 @@
+{
+  "table": "tx_styleguide_elements_select",
+  "uid": 1,
+  "field": "category_11",
+  "tca": {
+    "label": "category_11",
+    "config": {
+      "type": "category",
+      "relationship": "oneToOne",
+      "foreign_table": "sys_category",
+      "size": 20,
+      "foreign_table_where": " AND {#sys_category}.{#sys_language_uid} IN (-1, 0)",
+      "maxitems": 1,
+      "default": 0
+    }
+  },
+  "instructions": []
+}

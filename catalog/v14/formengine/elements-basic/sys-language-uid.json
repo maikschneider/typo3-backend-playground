@@ -1,0 +1,44 @@
+{
+  "table": "tx_styleguide_elements_basic",
+  "uid": 1,
+  "field": "sys_language_uid",
+  "tca": {
+    "exclude": true,
+    "label": "core.db.general:language",
+    "config": {
+      "type": "language"
+    }
+  },
+  "instructions": [
+    {
+      "type": "javaScriptModuleInstruction",
+      "payload": {
+        "name": "@typo3/backend/form-engine/element/select-single-element.js",
+        "exportName": null,
+        "flags": 2,
+        "items": [
+          {
+            "type": "invoke",
+            "method": "initializeOnReady",
+            "args": [
+              "#tceforms-select-uniqid0001",
+              {
+                "onChange": [
+                  {
+                    "name": "typo3-backend-form-update-value",
+                    "data": {
+                      "tableName": "tx_styleguide_elements_basic",
+                      "identifier": "1",
+                      "fieldName": "sys_language_uid",
+                      "elementName": "data[tx_styleguide_elements_basic][1][sys_language_uid]"
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ]
+}

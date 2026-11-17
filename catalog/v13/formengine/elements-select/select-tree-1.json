@@ -1,0 +1,67 @@
+{
+  "table": "tx_styleguide_elements_select",
+  "uid": 1,
+  "field": "select_tree_1",
+  "tca": {
+    "label": "select_tree_1 pages, showHeader=true, expandAll=true, size=20, order by sorting, static items, description",
+    "description": "field description",
+    "config": {
+      "type": "select",
+      "renderType": "selectTree",
+      "foreign_table": "pages",
+      "foreign_table_where": "ORDER BY pages.sorting",
+      "size": 20,
+      "items": [
+        {
+          "label": "static from tca 4711",
+          "value": 4711
+        },
+        {
+          "label": "static from tca 4712",
+          "value": 4712
+        }
+      ],
+      "behaviour": {
+        "allowLanguageSynchronization": true
+      },
+      "treeConfig": {
+        "parentField": "pid",
+        "appearance": {
+          "expandAll": true,
+          "showHeader": true
+        }
+      }
+    }
+  },
+  "instructions": [
+    {
+      "type": "javaScriptModuleInstruction",
+      "payload": {
+        "name": "@typo3/backend/form-engine/element/select-tree-element.js",
+        "exportName": "SelectTreeElement",
+        "flags": 2,
+        "items": [
+          {
+            "type": "instance",
+            "args": [
+              "tree_29e52db2343782d6547717f7f85444c9",
+              "tree_record_29e52db2343782d6547717f7f85444c9",
+              null,
+              [
+                {
+                  "name": "typo3-backend-form-update-value",
+                  "data": {
+                    "tableName": "tx_styleguide_elements_select",
+                    "identifier": "1",
+                    "fieldName": "select_tree_1",
+                    "elementName": "data[tx_styleguide_elements_select][1][select_tree_1]"
+                  }
+                }
+              ]
+            ]
+          }
+        ]
+      }
+    }
+  ]
+}

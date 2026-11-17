@@ -1,0 +1,14 @@
+{
+  "table": "tx_styleguide_elements_basic",
+  "uid": 1,
+  "field": "text_12",
+  "tca": {
+    "label": "text_12",
+    "description": "default=\"text_12\", value for text_13 and text_14",
+    "config": {
+      "type": "input",
+      "default": "text_12"
+    }
+  },
+  "instructions": []
+}

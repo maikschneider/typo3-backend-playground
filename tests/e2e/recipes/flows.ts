@@ -15,7 +15,7 @@ export interface FlowContext {
   delayedMocks: boolean;
 }
 
-export type Recipe = 'wizard' | 'wizard-form' | 'module' | 'ajax-action' | 'lit-element';
+export type Recipe = 'wizard' | 'wizard-form' | 'module' | 'ajax-action' | 'lit-element' | 'formengine-element';
 
 /** The frame the module renders in, to run code in its window. */
 async function moduleFrame(content: Page | FrameLocator): Promise<Frame> {
@@ -209,5 +209,52 @@ export const flows: Record<Recipe, (context: FlowContext) => Promise<void>> = {
     await content.locator(`#${key}-hide-done`).check();
     await checklist.getByText('Nothing left to do.').waitFor();
     assert.equal(await items.count(), 0);
+  },
+
+  async 'formengine-element'({ page, content, key }) {
+    // The module links to core's edit form of a new product
+    await content.locator(`#${key}-new`).click();
+    const stars = content.locator(`${key}-stars`);
+    const title = content.locator('input[data-formengine-input-name$="[title]"]');
+    const save = content.locator('button[name="_savedok"]');
+    await stars.locator('button').first().waitFor();
+    // FormEngine runs: saving with the required title empty shows core's alert and marks the field
+    await content.locator('input[data-formengine-input-name$="[title]"][data-formengine-input-initialized]').waitFor();
+    await save.click();
+    const alert = page.locator('.modal-body').filter({ hasText: 'not yet correctly filled in' });
+    await alert.waitFor();
+    await page.locator('.modal-footer button').first().click();
+    await alert.waitFor({ state: 'hidden' });
+    assert.equal(
+      await content
+        .locator(
+          '.has-error input[data-formengine-input-name$="[title]"], input.has-error[data-formengine-input-name$="[title]"]',
+        )
+        .count(),
+      1,
+    );
+
+    // The element keeps its value in the hidden input FormEngine posts
+    await title.fill('Desk lamp');
+    await stars.locator('button[data-value="4"]').click();
+    assert.equal(await stars.locator('button.btn-primary').count(), 4);
+    assert.equal(await stars.locator('input[type="hidden"]').inputValue(), '4');
+    await stars.locator('[data-rating-output]', { hasText: '4 of 5' }).waitFor();
+    await save.click();
+
+    // Saved: the form of the stored record (a uid instead of NEW…) renders the posted value
+    await content
+      .locator(
+        'input[data-formengine-input-name$="[title]"]:not([data-formengine-input-name*="[NEW"])[data-formengine-input-initialized]',
+      )
+      .waitFor();
+    await stars.locator('[data-rating-output]', { hasText: '4 of 5' }).waitFor();
+    assert.equal(await stars.locator('input[type="hidden"]').inputValue(), '4');
+    assert.equal(await stars.locator('button.btn-primary').count(), 4);
+    assert.equal(await title.inputValue(), 'Desk lamp');
+    // Clicking the current rating again clears it
+    await stars.locator('button[data-value="4"]').click();
+    assert.equal(await stars.locator('button.btn-primary').count(), 0);
+    await stars.locator('[data-rating-output]', { hasText: 'Not rated' }).waitFor();
   },
 };

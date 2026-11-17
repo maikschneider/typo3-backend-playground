@@ -1,0 +1,16 @@
+{
+  "table": "tx_styleguide_elements_basic",
+  "uid": 1,
+  "field": "inputdatetime_33",
+  "tca": {
+    "label": "inputdatetime_33",
+    "description": "format=timesec dbType=time nullable=true",
+    "config": {
+      "type": "datetime",
+      "format": "timesec",
+      "dbType": "time",
+      "nullable": true
+    }
+  },
+  "instructions": []
+}

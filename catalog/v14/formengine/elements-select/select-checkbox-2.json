@@ -1,0 +1,29 @@
+{
+  "table": "tx_styleguide_elements_select",
+  "uid": 1,
+  "field": "select_checkbox_2",
+  "tca": {
+    "label": "select_checkbox_2, relationship=manyToOne",
+    "config": {
+      "type": "select",
+      "renderType": "selectCheckBox",
+      "relationship": "manyToOne",
+      "items": [
+        {
+          "label": "foo 1",
+          "value": 1
+        },
+        {
+          "label": "foo 2",
+          "value": 2
+        },
+        {
+          "label": "foo 3",
+          "value": 3
+        }
+      ],
+      "maxitems": 1
+    }
+  },
+  "instructions": []
+}

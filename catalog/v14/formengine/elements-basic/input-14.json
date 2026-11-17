@@ -1,0 +1,14 @@
+{
+  "table": "tx_styleguide_elements_basic",
+  "uid": 1,
+  "field": "input_14",
+  "tca": {
+    "label": "input_14",
+    "description": "nullable=true",
+    "config": {
+      "type": "input",
+      "nullable": true
+    }
+  },
+  "instructions": []
+}
