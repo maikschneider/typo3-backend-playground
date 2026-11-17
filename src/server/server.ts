@@ -8,6 +8,7 @@ import { findLabelDomains, labelModule } from '../project/label-domains.ts';
 import type { Project } from '../project/project.ts';
 import { readXlf } from '../project/xlf.ts';
 import { iconRequest } from '../shell/icon-registry.ts';
+import { parseEditRequest, type RecordValues, recordsOf, renderEditForm } from './edit-form.ts';
 import { coreAjaxResponse, frameModel, renderFrame, startModule, systemInformationMenu } from './frame.ts';
 import { type DemoState, mockBody } from './mock-response.ts';
 import { initialState, type MockRequest, runMock } from './mocks.ts';
@@ -131,6 +132,73 @@ export async function startServer(project: Project, options: ServerOptions): Pro
       options.log(`info (TYPO3 ${major}): Fluid-lite doesn't render ${page.unsupported.join(', ')}`);
     }
     send(response, 200, 'text/html; charset=utf-8', page.html);
+  }
+
+  /** Last save per record (`<major>:<table>:<uid>`), shown once in the edit form's playground panel */
+  const lastSaves = new Map<string, RecordValues>();
+
+  /**
+   * `record_edit` (PLAN.md 5.3): GET composes the edit form, POST stores `data[<table>][<uid>][<field>]` in the demo
+   * state (`records.<table>.<uid>`) and redirects like `EditDocumentController`: back to the form, or to the
+   * return URL when the document is closed.
+   */
+  async function recordEditRoute(major: Major, request: IncomingMessage, response: ServerResponse) {
+    const url = new URL(request.url ?? '/', 'http://playground');
+    const editRequest = parseEditRequest(url.searchParams);
+    const records = recordsOf(state(major));
+    if (request.method === 'POST') {
+      const body = ((await readBody(request)) ?? {}) as Record<string, string>;
+      let target = { table: editRequest.table, uid: editRequest.uid };
+      const posted = new Map<string, RecordValues>();
+      for (const [name, value] of Object.entries(body)) {
+        const match = /^data\[([a-z0-9_]+)\]\[([^\]]+)\]\[([^\]]+)\]$/.exec(name);
+        if (!match) continue;
+        const key = `${match[1]}:${match[2]}`;
+        posted.set(key, { ...posted.get(key), [match[3] ?? '']: value });
+      }
+      for (const [key, values] of posted) {
+        const [table = '', postedUid = ''] = key.split(':');
+        const rows = records[table] ?? {};
+        records[table] = rows;
+        // DataHandler gives a NEW record the next uid
+        const uid = postedUid.startsWith('NEW')
+          ? String(Math.max(0, ...Object.keys(rows).map(Number).filter(Number.isFinite)) + 1)
+          : postedUid;
+        rows[uid] = { ...rows[uid], ...values };
+        lastSaves.set(
+          `${major}:${table}:${uid}`,
+          Object.fromEntries(
+            Object.entries(values).map(([field, value]) => [`data[${table}][${postedUid}][${field}]`, value]),
+          ),
+        );
+        if (table === editRequest.table) target = { table, uid };
+      }
+      const returnUrl = body.returnUrl || editRequest.returnUrl || `/${major}/typo3/main`;
+      const close = body.closeDoc === '1' || '_saveandclosedok' in body;
+      const query = new URLSearchParams({ [`edit[${target.table}][${target.uid}]`]: 'edit' });
+      if (editRequest.returnUrl !== null) query.set('returnUrl', editRequest.returnUrl);
+      response.writeHead(303, { location: close ? returnUrl : `/${major}/typo3/record/edit?${query}` });
+      response.end();
+      return;
+    }
+    const values = editRequest.command === 'edit' ? records[editRequest.table]?.[editRequest.uid] : null;
+    if (values === undefined) {
+      throw new HttpError(
+        404,
+        `No record ${editRequest.table}:${editRequest.uid} in the demo state: add it to playground/state.json (records.${editRequest.table}.${editRequest.uid})`,
+      );
+    }
+    const key = `${major}:${editRequest.table}:${editRequest.uid}`;
+    const posted = lastSaves.get(key) ?? null;
+    lastSaves.delete(key);
+    const form = await renderEditForm(await pageContext(project, major), {
+      request: editRequest,
+      values,
+      posted,
+      dev: options.dev,
+    });
+    for (const warning of form.warnings) options.log(`warning (TYPO3 ${major}): ${warning}`);
+    send(response, 200, 'text/html; charset=utf-8', form.html);
   }
 
   async function frameRoute(major: Major, request: IncomingMessage, response: ServerResponse) {
@@ -272,6 +340,7 @@ export async function startServer(project: Project, options: ServerOptions): Pro
       const route = backend[2] ?? '/';
       if (route.startsWith('/ajax/')) return ajaxRoute(major, route.slice('/ajax'.length), request, response);
       if (route.startsWith('/module/')) return moduleRoute(major, route, request, response);
+      if (route === '/record/edit') return recordEditRoute(major, request, response);
       if (route === '/' || route === '/main') return frameRoute(major, request, response);
       // StateTrackerController: an empty page the router loads to track browser history
       if (route === '/state-tracker') return send(response, 200, 'text/html; charset=utf-8', '');

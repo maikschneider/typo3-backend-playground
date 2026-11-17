@@ -387,6 +387,7 @@ async function renderPage(context: PageContext, spec: PageSpec, options: { dev: 
     label: (source, id) => labels.label(source, id),
     icon: (identifier, size, overlay, state, title) => context.icons.markup(identifier, size, overlay, state, title),
     publicUrl: context.publicUrl,
+    request: { uri: `/${major}/typo3${spec.path}`, module: spec.identifier },
     template: (kind, name) => {
       const file = privateDir === null ? null : templatePath(join(privateDir, kind), name, major);
       return file === null ? null : { source: readFileSync(file, 'utf8'), file };
@@ -425,11 +426,45 @@ async function renderPage(context: PageContext, spec: PageSpec, options: { dev: 
     (page.variables ?? {}) as Record<string, Value>,
   );
 
-  const lang = { ...topFrameLabels(context, page.labelFiles ?? []), ...pageRenderer.inlineLabels };
+  return {
+    html: await pageDocument(context, {
+      title: pageRenderer.pageTitle ?? page.title ?? spec.identifier,
+      body,
+      lang: { ...topFrameLabels(context, page.labelFiles ?? []), ...pageRenderer.inlineLabels },
+      settings: pageRenderer.inlineSettings,
+      modules: pageRenderer.javaScriptModules,
+      cssFiles: pageRenderer.cssFiles,
+      jsFiles: pageRenderer.jsFiles,
+      dev: options.dev,
+    }),
+    warnings: env.warnings,
+    unsupported: [...env.unsupported],
+  };
+}
 
-  const settings = { ...adapter.settings(await ajaxUrls(context)), ...pageRenderer.inlineSettings };
-  const modules = [...new Set([...adapter.headModules(), ...pageRenderer.javaScriptModules])];
-  const title = pageRenderer.pageTitle ?? page.title ?? spec.identifier;
+/** What a backend page needs besides the shared head (core CSS, import map, settings, head modules). */
+export interface DocumentParts {
+  title: string;
+  body: string;
+  /** `TYPO3.lang` */
+  lang: Record<string, string>;
+  /** Added to the recorded module frame settings */
+  settings: Record<string, unknown>;
+  /** Imported after the head modules */
+  modules: string[];
+  cssFiles?: string[];
+  jsFiles?: string[];
+  /** Items for core's `java-script-item-handler.js` (`JavaScriptRenderer`), e.g. `JavaScriptModuleInstruction`s */
+  instructions?: unknown[];
+  dev: boolean;
+}
+
+/** A backend page as `PageRenderer` renders it for a module or route in the content frame. */
+export async function pageDocument(context: PageContext, parts: DocumentParts): Promise<string> {
+  const { major } = context;
+  const adapter = adapterFor(major);
+  const settings = { ...adapter.settings(await ajaxUrls(context)), ...parts.settings };
+  const modules = [...new Set([...adapter.headModules(), ...parts.modules])];
   const htmlAttributes = Object.entries({
     ...adapter.htmlAttributes(),
     ...colorSchemeAttributes(context.project.config().colorScheme),
@@ -438,29 +473,34 @@ async function renderPage(context: PageContext, spec: PageSpec, options: { dev: 
     .join('');
   const head = [
     '<meta charset="utf-8">',
-    `<title>${escapeHtml(title)}</title>`,
+    `<title>${escapeHtml(parts.title)}</title>`,
     `<link rel="icon" href="/_t3/${major}/public/backend/Icons/favicon.ico">`,
     '<meta name="viewport" content="width=device-width, initial-scale=1">',
-    ...[...backendStylesheets(major), ...pageRenderer.cssFiles].map(
+    ...[...backendStylesheets(major), ...(parts.cssFiles ?? [])].map(
       (href) => `<link rel="stylesheet" href="${escapeHtml(href)}">`,
     ),
     `<script type="importmap">${scriptJson(importMap(context))}</script>`,
-    `<script>window.TYPO3 = Object.assign(window.TYPO3 || {}, ${scriptJson({ settings, lang })});</script>`,
+    `<script>window.TYPO3 = Object.assign(window.TYPO3 || {}, ${scriptJson({ settings, lang: parts.lang })});</script>`,
     `<script type="module">${modules.map((module) => `import ${scriptJson(module)};`).join('')}</script>`,
-    ...pageRenderer.jsFiles.map((src) => `<script src="${escapeHtml(src)}"></script>`),
-    ...(options.dev ? [`<script type="module">${moduleReloadScript}</script>`] : []),
+    ...(parts.jsFiles ?? []).map((src) => `<script src="${escapeHtml(src)}"></script>`),
+    ...(parts.instructions?.length
+      ? [
+          // JavaScriptRenderer::renderImportMap(): the items ride in a comment of the handler script
+          `<script src="/_t3/${major}/public/core/JavaScript/java-script-item-handler.js" async>/* ${scriptJson(parts.instructions).replaceAll('*/', '*\\/')} */</script>`,
+        ]
+      : []),
+    ...(parts.dev ? [`<script type="module">${moduleReloadScript}</script>`] : []),
   ];
-  const html = `<!DOCTYPE html>
+  return `<!DOCTYPE html>
 <html${htmlAttributes}>
 <head>
 ${head.join('\n')}
 </head>
 <body>
-${body}
+${parts.body}
 </body>
 </html>
 `;
-  return { html, warnings: env.warnings, unsupported: [...env.unsupported] };
 }
 
 /** `$GLOBALS['TYPO3_CONF_VARS']['BE']['stylesheets']['backend'] = 'EXT:backend/Resources/Public/Css'`: every file in it */

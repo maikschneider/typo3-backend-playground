@@ -188,6 +188,27 @@ const escapeAttribute = (value: string) =>
   value.replaceAll('&', '&amp;').replaceAll('"', '&quot;').replaceAll('\u00a0', '&nbsp;');
 const collapse = (value: string) => value.replace(/[ \t\n\r\f]+/g, ' ');
 
+/**
+ * HTML of `nodes` as the browser should get it: no indentation or whitespace changes, so text in `textarea` and
+ * `pre` stays exactly as it is (the canonical `serializeHtml()` is for comparisons).
+ */
+export function renderHtml(nodes: HtmlNode[]): string {
+  return nodes
+    .map((node) => {
+      if (node.type === 'text') return escapeText(node.value);
+      const attributes = [...node.attributes.entries()]
+        .map(([name, value]) => (value === '' ? ` ${name}` : ` ${name}="${escapeAttribute(value)}"`))
+        .join('');
+      if (voidElements.has(node.name)) return `<${node.name}${attributes}>`;
+      const children =
+        rawTextElements.has(node.name) && node.name !== 'textarea'
+          ? node.children.map((child) => (child.type === 'text' ? child.value : '')).join('')
+          : renderHtml(node.children);
+      return `<${node.name}${attributes}>${children}</${node.name}>`;
+    })
+    .join('');
+}
+
 /** Canonical, line-based HTML of `nodes` (see the module comment). */
 export function serializeHtml(nodes: HtmlNode[]): string {
   const lines: string[] = [];

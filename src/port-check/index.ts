@@ -8,6 +8,7 @@ import { type Major, typo3Dir } from '../paths.ts';
 import { resolveSpecifier } from '../project/importmap.ts';
 import type { AjaxRoute, Extension, Module, Project } from '../project/project.ts';
 import { readXlf } from '../project/xlf.ts';
+import { renderEditForm } from '../server/edit-form.ts';
 import { mockFile } from '../server/mocks.ts';
 import {
   ajaxUrlKey,
@@ -580,6 +581,17 @@ function checkClasses(
   }
 }
 
+/** `Class::render` of every FormEngine element the extensions register in the nodeRegistry. */
+function nodeTargets(extensions: Extension[]): { target: string; file: string; where: string }[] {
+  return extensions.flatMap((extension) =>
+    extension.formEngineNodes.map((node) => ({
+      target: `${node.class}::render`,
+      file: join(extension.dir, 'ext_localconf.php'),
+      where: `nodeRegistry "${node.nodeName}"`,
+    })),
+  );
+}
+
 /** `Class::method` targets of every module and AJAX route. */
 function routeTargets(modules: Module[], routes: AjaxRoute[]): { target: string; file: string; where: string }[] {
   const targets: { target: string; file: string; where: string }[] = [];
@@ -655,7 +667,7 @@ export async function portCheck(project: Project, majors: Major[]): Promise<Find
   for (const major of majors) contexts.set(major, await pageContext(project, major));
 
   checkRoutesAndMocks(checker, routes);
-  checkClasses(checker, extensions, routeTargets(modules, routes));
+  checkClasses(checker, extensions, [...routeTargets(modules, routes), ...nodeTargets(extensions)]);
   checkIconSources(checker, extensions);
 
   const pages = new Map<string, ReturnType<Project['page']>>();
@@ -690,6 +702,13 @@ export async function portCheck(project: Project, majors: Major[]): Promise<Find
             [major],
           );
         }
+      }
+    }
+    for (const node of extensions.flatMap((extension) => extension.formEngineNodes)) {
+      try {
+        for (const labelFile of project.element(node.nodeName).labelFiles ?? []) listed.add(labelFile);
+      } catch {
+        // reported by the edit-form render below
       }
     }
     for (const labelFile of listed)
@@ -754,6 +773,26 @@ export async function portCheck(project: Project, majors: Major[]): Promise<Find
           ]);
       } catch (error) {
         checker.add('error', 'render', pageFile, null, `${module.identifier}: ${(error as Error).message}`, [major]);
+      }
+    }
+  }
+
+  // Edit forms of the extensions' tables, as the record/edit route composes them
+  for (const extension of extensions) {
+    for (const table of Object.keys(extension.tca)) {
+      const tcaFile = join(extension.dir, 'Configuration/TCA', `${table}.php`);
+      for (const [major, context] of contexts) {
+        try {
+          const form = await renderEditForm(context, {
+            request: { table, uid: '0', command: 'new', returnUrl: null },
+            values: null,
+            posted: null,
+            dev: false,
+          });
+          for (const warning of form.warnings) checker.add('warn', 'render', tcaFile, null, warning, [major]);
+        } catch (error) {
+          checker.add('error', 'render', tcaFile, null, `${table}: ${(error as Error).message}`, [major]);
+        }
       }
     }
   }

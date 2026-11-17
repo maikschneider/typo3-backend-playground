@@ -42,6 +42,16 @@ export class Icons {
         }
       }
     }
+    // IconRegistry::registerTCAIcons(): a table's `ctrl.iconfile` is its record icon
+    for (const extension of extensions) {
+      for (const [table, tca] of Object.entries(extension.tca)) {
+        const iconfile = (tca.ctrl as { iconfile?: unknown } | undefined)?.iconfile;
+        if (typeof iconfile !== 'string') continue;
+        data.icons[`tcarecords-${table}-default`] = { icon: { source: publicUrl(iconfile) }, bidi: false };
+        const svgFile = file(iconfile);
+        if (svgFile) this.svgFiles.set(`tcarecords-${table}-default`, svgFile);
+      }
+    }
     this.registry = new IconRegistry(data);
   }
 

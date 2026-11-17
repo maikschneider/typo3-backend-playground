@@ -1,7 +1,7 @@
-import { existsSync, readFileSync, statSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { isMajor, type Major } from '../paths.ts';
-import { type PhpValue, readPhpConfig } from './php-config.ts';
+import { evaluateNodeRegistry, type PhpMap, type PhpValue, readPhpConfig } from './php-config.ts';
 
 /**
  * A prototype project (PLAN.md 3.4): `playground.json`, extensions under `packages/`, and
@@ -31,6 +31,30 @@ export interface Extension {
   ajaxRoutes: Record<string, PhpValue>;
   javaScriptModules: PhpValue | null;
   icons: Record<string, PhpValue>;
+  /** `Configuration/TCA/<table>.php` by table (`Overrides/` isn't read) */
+  tca: Record<string, PhpMap>;
+  /** FormEngine nodes registered in `ext_localconf.php` (`nodeRegistry`) */
+  formEngineNodes: FormEngineNode[];
+}
+
+/** `$GLOBALS['TYPO3_CONF_VARS']['SYS']['formEngine']['nodeRegistry'][<key>]` */
+export interface FormEngineNode {
+  nodeName: string;
+  priority: number;
+  /** `AbstractFormElement` subclass */
+  class: string;
+  extension: Extension;
+}
+
+/**
+ * What a custom FormEngine element's `render()` does (`playground/elements/<renderType>.json`): the Fluid template it
+ * renders and the JavaScript modules it adds to `$resultArray['javaScriptModules']`.
+ */
+export interface ElementData {
+  template: string;
+  javaScriptModules?: string[];
+  /** `$resultArray['additionalInlineLanguageLabelFiles']`: label files for `TYPO3.lang` */
+  labelFiles?: string[];
 }
 
 export interface Module {
@@ -206,7 +230,17 @@ export class Project {
     const modulesFile = join(dir, 'Configuration/Backend/Modules.php');
     const routesFile = join(dir, 'Configuration/Backend/AjaxRoutes.php');
     const iconsFile = join(dir, 'Configuration/Icons.php');
-    return {
+    const tcaDir = join(dir, 'Configuration/TCA');
+    const tca: Record<string, PhpMap> = {};
+    for (const name of existsSync(tcaDir)
+      ? readdirSync(tcaDir)
+          .filter((file) => file.endsWith('.php'))
+          .sort()
+      : []) {
+      const tcaFile = join(tcaDir, name);
+      tca[name.slice(0, -'.php'.length)] = asMap(await readPhpConfig(tcaFile), tcaFile) as PhpMap;
+    }
+    const extension: Extension = {
       dir,
       extKey,
       composerName: composer.name,
@@ -214,7 +248,44 @@ export class Project {
       ajaxRoutes: asMap(await optionalConfig(routesFile), routesFile),
       javaScriptModules: await optionalConfig(join(dir, 'Configuration/JavaScriptModules.php')),
       icons: asMap(await optionalConfig(iconsFile), iconsFile),
+      tca,
+      formEngineNodes: [],
     };
+    const localconf = join(dir, 'ext_localconf.php');
+    if (existsSync(localconf)) {
+      for (const { key, value } of evaluateNodeRegistry(readFileSync(localconf, 'utf8'), localconf)) {
+        const node = asMap(value, `${localconf}: nodeRegistry[${key}]`);
+        // NodeFactory::registerNodeResolver(): the three keys are required
+        if (typeof node.nodeName !== 'string' || typeof node.priority !== 'number' || typeof node.class !== 'string') {
+          throw new ProjectError(`${localconf}: nodeRegistry[${key}] needs "nodeName", "priority" and "class"`);
+        }
+        extension.formEngineNodes.push({
+          nodeName: node.nodeName,
+          priority: node.priority,
+          class: node.class,
+          extension,
+        });
+      }
+    }
+    return extension;
+  }
+
+  /** The TCA of every table the prototype's extensions define, by table. */
+  async tables(): Promise<Record<string, PhpMap>> {
+    return Object.assign({}, ...(await this.extensions()).map((extension) => extension.tca));
+  }
+
+  /** `playground/elements/<renderType>.json` of a custom FormEngine element. */
+  element(renderType: string): ElementData {
+    const file = join(this.root, 'playground/elements', `${renderType}.json`);
+    if (!existsSync(file)) {
+      throw new ProjectError(
+        `No sample data for the FormEngine element "${renderType}": create playground/elements/${renderType}.json`,
+      );
+    }
+    const element = readJson<ElementData>(file);
+    if (typeof element.template !== 'string') throw new ProjectError(`${file}: "template" is required`);
+    return element;
   }
 
   async modules(): Promise<Module[]> {

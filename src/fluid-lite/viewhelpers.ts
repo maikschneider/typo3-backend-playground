@@ -69,6 +69,15 @@ export const viewHelpers: Record<string, ViewHelperDefinition> = {
     tagBased: true,
     raw: true,
   },
+  'be:link.newRecord': {
+    arguments: {
+      ...all('uid', 'pid', 'table', 'returnUrl', 'defaultValues', 'additionalAttributes', 'data', 'aria'),
+      module: 14,
+    },
+    required: ['table'],
+    tagBased: true,
+    raw: true,
+  },
 };
 
 /** Namespace URIs Fluid-lite knows. `f` and `core` are global in TYPO3; `be` must be declared. */
