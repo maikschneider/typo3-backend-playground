@@ -33,13 +33,18 @@ Pick the closest one; each is a complete project with a `PORTING.md`.
 | Recipe | Problem | Key files | Shot to start from |
 |---|---|---|---|
 | `wizard` | button → `Modal.confirm` → `MultiStepWizard` (3 slides + summary) → AJAX save → notification | `Resources/Public/JavaScript/wizard.js`, `Templates/Wizard/Index.html` | `tbp shot web_<key> --click '#open-wizard' --wait '.modal-multi-step-wizard'` |
+| `wizard-form` | docheader button → `MultiStepWizard` with text, date, select and switch; per-step validation ("Next" locked while invalid) → summary → AJAX create validated again by mock and PHP → notification → list reloads from the demo state | `event-wizard.js`, `event-list.js`, `playground/mocks/<key>_create.mjs`, `Classes/Controller/EventAjaxController.php` | `tbp shot web_<key> --click '.t3js-<key-with-dashes>-new' --wait '#<key-with-dashes>-title[data-ready]' --fill '#<key-with-dashes>-title='` |
 | `module` | docheader buttons, flash messages, a table, create in `Modal.advanced`, delete after `Modal.confirm` | `imports.js`, `Templates/Imports/Index.html`, `playground/pages/<module>.json` | `tbp shot web_<key>` |
 | `ajax-action` | a button per row → `AjaxRequest` with a spinner → success/warning notification | `warmup.js`, `Templates/CacheWarmup/Index.html` | `tbp shot web_<key> --click 'tr[data-site="main"] button' --wait '.alert-success'` |
 | `lit-element` | a lit web component (light DOM, reactive properties, core progress bar) that saves through AJAX | `checklist.js`, `Templates/Checklist/Index.html` | `tbp shot web_<key> --click '#<key-with-dashes>-item-2' --click '#<key-with-dashes>-item-3' --wait '.alert-success'` |
 
 `tbp new` renames every spelling of the recipe's extension key: `--ext acme/demo` gives module `web_demo`, JS prefix `@acme/demo/`, ids and CSS classes `demo-…`, label keys `demo.…`. Human labels (module title, headings) keep the recipe's wording; rewrite them in the xlf files.
 
-A wizard with real form fields (text, date, select, switch, per-step validation as in the guide's "Wizard gotchas"): start from `examples/showcase` in the package rather than the `wizard` recipe.
+A modal or wizard with real form fields: start from `wizard-form`, not `wizard`.
+
+## Build a new interaction
+
+Core has no component for most new interactions. Compose one: search the catalog (`tbp catalog input`, `select`, `modal`, `--show <id>` for states) → pick the core component that carries it (`MultiStepWizard`, `Modal`, `Notification`; read its TypeScript for 13 and 14) → compose from the closest recipe → validate per step in the browser and again in the mock (same rules, 400 naming the fields; the PHP stub copies both) → `tbp shot` every state with `--fill`/`--wait`, light and dark → `tbp port-check`. The guide's "Build a new interaction" has the commands.
 
 ## Click dummies
 
@@ -111,7 +116,7 @@ Follow the recipe's `PORTING.md`. In short:
 - Modals and notifications render in the top frame of the real backend. Pass modal and wizard slide content as DOM nodes or a lit template; a string is shown as text.
 - Never write `top.`, `parent.` or `window.TYPO3 =`, never hard-code `/typo3/` URLs (use `TYPO3.settings.ajaxUrls.<route id>`), never put an inline `<script>` in a template (CSP).
 - Write `TYPO3.lang['<key>']` with a literal key and list the xlf in `labelFiles`; `port-check` can't check computed keys.
-- `MultiStepWizard`: set `MultiStepWizard.setup.forceSelection = false` (the property) or call `unlockNextStep()`; don't import `java-script-module-import-event-handler.js`. To validate per step, keep `forceSelection` and lock/unlock "Next" in each slide's callback. On 13 the first slide's callback runs after the modal fade: let it set a marker (`data-ready`) and `--wait` for that before `--fill`. TYPO3 15 removes `MultiStepWizard`.
+- `MultiStepWizard`: "Next" starts disabled (`setup.forceSelection`, the property). To validate per step, keep it and lock/unlock "Next" in each slide's callback, as `wizard-form` does; set it to `false` only for a wizard without validation. Don't import `java-script-module-import-event-handler.js`. On 13 the first slide's callback runs after the modal fade: let it set a marker (`data-ready`) and `--wait` for that before `--fill`. TYPO3 15 removes `MultiStepWizard`.
 - Lit elements: render into the light DOM (`createRenderRoot() { return this; }`) so the backend CSS applies; use `static properties` (no decorators without a build step); bind form state with `live()` when a failed request has to reset it.
 - Datetime values written by your own JS: TYPO3 13 and 14 parse ISO strings differently. A native `<input type="date">` (value always `Y-m-d`) is fine for a plain date; core's date picker has no recipe or catalog fragment.
 - Keep `ajax_` out of AJAX route identifiers and therefore out of extension keys: TYPO3 13 strips every `ajax_` when it builds `TYPO3.settings.ajaxUrls`, and the JS then reads `undefined`.

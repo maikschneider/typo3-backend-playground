@@ -1,0 +1,107 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<xliff version="1.2" xmlns="urn:oasis:names:tc:xliff:document:1.2">
+	<file source-language="en" datatype="plaintext" original="EXT:wizard_form_demo/Resources/Private/Language/locallang.xlf" date="2026-01-01T00:00:00Z" product-name="wizard_form_demo">
+		<header/>
+		<body>
+			<trans-unit id="heading" resname="heading">
+				<source>Events</source>
+			</trans-unit>
+			<trans-unit id="intro" resname="intro">
+				<source>Plan a new event with the wizard. Each step checks its fields before you can continue.</source>
+			</trans-unit>
+			<trans-unit id="button.new" resname="button.new">
+				<source>New event</source>
+			</trans-unit>
+			<trans-unit id="table.title" resname="table.title">
+				<source>Title</source>
+			</trans-unit>
+			<trans-unit id="table.date" resname="table.date">
+				<source>Date</source>
+			</trans-unit>
+			<trans-unit id="table.category" resname="table.category">
+				<source>Category</source>
+			</trans-unit>
+			<trans-unit id="table.status" resname="table.status">
+				<source>Status</source>
+			</trans-unit>
+			<trans-unit id="wizard_form_demo.loadFailed" resname="wizard_form_demo.loadFailed">
+				<source>The events could not be loaded.</source>
+			</trans-unit>
+			<trans-unit id="wizard_form_demo.category.conference" resname="wizard_form_demo.category.conference">
+				<source>Conference</source>
+			</trans-unit>
+			<trans-unit id="wizard_form_demo.category.workshop" resname="wizard_form_demo.category.workshop">
+				<source>Workshop</source>
+			</trans-unit>
+			<trans-unit id="wizard_form_demo.category.meetup" resname="wizard_form_demo.category.meetup">
+				<source>Meetup</source>
+			</trans-unit>
+			<trans-unit id="wizard_form_demo.status.published" resname="wizard_form_demo.status.published">
+				<source>Published</source>
+			</trans-unit>
+			<trans-unit id="wizard_form_demo.status.draft" resname="wizard_form_demo.status.draft">
+				<source>Draft</source>
+			</trans-unit>
+			<trans-unit id="wizard_form_demo.step.details" resname="wizard_form_demo.step.details">
+				<source>Details</source>
+			</trans-unit>
+			<trans-unit id="wizard_form_demo.step.details.title" resname="wizard_form_demo.step.details.title">
+				<source>Name and date</source>
+			</trans-unit>
+			<trans-unit id="wizard_form_demo.field.title" resname="wizard_form_demo.field.title">
+				<source>Title</source>
+			</trans-unit>
+			<trans-unit id="wizard_form_demo.field.title.error" resname="wizard_form_demo.field.title.error">
+				<source>Enter a title of up to 100 characters.</source>
+			</trans-unit>
+			<trans-unit id="wizard_form_demo.field.date" resname="wizard_form_demo.field.date">
+				<source>Date</source>
+			</trans-unit>
+			<trans-unit id="wizard_form_demo.field.date.error" resname="wizard_form_demo.field.date.error">
+				<source>Pick a date.</source>
+			</trans-unit>
+			<trans-unit id="wizard_form_demo.step.options" resname="wizard_form_demo.step.options">
+				<source>Options</source>
+			</trans-unit>
+			<trans-unit id="wizard_form_demo.step.options.title" resname="wizard_form_demo.step.options.title">
+				<source>Category and status</source>
+			</trans-unit>
+			<trans-unit id="wizard_form_demo.field.category" resname="wizard_form_demo.field.category">
+				<source>Category</source>
+			</trans-unit>
+			<trans-unit id="wizard_form_demo.field.category.choose" resname="wizard_form_demo.field.category.choose">
+				<source>Choose a category</source>
+			</trans-unit>
+			<trans-unit id="wizard_form_demo.field.category.error" resname="wizard_form_demo.field.category.error">
+				<source>Choose a category.</source>
+			</trans-unit>
+			<trans-unit id="wizard_form_demo.field.published" resname="wizard_form_demo.field.published">
+				<source>Publish right away</source>
+			</trans-unit>
+			<trans-unit id="wizard_form_demo.step.summary" resname="wizard_form_demo.step.summary">
+				<source>Summary</source>
+			</trans-unit>
+			<trans-unit id="wizard_form_demo.step.summary.title" resname="wizard_form_demo.step.summary.title">
+				<source>Check and save</source>
+			</trans-unit>
+			<trans-unit id="wizard_form_demo.summary.published" resname="wizard_form_demo.summary.published">
+				<source>Goes live right away.</source>
+			</trans-unit>
+			<trans-unit id="wizard_form_demo.summary.draft" resname="wizard_form_demo.summary.draft">
+				<source>Is saved as a draft.</source>
+			</trans-unit>
+			<trans-unit id="wizard_form_demo.created.title" resname="wizard_form_demo.created.title">
+				<source>Event created</source>
+			</trans-unit>
+			<trans-unit id="wizard_form_demo.created.message" resname="wizard_form_demo.created.message">
+				<source>"%s" was added to the list.</source>
+			</trans-unit>
+			<trans-unit id="wizard_form_demo.failed.title" resname="wizard_form_demo.failed.title">
+				<source>Saving failed</source>
+			</trans-unit>
+			<trans-unit id="wizard_form_demo.failed.invalid" resname="wizard_form_demo.failed.invalid">
+				<source>Check these fields: %s</source>
+			</trans-unit>
+		</body>
+	</file>
+</xliff>

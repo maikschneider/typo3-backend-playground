@@ -1,0 +1,19 @@
+{
+  "template": "Event/Index",
+  "title": "Events",
+  "labelFiles": ["EXT:wizard_form_demo/Resources/Private/Language/locallang.xlf"],
+  "docHeader": {
+    "buttons": [
+      {
+        "type": "link",
+        "position": "left",
+        "group": 1,
+        "href": "#",
+        "title": "LLL:EXT:wizard_form_demo/Resources/Private/Language/locallang.xlf:button.new",
+        "icon": "actions-plus",
+        "showLabelText": true,
+        "classes": "t3js-wizard-form-demo-new"
+      }
+    ]
+  }
+}

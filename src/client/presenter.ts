@@ -373,6 +373,8 @@ async function perform(action: Action): Promise<void> {
     field.focus();
     field.value = action.value;
     for (const type of ['input', 'change']) field.dispatchEvent(new Event(type, { bubbles: true, composed: true }));
+    // Focus left in a field would swallow the tour keys (→, ←, h)
+    field.blur();
   }
 }
 

@@ -1,0 +1,29 @@
+<html
+    xmlns:f="http://typo3.org/ns/TYPO3/CMS/Fluid/ViewHelpers"
+    data-namespace-typo3-fluid="true"
+>
+
+<f:layout name="Module" />
+
+<f:section name="Content">
+    <f:be.pageRenderer includeJavaScriptModules="{0: '@acme/wizard-form-demo/event-list.js', 1: '@acme/wizard-form-demo/event-wizard.js'}" />
+
+    <h1><f:translate key="LLL:EXT:wizard_form_demo/Resources/Private/Language/locallang.xlf:heading" /></h1>
+    <p class="lead"><f:translate key="LLL:EXT:wizard_form_demo/Resources/Private/Language/locallang.xlf:intro" /></p>
+
+    <div class="table-fit">
+        <table class="table table-striped table-hover" id="wizard-form-demo-events">
+            <thead>
+                <tr>
+                    <th><f:translate key="LLL:EXT:wizard_form_demo/Resources/Private/Language/locallang.xlf:table.title" /></th>
+                    <th><f:translate key="LLL:EXT:wizard_form_demo/Resources/Private/Language/locallang.xlf:table.date" /></th>
+                    <th><f:translate key="LLL:EXT:wizard_form_demo/Resources/Private/Language/locallang.xlf:table.category" /></th>
+                    <th><f:translate key="LLL:EXT:wizard_form_demo/Resources/Private/Language/locallang.xlf:table.status" /></th>
+                </tr>
+            </thead>
+            <tbody></tbody>
+        </table>
+    </div>
+</f:section>
+
+</html>

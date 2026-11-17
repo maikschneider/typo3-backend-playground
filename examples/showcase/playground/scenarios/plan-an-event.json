@@ -15,13 +15,13 @@
     },
     {
       "title": "A guided wizard",
-      "text": "\"New event\" opens a short wizard. First the title and the date.",
+      "text": "\"New event\" opens a short wizard. First the title and the date: \"Next\" unlocks only once both are valid.",
       "actions": [
         {
           "click": ".t3js-event-planner-new"
         },
         {
-          "wait": ".modal-multi-step-wizard .carousel-item.active[data-bs-slide=\"details\"]"
+          "wait": "#event-planner-title[data-ready]"
         },
         {
           "fill": "#event-planner-title",

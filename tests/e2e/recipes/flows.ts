@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import type { FrameLocator, Page, Response } from 'playwright-core';
+import type { Frame, FrameLocator, Page, Response } from 'playwright-core';
 
 /**
  * The main flow of each recipe, shared by the recipe e2e tests (playground) and the port test
@@ -15,7 +15,15 @@ export interface FlowContext {
   delayedMocks: boolean;
 }
 
-export type Recipe = 'wizard' | 'module' | 'ajax-action' | 'lit-element';
+export type Recipe = 'wizard' | 'wizard-form' | 'module' | 'ajax-action' | 'lit-element';
+
+/** The frame the module renders in, to run code in its window. */
+async function moduleFrame(content: Page | FrameLocator): Promise<Frame> {
+  if ('mainFrame' in content) return content.mainFrame();
+  const frame = await (await content.owner().elementHandle())?.contentFrame();
+  assert.ok(frame, 'module iframe not found');
+  return frame;
+}
 
 export const flows: Record<Recipe, (context: FlowContext) => Promise<void>> = {
   async wizard({ page, content }) {
@@ -42,6 +50,80 @@ export const flows: Record<Recipe, (context: FlowContext) => Promise<void>> = {
     await wizard.locator('button[name="next"]').click();
     await page.getByText('"Autumn" is ready.').waitFor();
     await wizard.waitFor({ state: 'detached' });
+  },
+
+  async 'wizard-form'({ page, content, key }) {
+    const rows = content.locator(`#${key}-events tbody tr`);
+    await rows.first().waitFor();
+    assert.equal(await rows.count(), 2);
+
+    await content.locator(`.t3js-${key}-new`).click();
+    const wizard = page.locator('.modal-multi-step-wizard');
+    const next = wizard.locator('button[name="next"]');
+    const title = wizard.locator(`#${key}-title`);
+    const date = wizard.locator(`#${key}-date`);
+    // The slide callback marks its fields when it listens (on 13 only after the modal faded in).
+    await wizard.locator(`#${key}-title[data-ready]`).waitFor();
+    assert.equal(await next.isDisabled(), true);
+    assert.equal(await wizard.locator('.has-error').count(), 0, 'an untouched step shows no errors');
+
+    // Invalid: a cleared title is marked and keeps "Next" locked
+    await title.fill('Summer party');
+    await title.fill('   ');
+    await wizard.locator(`.form-group.has-error #${key}-title.is-invalid`).waitFor();
+    assert.equal(await wizard.locator(`#${key}-title-error`).isVisible(), true);
+    assert.equal(await next.isDisabled(), true);
+    // Still invalid: the date is missing
+    await title.fill('Summer party');
+    assert.equal(await wizard.locator('.has-error').count(), 0);
+    assert.equal(await next.isDisabled(), true);
+    await date.fill('2027-07-02');
+    assert.equal(await next.isDisabled(), false);
+
+    await next.click();
+    const category = wizard.locator(`#${key}-category`);
+    await wizard.locator(`#${key}-category[data-ready]`).waitFor();
+    assert.equal(await next.isDisabled(), true);
+    await category.selectOption('meetup');
+    await wizard.locator(`#${key}-published`).check();
+    assert.equal(await next.isDisabled(), false);
+    // Back and forth: the first step is validated again on its revisit and stays valid
+    await wizard.locator('button[name="prev"]').click();
+    await wizard.locator('.carousel-item.active[data-bs-slide="details"]').waitFor();
+    assert.equal(await title.inputValue(), 'Summer party');
+    await next.click();
+    await wizard.locator('.carousel-item.active[data-bs-slide="options"]').waitFor();
+    assert.equal(await next.isDisabled(), false);
+
+    await next.click();
+    await wizard.locator('.carousel-item.active[data-bs-slide="summary"]').waitFor();
+    assert.match(
+      (await wizard.locator('.carousel-item.active').textContent()) ?? '',
+      /Summer party\s*Meetup · 2027-07-02\s*Goes live right away\./,
+    );
+    await next.click();
+    await page.getByText('"Summer party" was added to the list.').waitFor();
+    await wizard.waitFor({ state: 'detached' });
+    // The row comes from the list route, so the create route wrote it to the state (playground) or registry (PHP)
+    await content.locator(`#${key}-events tbody tr:nth-child(3)`).waitFor();
+    assert.equal(await rows.count(), 3);
+    assert.match((await rows.last().textContent()) ?? '', /Summer party\s*2027-07-02\s*Meetup\s*Published/);
+
+    // The server validates the same rules (a request outside the page, so the console stays clean)
+    const frame = await moduleFrame(content);
+    const route = `${key.replaceAll('-', '_')}_create`;
+    const url = new URL(String(await frame.evaluate(`TYPO3.settings.ajaxUrls[${JSON.stringify(route)}]`)), frame.url());
+    const rejected = await page.request.post(url.href, {
+      form: { title: ' ', date: '2027-02-30', category: 'party', published: '1' },
+    });
+    assert.equal(rejected.status(), 400);
+    assert.deepEqual(await rejected.json(), { success: false, errors: ['title', 'date', 'category'] });
+    const outOfRange = await page.request.post(url.href, {
+      form: { title: 'Summer party', date: '2027-13-45', category: 'meetup', published: '0' },
+    });
+    assert.equal(outOfRange.status(), 400);
+    assert.deepEqual(await outOfRange.json(), { success: false, errors: ['date'] });
+    assert.equal(await rows.count(), 3);
   },
 
   async module({ page, content, key }) {
