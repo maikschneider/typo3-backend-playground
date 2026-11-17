@@ -12,3 +12,12 @@ All notable changes to this project are documented in this file. The format foll
 - Module-only playground server with per-version adapters, module layout and docheader for 13.4 and 14.3, Fluid-lite templates, AJAX mocks and live reload.
 - CLI commands `new`, `serve` and `shot`.
 - Recipe `wizard` (module → multi-step wizard → AJAX save → notification) with `PORTING.md`.
+- Docheader buttons (`LinkButton`, `InputButton`) and flash messages from `playground/pages/<module>.json`, rendered per TYPO3 version.
+- Recipe `module` (docheader buttons, flash messages, a table, create in a modal form, delete after confirm, AJAX mocks) with `PORTING.md`.
+- CLI command `smoke`: imports every core module and runs modal, notification, icon and wizard on TYPO3 13 and 14.
+- CLI command `port-check`: static checks that `packages/` runs unchanged in TYPO3 (imports, routes and mocks, labels, frame hacks, hard-coded URLs, inline scripts, Fluid arguments).
+
+### Fixed
+
+- Fluid-lite error messages count lines of the template file, including the removed `<html>` wrapper.
+- Fluid-lite finds `*.fluid.html` templates, layouts and partials on TYPO3 14, preferred over `*.html` like Fluid 5.

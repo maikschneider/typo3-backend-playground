@@ -2,12 +2,14 @@
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { parseArgs } from 'node:util';
-import { parseMajors } from '../paths.ts';
+import { majors, parseMajors } from '../paths.ts';
+import { portCheck, reportPortCheck } from '../port-check/index.ts';
 import { Project } from '../project/project.ts';
 import { startServer } from '../server/server.ts';
 import { NoBrowserError } from './browser.ts';
 import { createProject, listRecipes, parseExtensionArgument } from './new.ts';
 import { parseViewport, reportShot, shot } from './shot.ts';
+import { reportSmoke, smoke } from './smoke.ts';
 
 const { version } = JSON.parse(readFileSync(new URL('../../package.json', import.meta.url), 'utf8')) as {
   version: string;
@@ -25,6 +27,12 @@ Commands:
   shot <module-id|path> [--typo3 13,14] [--click <selector>]... [--wait <selector>]
        [--viewport 1400x900] [--out shots]
       One screenshot per TYPO3 version. Exits non-zero on console errors or a missing --wait selector.
+  smoke [--typo3 13,14]
+      Checks the bundled core assets: imports every core module, runs modal, notification, icon and
+      wizard, and expects a clean console. Needs no project.
+  port-check [--typo3 13,14]
+      Static checks that packages/ runs unchanged in TYPO3: imports, routes and mocks, labels,
+      frame hacks, inline scripts, hard-coded URLs, Fluid arguments. Exits non-zero on errors.
 
 Options:
   --version   Print the version
@@ -121,6 +129,18 @@ packages/ is the extension, playground/ is sample data that is never ported (see
       settleMs: 600,
     });
     return reportShot(results, process.cwd()) ? 0 : 1;
+  }
+
+  if (command === 'smoke') {
+    const { values } = parseArgs({ args: rest, options: { typo3: { type: 'string', default: majors.join(',') } } });
+    return reportSmoke(await smoke(parseMajors(values.typo3))) ? 0 : 1;
+  }
+
+  if (command === 'port-check') {
+    const { values } = parseArgs({ args: rest, options: { typo3: { type: 'string' } } });
+    const project = Project.find(process.cwd());
+    const targets = values.typo3 ? parseMajors(values.typo3) : project.config().typo3;
+    return reportPortCheck(await portCheck(project, targets)) ? 0 : 1;
   }
 
   console.error(`Unknown command: ${command}\n\n${usage}`);

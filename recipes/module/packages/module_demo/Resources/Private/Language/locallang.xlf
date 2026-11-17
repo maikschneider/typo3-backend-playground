@@ -1,0 +1,110 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<xliff version="1.2" xmlns="urn:oasis:names:tc:xliff:document:1.2">
+	<file source-language="en" datatype="plaintext" original="EXT:module_demo/Resources/Private/Language/locallang.xlf" date="2026-01-01T00:00:00Z" product-name="module_demo">
+		<header/>
+		<body>
+			<trans-unit id="heading" resname="heading">
+				<source>Scheduled imports</source>
+			</trans-unit>
+			<trans-unit id="intro" resname="intro">
+				<source>Imports run every night. Add a source with "New import" or remove the ones you no longer need.</source>
+			</trans-unit>
+			<trans-unit id="table.title" resname="table.title">
+				<source>Title</source>
+			</trans-unit>
+			<trans-unit id="table.source" resname="table.source">
+				<source>Source</source>
+			</trans-unit>
+			<trans-unit id="table.status" resname="table.status">
+				<source>Status</source>
+			</trans-unit>
+			<trans-unit id="table.lastRun" resname="table.lastRun">
+				<source>Last run</source>
+			</trans-unit>
+			<trans-unit id="table.actions" resname="table.actions">
+				<source>Actions</source>
+			</trans-unit>
+			<trans-unit id="empty.title" resname="empty.title">
+				<source>No imports yet</source>
+			</trans-unit>
+			<trans-unit id="empty.message" resname="empty.message">
+				<source>Create the first import with "New import".</source>
+			</trans-unit>
+			<trans-unit id="button.new" resname="button.new">
+				<source>New import</source>
+			</trans-unit>
+			<trans-unit id="button.deleteFailed" resname="button.deleteFailed">
+				<source>Delete failed imports</source>
+			</trans-unit>
+			<trans-unit id="flash.scheduled.title" resname="flash.scheduled.title">
+				<source>Next run tonight</source>
+			</trans-unit>
+			<trans-unit id="flash.scheduled.message" resname="flash.scheduled.message">
+				<source>All imports run at 22:00.</source>
+			</trans-unit>
+			<trans-unit id="flash.failed.title" resname="flash.failed.title">
+				<source>An import failed</source>
+			</trans-unit>
+			<trans-unit id="flash.failed.message" resname="flash.failed.message">
+				<source>Check the failed source before the next run.</source>
+			</trans-unit>
+			<trans-unit id="module_demo.status.ok" resname="module_demo.status.ok">
+				<source>OK</source>
+			</trans-unit>
+			<trans-unit id="module_demo.status.warning" resname="module_demo.status.warning">
+				<source>Warnings</source>
+			</trans-unit>
+			<trans-unit id="module_demo.status.error" resname="module_demo.status.error">
+				<source>Failed</source>
+			</trans-unit>
+			<trans-unit id="module_demo.status.pending" resname="module_demo.status.pending">
+				<source>Not run yet</source>
+			</trans-unit>
+			<trans-unit id="module_demo.action.delete" resname="module_demo.action.delete">
+				<source>Delete</source>
+			</trans-unit>
+			<trans-unit id="module_demo.new.title" resname="module_demo.new.title">
+				<source>New import</source>
+			</trans-unit>
+			<trans-unit id="module_demo.new.field.title" resname="module_demo.new.field.title">
+				<source>Title</source>
+			</trans-unit>
+			<trans-unit id="module_demo.new.field.source" resname="module_demo.new.field.source">
+				<source>Source</source>
+			</trans-unit>
+			<trans-unit id="module_demo.new.cancel" resname="module_demo.new.cancel">
+				<source>Cancel</source>
+			</trans-unit>
+			<trans-unit id="module_demo.new.create" resname="module_demo.new.create">
+				<source>Create import</source>
+			</trans-unit>
+			<trans-unit id="module_demo.created.title" resname="module_demo.created.title">
+				<source>Import created</source>
+			</trans-unit>
+			<trans-unit id="module_demo.created.message" resname="module_demo.created.message">
+				<source>"%s" runs tonight for the first time.</source>
+			</trans-unit>
+			<trans-unit id="module_demo.delete.title" resname="module_demo.delete.title">
+				<source>Delete imports</source>
+			</trans-unit>
+			<trans-unit id="module_demo.delete.message" resname="module_demo.delete.message">
+				<source>Delete %s? This can't be undone.</source>
+			</trans-unit>
+			<trans-unit id="module_demo.delete.cancel" resname="module_demo.delete.cancel">
+				<source>Cancel</source>
+			</trans-unit>
+			<trans-unit id="module_demo.delete.confirm" resname="module_demo.delete.confirm">
+				<source>Delete</source>
+			</trans-unit>
+			<trans-unit id="module_demo.deleted.title" resname="module_demo.deleted.title">
+				<source>Deleted</source>
+			</trans-unit>
+			<trans-unit id="module_demo.deleted.none" resname="module_demo.deleted.none">
+				<source>There are no failed imports.</source>
+			</trans-unit>
+			<trans-unit id="module_demo.error.title" resname="module_demo.error.title">
+				<source>The request failed</source>
+			</trans-unit>
+		</body>
+	</file>
+</xliff>

@@ -10,12 +10,19 @@ export interface BreadcrumbNode {
   forceShowIcon: boolean;
 }
 
+/** A rendered docheader button and where `ButtonBar::addButton()` puts it. */
+export interface PlacedButton {
+  position: 'left' | 'right';
+  group: number;
+  html: string;
+}
+
 /** Rendered button HTML per `ButtonBar` group, like `ButtonBar::getButtons()`. */
 export type ButtonGroups = string[][];
 
 export interface DocHeaderData {
   breadcrumb: { label: string; nodes: BreadcrumbNode[] } | null;
-  buttons: { left: ButtonGroups; right: ButtonGroups };
+  buttons: PlacedButton[];
 }
 
 /** What the shell needs to know about the current module to add core's automatic docheader parts. */
@@ -34,7 +41,24 @@ export interface DocHeaderContext {
 export interface ModuleLayoutParts {
   moduleName: string;
   docHeader: DocHeaderData;
+  /** Rendered `<f:flashMessages>` output, empty without messages */
+  flashMessages: string;
   before: string;
   content: string;
   after: string;
+}
+
+/**
+ * `ButtonBar::getButtons()`: buttons per position, groups sorted by number (`ksort`), buttons
+ * of one group in the order they were added.
+ */
+export function groupButtons(buttons: PlacedButton[]): { left: ButtonGroups; right: ButtonGroups } {
+  const grouped = (position: 'left' | 'right') => {
+    const groups = new Map<number, string[]>();
+    for (const button of buttons.filter((candidate) => candidate.position === position)) {
+      groups.set(button.group, [...(groups.get(button.group) ?? []), button.html]);
+    }
+    return [...groups.entries()].sort(([a], [b]) => a - b).map(([, html]) => html);
+  };
+  return { left: grouped('left'), right: grouped('right') };
 }

@@ -39,6 +39,41 @@ export interface AjaxRoute {
   path: string;
 }
 
+/** A docheader button the controller adds with `ButtonBar::addButton()` (see the module recipe's PORTING.md). */
+export interface DocHeaderButtonData {
+  /** `LinkButton` or `InputButton` */
+  type: 'link' | 'input';
+  /** `ButtonBar::BUTTON_POSITION_*`, default left */
+  position?: 'left' | 'right';
+  /** Button group, default 1; groups are sorted by number */
+  group?: number;
+  /** `LLL:EXT:…` reference or plain text */
+  title: string;
+  /** Icon identifier, rendered small */
+  icon: string;
+  showLabelText?: boolean;
+  classes?: string;
+  dataAttributes?: Record<string, string>;
+  disabled?: boolean;
+  /** link: `setHref()` */
+  href?: string;
+  /** link: `setRole()`, default `button` */
+  role?: string;
+  /** input: `setName()`, `setValue()`, `setForm()` */
+  name?: string;
+  value?: string;
+  form?: string;
+}
+
+/** A message the controller adds with `$moduleTemplate->addFlashMessage()`. */
+export interface FlashMessageData {
+  /** `ContextualFeedbackSeverity` case, lowercase */
+  severity: 'notice' | 'info' | 'ok' | 'warning' | 'error';
+  /** `LLL:EXT:…` reference or plain text */
+  title?: string;
+  message: string;
+}
+
 export interface PageData {
   /** Template below `Resources/Private/Templates/`, without `.html` (like `renderResponse('Wizard/Index')`) */
   template: string;
@@ -46,6 +81,8 @@ export interface PageData {
   variables?: Record<string, unknown>;
   /** Label files the controller adds with `$pageRenderer->addInlineLanguageLabelFile()` */
   labelFiles?: string[];
+  docHeader?: { buttons?: DocHeaderButtonData[] };
+  flashMessages?: FlashMessageData[];
 }
 
 export class ProjectError extends Error {}

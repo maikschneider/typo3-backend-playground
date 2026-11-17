@@ -44,4 +44,4 @@ The PHP in `Classes/Controller/` already works; replace the sample data with you
 
 ## Verify
 
-Open the module **Web > Wizard demo** (TYPO3 14: **Content > Wizard demo**), run the wizard and compare with `tbp shot web_wizarddemo --click '#open-wizard' --wait '.modal-multi-step-wizard'`. The browser console must stay clean.
+Run `tbp port-check` first; it must report no errors. Then open the module **Web > Wizard demo** (TYPO3 14: **Content > Wizard demo**), run the wizard and compare with `tbp shot web_wizarddemo --click '#open-wizard' --wait '.modal-multi-step-wizard'`. The browser console must stay clean.

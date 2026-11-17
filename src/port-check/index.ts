@@ -1,0 +1,601 @@
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
+import { basename, dirname, join, relative, resolve } from 'node:path';
+import { adapterFor } from '../adapters/index.ts';
+import { type Argument, type Expr, type Node, parseTemplate } from '../fluid-lite/parser.ts';
+import { shortKeyError, translationReference } from '../fluid-lite/render.ts';
+import { unknownArguments, viewHelpers } from '../fluid-lite/viewhelpers.ts';
+import { type Major, typo3Dir } from '../paths.ts';
+import type { Extension, Module, Project } from '../project/project.ts';
+import { readXlf } from '../project/xlf.ts';
+import { mockFile } from '../server/mocks.ts';
+import { importMap, type PageContext, pageContext, renderModulePage, templatePath } from '../server/module-page.ts';
+import { lineAt, scanJs } from './js-scan.ts';
+
+/**
+ * `port-check` (PLAN.md 6.1): static checks that a prototype's `packages/` folder runs unchanged in
+ * real TYPO3. Errors block the port, warnings are probably wrong, info is FYI.
+ */
+
+export type Level = 'error' | 'warn' | 'info';
+
+export interface Finding {
+  level: Level;
+  rule: string;
+  /** Path relative to the project root */
+  file: string;
+  line: number | null;
+  message: string;
+  /** TYPO3 majors the finding applies to; empty = version-independent */
+  majors: Major[];
+}
+
+/** Rule ids, in report order. */
+export const rules = [
+  'php-config',
+  'imports',
+  'routes-mocks',
+  'labels',
+  'top-window',
+  'hard-coded-url',
+  'inline-script',
+  'fluid',
+  'render',
+  'wizard-slide',
+  'template-name',
+] as const;
+export type Rule = (typeof rules)[number];
+
+interface Source {
+  file: string;
+  text: string;
+}
+
+function filesBelow(dir: string, pattern: RegExp): string[] {
+  if (!existsSync(dir)) return [];
+  return readdirSync(dir, { recursive: true, withFileTypes: true })
+    .filter((entry) => entry.isFile() && pattern.test(entry.name))
+    .map((entry) => join(entry.parentPath, entry.name))
+    .sort();
+}
+
+const read = (file: string): Source => ({ file, text: readFileSync(file, 'utf8') });
+
+/** Longest-prefix lookup like the browser's import map resolution. */
+export function resolveSpecifier(imports: Record<string, string>, specifier: string): string | null {
+  if (imports[specifier] !== undefined) return imports[specifier];
+  let best = '';
+  for (const key of Object.keys(imports)) {
+    if (key.endsWith('/') && specifier.startsWith(key) && key.length > best.length) best = key;
+  }
+  return best === '' ? null : `${imports[best]}${specifier.slice(best.length)}`;
+}
+
+const hardCodedUrl = /(?<![\w.:/-])\/(?:_t3|_ext|typo3)\//;
+
+class Checker {
+  readonly findings: Finding[] = [];
+  readonly project: Project;
+  readonly majors: Major[];
+
+  constructor(project: Project, majors: Major[]) {
+    this.project = project;
+    this.majors = majors;
+  }
+
+  add(level: Level, rule: Rule, file: string, line: number | null, message: string, majors: Major[] = []): void {
+    const path = relative(this.project.root, resolve(this.project.root, file)) || file;
+    this.findings.push({ level, rule, file: path, line, message, majors });
+  }
+
+  /** Every bare specifier must resolve in the import map of every targeted major, to a file that exists. */
+  checkImport(contexts: Map<Major, PageContext>, file: string, line: number, specifier: string): void {
+    if (specifier.startsWith('./') || specifier.startsWith('../')) {
+      if (!existsSync(resolve(dirname(file), specifier))) {
+        this.add('error', 'imports', file, line, `"${specifier}" does not exist`);
+      }
+      return;
+    }
+    if (/^(\/|[a-z]+:)/.test(specifier)) {
+      this.add('error', 'imports', file, line, `"${specifier}" is a URL: import bare specifiers only`);
+      return;
+    }
+    if (specifier.endsWith('/java-script-module-import-event-handler.js')) {
+      this.add('error', 'imports', file, line, `don't import "${specifier}": the backend frame loads it already`);
+      return;
+    }
+    for (const [major, context] of contexts) {
+      if (specifier.startsWith('~labels/')) {
+        if (major < 14) {
+          this.add(
+            'error',
+            'imports',
+            file,
+            line,
+            `"${specifier}": ~labels/ needs TYPO3 14; use TYPO3.lang with labelFiles`,
+            [major],
+          );
+        } else if (context.labels.domain(specifier.slice('~labels/'.length)) === null) {
+          this.add('error', 'labels', file, line, `"${specifier}": no such label domain`, [major]);
+        }
+        continue;
+      }
+      const url = resolveSpecifier(importMap(context).imports, specifier);
+      if (url === null) {
+        this.add(
+          'error',
+          'imports',
+          file,
+          line,
+          `"${specifier}" is not in the import map: register its prefix in Configuration/JavaScriptModules.php`,
+          [major],
+        );
+        continue;
+      }
+      const target = this.urlToFile(major, context, url);
+      if (target !== null && !existsSync(target.file)) {
+        this.add(
+          'error',
+          'imports',
+          file,
+          line,
+          `"${specifier}" resolves to ${target.reference}, which does not exist`,
+          [major],
+        );
+      }
+    }
+  }
+
+  /** The file behind a playground URL, and the same file as an `EXT:` reference. */
+  urlToFile(major: Major, context: PageContext, url: string): { file: string; reference: string } | null {
+    const core = new RegExp(`^/_t3/${major}/public/([a-z_]+)/(.*)$`).exec(url);
+    if (core) {
+      return {
+        file: join(typo3Dir(major), 'public', core[1] ?? '', core[2] ?? ''),
+        reference: `EXT:${core[1]}/Resources/Public/${core[2]}`,
+      };
+    }
+    const ext = /^\/_ext\/([a-z0-9_]+)\/(.*)$/.exec(url);
+    const extension = ext && context.extensions.find((candidate) => candidate.extKey === ext[1]);
+    if (!ext || !extension) return null;
+    return {
+      file: join(extension.dir, 'Resources/Public', ext[2] ?? ''),
+      reference: `EXT:${ext[1]}/Resources/Public/${ext[2]}`,
+    };
+  }
+}
+
+/** Walks every ViewHelper use: tags and inline calls, including calls inside arguments. */
+function walkViewHelpers(nodes: Node[], visit: (name: string, args: Record<string, Expr>, line: number) => void): void {
+  const walkExpr = (expr: Expr, line: number): void => {
+    if (expr.kind === 'call') {
+      visit(expr.name, expr.args, expr.line);
+      for (const arg of Object.values(expr.args)) walkExpr(arg, expr.line);
+      if (expr.input) walkExpr(expr.input, expr.line);
+    } else if (expr.kind === 'array') {
+      for (const [, value] of expr.entries) walkExpr(value, line);
+    } else if (expr.kind === 'text') {
+      walkViewHelpers(expr.nodes, visit);
+    }
+  };
+  for (const node of nodes) {
+    if (node.type === 'expr') walkExpr(node.expr, node.line);
+    if (node.type !== 'vh') continue;
+    const args = Object.fromEntries(
+      Object.entries(node.args).map(([name, arg]: [string, Argument]) => [name, arg.expr]),
+    );
+    visit(node.name, args, node.line);
+    for (const arg of Object.values(node.args)) walkExpr(arg.expr, node.line);
+    walkViewHelpers(node.children, visit);
+  }
+}
+
+const literal = (expr: Expr | undefined): string | null =>
+  expr?.kind === 'literal' && typeof expr.value === 'string' ? expr.value : null;
+
+const arrayValues = (expr: Expr | undefined): Expr[] =>
+  expr?.kind === 'array' ? expr.entries.map(([, value]) => value) : [];
+
+function checkTemplate(checker: Checker, contexts: Map<Major, PageContext>, template: Source): boolean {
+  const { file, text } = template;
+  let clean = true;
+  const name = basename(file);
+  if (name.endsWith('.fluid.html') && checker.majors.includes(13)) {
+    checker.add('warn', 'template-name', file, null, 'TYPO3 13 only finds .html templates; rename it to *.html', [13]);
+  } else if (!name.endsWith('.fluid.html') && !checker.majors.includes(13)) {
+    checker.add('info', 'template-name', file, null, 'a TYPO3 14-only extension may rename it to *.fluid.html');
+  }
+
+  for (const match of text.matchAll(/<script\b([^>]*)>/gi)) {
+    if (!/\bsrc\s*=/.test(match[1] ?? '')) {
+      checker.add(
+        'error',
+        'inline-script',
+        file,
+        lineAt(text, match.index),
+        'inline <script>: load JS through <f:be.pageRenderer includeJavaScriptModules> (CSP blocks inline scripts)',
+      );
+    }
+  }
+  for (const match of text.matchAll(new RegExp(hardCodedUrl, 'g'))) {
+    checker.add(
+      'error',
+      'hard-coded-url',
+      file,
+      lineAt(text, match.index),
+      `hard-coded URL "${match[0]}…": use f:uri.resource, f:be.link or TYPO3.settings.ajaxUrls`,
+    );
+  }
+  if (/<be:|\{be:/.test(text) && !/xmlns:be\s*=|\{namespace\s+be\s*=/.test(text)) {
+    clean = false;
+    checker.add(
+      'error',
+      'fluid',
+      file,
+      null,
+      'be: ViewHelpers need xmlns:be="http://typo3.org/ns/TYPO3/CMS/Backend/ViewHelpers" (be is not a global namespace)',
+    );
+  }
+
+  let parsed: Node[];
+  try {
+    parsed = parseTemplate(text, file).nodes;
+  } catch (error) {
+    checker.add('error', 'fluid', file, null, (error as Error).message);
+    return false;
+  }
+  walkViewHelpers(parsed, (vh, args, line) => {
+    if (viewHelpers[vh] === undefined) {
+      checker.add(
+        'info',
+        'fluid',
+        file,
+        line,
+        `<${vh}> is not part of Fluid-lite and renders as an [unsupported] badge`,
+      );
+      return;
+    }
+    for (const major of checker.majors) {
+      const unknown = unknownArguments(vh, Object.keys(args), major) ?? [];
+      if (unknown.length > 0) {
+        clean = false;
+        checker.add(
+          'error',
+          'fluid',
+          file,
+          line,
+          `<${vh}> has no argument "${unknown.join('", "')}" (real Fluid throws)`,
+          [major],
+        );
+      }
+      const missing = (viewHelpers[vh]?.required ?? []).filter((required) => args[required] === undefined);
+      if (missing.length > 0) {
+        clean = false;
+        checker.add('error', 'fluid', file, line, `<${vh}> needs the argument "${missing.join('", "')}"`, [major]);
+      }
+    }
+    if (vh === 'f:asset.module' || vh === 'f:be.pageRenderer') {
+      const modules = vh === 'f:asset.module' ? [args.identifier] : arrayValues(args.includeJavaScriptModules);
+      for (const module of modules) {
+        const specifier = literal(module);
+        if (specifier !== null) checker.checkImport(contexts, file, line, specifier);
+      }
+      return;
+    }
+    if (vh !== 'f:translate') return;
+    const key = literal(args.key ?? args.id);
+    if (key === null) return;
+    for (const [major, context] of contexts) {
+      const domain = args.domain === undefined ? null : literal(args.domain);
+      const extensionName = args.extensionName === undefined ? null : literal(args.extensionName);
+      if ((args.domain && domain === null) || (args.extensionName && extensionName === null)) continue;
+      const reference = translationReference(major, key, domain, extensionName);
+      if (reference === null) {
+        if (args.default === undefined) {
+          clean = false;
+          checker.add('error', 'fluid', file, line, shortKeyError(key, major), [major]);
+        }
+      } else if ('error' in reference) {
+        clean = false;
+        checker.add('error', 'fluid', file, line, reference.error, [major]);
+      } else if (context.labels.label(reference.source, reference.id) === null) {
+        checker.add('error', 'labels', file, line, `label "${reference.id}" not found in ${reference.source}`, [major]);
+      }
+    }
+  });
+  return clean;
+}
+
+function checkJs(checker: Checker, contexts: Map<Major, PageContext>, script: Source, jsLabels: Map<Major, JsLabels>) {
+  const { file, text } = script;
+  const { code, bare, strings } = scanJs(text);
+  const importPatterns = [
+    /\b(?:import|export)\s[^'"`;]*?\bfrom\s*(['"])([^'"]+)\1/g,
+    /\bimport\s*(['"])([^'"]+)\1/g,
+    /\bimport\s*\(\s*(['"])([^'"]+)\1\s*\)/g,
+  ];
+  for (const pattern of importPatterns) {
+    for (const match of code.matchAll(pattern)) {
+      checker.checkImport(contexts, file, lineAt(text, match.index), match[2] ?? '');
+    }
+  }
+
+  const hacks: [RegExp, string][] = [
+    [/(?<![\w$.])top\s*\./g, '`top.`'],
+    [/\bwindow\s*\.\s*(?:top|parent)\b/g, '`window.top`/`window.parent`'],
+    [/(?<![\w$.])parent\s*\.\s*(?:TYPO3|document|window|location|frames)\b/g, '`parent.`'],
+    [/(?<![\w$])(?:window\s*\.\s*)?TYPO3\s*=(?!=)/g, '`window.TYPO3 =`'],
+  ];
+  for (const [pattern, what] of hacks) {
+    for (const match of bare.matchAll(pattern)) {
+      checker.add(
+        'error',
+        'top-window',
+        file,
+        lineAt(text, match.index),
+        `${what}: a module page must not reach into other frames or replace TYPO3; core modules (Modal, Notification) already render in the top frame`,
+      );
+    }
+  }
+  for (const { value, offset } of strings) {
+    if (hardCodedUrl.test(value)) {
+      checker.add(
+        'error',
+        'hard-coded-url',
+        file,
+        lineAt(text, offset),
+        `hard-coded URL "${value}": use TYPO3.settings.ajaxUrls.<route id> or an import`,
+      );
+    }
+  }
+  for (const match of code.matchAll(/addSlide\(\s*[^,]+,\s*[^,]+,\s*['"`]/g)) {
+    checker.add(
+      'warn',
+      'wizard-slide',
+      file,
+      lineAt(text, match.index),
+      'MultiStepWizard.addSlide() content given as a string is inserted as text; pass DOM nodes',
+    );
+  }
+
+  const keys = [
+    ...[...code.matchAll(/\bTYPO3\.lang\[\s*(['"])([^'"]+)\1\s*\]/g)].map((match) => ({
+      key: match[2] ?? '',
+      index: match.index,
+    })),
+    ...[...code.matchAll(/\bTYPO3\.lang\.([A-Za-z_$][\w$]*)/g)].map((match) => ({
+      key: match[1] ?? '',
+      index: match.index,
+    })),
+  ];
+  for (const { key, index } of keys) {
+    for (const [major, labels] of jsLabels) {
+      if (labels.loaded.has(key)) continue;
+      if (labels.unlisted.has(key)) {
+        checker.add(
+          'warn',
+          'labels',
+          file,
+          lineAt(text, index),
+          `TYPO3.lang["${key}"] is in ${labels.unlisted.get(key)}, which no page lists in "labelFiles"`,
+          [major],
+        );
+      } else {
+        checker.add('error', 'labels', file, lineAt(text, index), `TYPO3.lang["${key}"] is not in any label file`, [
+          major,
+        ]);
+      }
+    }
+  }
+}
+
+/** Labels JS can read from TYPO3.lang: loaded = top frame + every page's labelFiles; unlisted = other xlf of the extensions. */
+interface JsLabels {
+  loaded: Set<string>;
+  unlisted: Map<string, string>;
+}
+
+function checkLabelReference(checker: Checker, context: PageContext, file: string, value: unknown, where: string) {
+  if (typeof value !== 'string') return;
+  const match = /^LLL:(EXT:[^:]+):(.+)$/.exec(value);
+  if (match && context.labels.label(match[1] ?? '', match[2] ?? '') === null) {
+    checker.add('error', 'labels', file, null, `${where}: label ${value} not found`, [context.major]);
+  }
+}
+
+function checkModuleLabels(checker: Checker, context: PageContext, module: Module, file: string) {
+  const labels = module.config.labels;
+  if (typeof labels === 'string' && labels.startsWith('LLL:')) {
+    const reference = labels.slice('LLL:'.length);
+    const content = context.labels.file(reference);
+    if (content === null) {
+      checker.add('error', 'labels', file, null, `${module.identifier}: label file ${reference} not found`, [
+        context.major,
+      ]);
+    } else if (content.mlang_tabs_tab === undefined) {
+      checker.add(
+        'error',
+        'labels',
+        file,
+        null,
+        `${module.identifier}: ${reference} has no "mlang_tabs_tab" (the module title)`,
+        [context.major],
+      );
+    }
+  } else if (labels && typeof labels === 'object' && !Array.isArray(labels)) {
+    for (const [key, value] of Object.entries(labels)) {
+      checkLabelReference(checker, context, file, value, `${module.identifier} labels.${key}`);
+    }
+  }
+}
+
+function checkRoutesAndMocks(checker: Checker, routes: { identifier: string; extension: Extension }[]) {
+  const ids = new Set(routes.map((route) => route.identifier));
+  for (const route of routes) {
+    if (mockFile(checker.project.root, route.identifier) === null) {
+      checker.add(
+        'error',
+        'routes-mocks',
+        join(route.extension.dir, 'Configuration/Backend/AjaxRoutes.php'),
+        null,
+        `route "${route.identifier}" has no mock: create playground/mocks/${route.identifier}.json or .mjs`,
+      );
+    }
+  }
+  for (const mock of filesBelow(join(checker.project.root, 'playground/mocks'), /\.(json|mjs)$/)) {
+    const id = basename(mock).replace(/\.(json|mjs)$/, '');
+    if (!ids.has(id)) {
+      checker.add(
+        'error',
+        'routes-mocks',
+        mock,
+        null,
+        `mock "${id}" has no route in Configuration/Backend/AjaxRoutes.php (the PHP side would be missing)`,
+      );
+    }
+  }
+}
+
+export async function portCheck(project: Project, majors: Major[]): Promise<Finding[]> {
+  const checker = new Checker(project, majors);
+  let extensions: Extension[];
+  let modules: Module[];
+  let routes: { identifier: string; extension: Extension }[];
+  try {
+    extensions = await project.extensions();
+    modules = await project.modules();
+    routes = await project.ajaxRoutes();
+  } catch (error) {
+    const message = (error as Error).message;
+    const where = /(\S+\.php):(\d+)/.exec(message);
+    checker.add('error', 'php-config', where?.[1] ?? 'playground.json', where ? Number(where[2]) : null, message);
+    return checker.findings;
+  }
+  const contexts = new Map<Major, PageContext>();
+  for (const major of majors) contexts.set(major, await pageContext(project, major));
+
+  checkRoutesAndMocks(checker, routes);
+
+  const pages = new Map<string, ReturnType<Project['page']>>();
+  for (const module of modules) {
+    try {
+      pages.set(module.identifier, project.page(module.identifier));
+    } catch (error) {
+      checker.add(
+        'error',
+        'render',
+        join(project.root, 'playground/pages', `${module.identifier}.json`),
+        null,
+        (error as Error).message,
+      );
+    }
+  }
+
+  const jsLabels = new Map<Major, JsLabels>();
+  for (const [major, context] of contexts) {
+    const loaded = new Set<string>();
+    const listed = new Set([...adapterFor(major).manifest.topFrameLabelFiles]);
+    for (const [identifier, page] of pages) {
+      for (const labelFile of page.labelFiles ?? []) {
+        listed.add(labelFile);
+        if (context.labels.file(labelFile) === null) {
+          checker.add(
+            'error',
+            'labels',
+            join(project.root, 'playground/pages', `${identifier}.json`),
+            null,
+            `labelFiles: ${labelFile} not found`,
+            [major],
+          );
+        }
+      }
+    }
+    for (const labelFile of listed)
+      for (const key of Object.keys(context.labels.file(labelFile) ?? {})) loaded.add(key);
+    const unlisted = new Map<string, string>();
+    for (const extension of extensions) {
+      for (const xlf of filesBelow(join(extension.dir, 'Resources/Private/Language'), /\.xlf$/)) {
+        const reference = `EXT:${extension.extKey}/${relative(extension.dir, xlf).split('\\').join('/')}`;
+        if (listed.has(reference)) continue;
+        for (const key of Object.keys(readXlf(xlf))) if (!unlisted.has(key)) unlisted.set(key, reference);
+      }
+    }
+    jsLabels.set(major, { loaded, unlisted });
+  }
+
+  const cleanTemplates = new Set<string>();
+  for (const extension of extensions) {
+    for (const file of filesBelow(join(extension.dir, 'Resources/Private'), /\.html$/)) {
+      if (checkTemplate(checker, contexts, read(file))) cleanTemplates.add(file);
+    }
+    for (const file of filesBelow(join(extension.dir, 'Resources/Public'), /\.m?js$/)) {
+      checkJs(checker, contexts, read(file), jsLabels);
+    }
+  }
+
+  for (const module of modules) {
+    const page = pages.get(module.identifier);
+    const pageFile = join(project.root, 'playground/pages', `${module.identifier}.json`);
+    for (const [major, context] of contexts) {
+      checkModuleLabels(checker, context, module, join(module.extension.dir, 'Configuration/Backend/Modules.php'));
+      if (!page) continue;
+      for (const [index, button] of (page.docHeader?.buttons ?? []).entries()) {
+        checkLabelReference(checker, context, pageFile, button.title, `docHeader.buttons[${index}].title`);
+      }
+      for (const [index, message] of (page.flashMessages ?? []).entries()) {
+        checkLabelReference(checker, context, pageFile, message.title, `flashMessages[${index}].title`);
+        checkLabelReference(checker, context, pageFile, message.message, `flashMessages[${index}].message`);
+      }
+      // Rendering finds what the static checks can't (missing partials, invalid buttons); skip templates
+      // whose Fluid errors are already reported.
+      const template = templatePath(join(module.extension.dir, 'Resources/Private/Templates'), page.template, major);
+      if (template !== null && !cleanTemplates.has(template)) continue;
+      try {
+        const rendered = await renderModulePage(context, module, { dev: false });
+        for (const vh of rendered.unsupported)
+          checker.add('info', 'fluid', template ?? pageFile, null, `<${vh}> renders as an [unsupported] badge`, [
+            major,
+          ]);
+      } catch (error) {
+        checker.add('error', 'render', pageFile, null, `${module.identifier}: ${(error as Error).message}`, [major]);
+      }
+    }
+  }
+  return merge(checker.findings, majors);
+}
+
+/** One finding per rule, file, line and message; the majors of identical findings are merged. */
+function merge(findings: Finding[], majors: Major[]): Finding[] {
+  const merged = new Map<string, Finding>();
+  for (const finding of findings) {
+    const key = [finding.level, finding.rule, finding.file, finding.line, finding.message].join('\u0000');
+    const existing = merged.get(key);
+    if (existing) {
+      existing.majors = [...new Set([...existing.majors, ...finding.majors])].sort();
+    } else {
+      merged.set(key, { ...finding, majors: [...finding.majors] });
+    }
+  }
+  return [...merged.values()]
+    .map((finding) => (finding.majors.length === majors.length ? { ...finding, majors: [] } : finding))
+    .sort(
+      (a, b) =>
+        ['error', 'warn', 'info'].indexOf(a.level) - ['error', 'warn', 'info'].indexOf(b.level) ||
+        rules.indexOf(a.rule as Rule) - rules.indexOf(b.rule as Rule) ||
+        a.file.localeCompare(b.file) ||
+        (a.line ?? 0) - (b.line ?? 0),
+    );
+}
+
+export function reportPortCheck(findings: Finding[]): boolean {
+  for (const finding of findings) {
+    const where = finding.line ? `${finding.file}:${finding.line}` : finding.file;
+    const versions = finding.majors.length > 0 ? ` (TYPO3 ${finding.majors.join(', ')})` : '';
+    console.log(`${finding.level.padEnd(5)} ${finding.rule.padEnd(14)} ${where}${versions}\n      ${finding.message}`);
+  }
+  const count = (level: Level) => findings.filter((finding) => finding.level === level).length;
+  const errors = count('error');
+  console.log(
+    `port-check: ${errors} error${errors === 1 ? '' : 's'}, ${count('warn')} warning(s), ${count('info')} info`,
+  );
+  return errors === 0;
+}

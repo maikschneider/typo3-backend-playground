@@ -1,31 +1,80 @@
 # Prototype project (typo3-backend-playground)
 
-This folder is a TYPO3 backend prototype. `packages/<ext_key>/` **is** the extension: it is copied into a TYPO3 13/14 project unchanged. `playground/` holds sample data and mocks and is never ported.
+## What this is
 
-## Loop
+`typo3-backend-playground` (`tbp`) lets you prototype TYPO3 13.4 and 14.3 backend modules with the real compiled core CSS and JavaScript, without PHP. A prototype project holds the extension in `packages/<ext_key>/`, laid out exactly as it will ship, plus sample data and AJAX mocks in `playground/`. When the prototype is done, `packages/<ext_key>/` is copied into a TYPO3 project unchanged; only the PHP stubs in `Classes/` get real logic.
+
+## Quick start
 
 ```sh
-tbp serve                               # http://127.0.0.1:8080, reloads on save
-tbp shot <module-id> --typo3 13,14      # shots/<module-id>-v13.png, -v14.png, console log
+tbp new demo --recipe wizard --ext acme/demo   # recipes: wizard, module
+cd demo
+tbp serve                                      # http://127.0.0.1:8080/<13|14>/typo3/module/<path>, reloads on save
+tbp shot web_demo --click '#open-wizard' --wait '.modal-multi-step-wizard' --typo3 13,14
+tbp port-check                                 # static checks: does packages/ run unchanged in TYPO3?
 ```
 
-`shot` exits non-zero on console errors. Look at both PNGs before calling a change done.
+`shot` writes `shots/<module-id>-v13.png` and `-v14.png` and exits non-zero on a console error (failed requests included) or a missing `--wait` selector. It needs a Chromium: a cached Playwright Chromium is found automatically, otherwise run `npx playwright-core install chromium` once. `port-check` exits non-zero on errors and names file, line and TYPO3 version. `tbp smoke` checks the package's core assets on both versions; it needs no project.
+
+## Folders
+
+| Path | Ported? | Contents |
+|---|---|---|
+| `packages/<ext_key>/` | yes, unchanged | `composer.json`, `Configuration/` (`Backend/Modules.php`, `Backend/AjaxRoutes.php`, `JavaScriptModules.php`, `Icons.php`, `Services.yaml`), `Resources/Private/Templates/`, `Resources/Private/Language/*.xlf`, `Resources/Public/JavaScript/*.js`, PHP stubs in `Classes/` |
+| `playground/pages/<module-id>.json` | no | what the controller would do: `template`, `variables` (`assign()`), `labelFiles` (`addInlineLanguageLabelFile()`), `docHeader.buttons` (`ButtonBar::addButton()`), `flashMessages` (`addFlashMessage()`) |
+| `playground/mocks/<route-id>.json` / `.mjs` | no | AJAX responses, one per route in `AjaxRoutes.php` |
+| `playground.json` | no | project settings (TYPO3 majors) |
+| `PORTING.md` | no | how to install the extension in TYPO3 |
+
+Never edit the package's `dist/` (core assets).
 
 ## Rules
 
-- Write the extension as it will ship: templates in `Resources/Private/Templates/*.html` (Fluid-lite, see below), JS as plain ES modules in `Resources/Public/JavaScript/`, labels in `Resources/Private/Language/*.xlf`.
-- Import only bare specifiers (`@typo3/backend/modal.js`, `@vendor/ext/foo.js`). Every own prefix must be registered in `Configuration/JavaScriptModules.php`.
-- Never write `top.`, `parent.` or `window.TYPO3 =` and never hard-code `/_t3/`, `/_ext/` or `/typo3/` URLs. AJAX URLs come from `TYPO3.settings.ajaxUrls.<route id>`.
-- Every route in `Configuration/Backend/AjaxRoutes.php` needs a mock in `playground/mocks/<route id>.json` or `.mjs`; every mock needs a route.
-- Module sample data (template, variables, label files) lives in `playground/pages/<module id>.json`. Each key mirrors a controller call (`renderResponse()`, `assign()`, `addInlineLanguageLabelFile()`); keep the PHP stub in `Classes/` in sync.
-- Look up core APIs in the TS sources of the package (`node_modules/typo3-backend-playground/dist/typo3/v13|v14/sources/`); the compiled JS is minified.
+- PHP config files (`Modules.php`, `AjaxRoutes.php`, `JavaScriptModules.php`, `Icons.php`) must be plain `return [...]` arrays of literals and `::class` constants; the playground reads them without PHP.
+- Import only bare specifiers (`@typo3/backend/modal.js`, `@acme/demo/wizard.js`). Every own prefix is registered in `Configuration/JavaScriptModules.php`.
+- Never write `top.`, `parent.` or `window.TYPO3 =`, never hard-code `/_t3/`, `/_ext/` or `/typo3/` URLs, and never put an inline `<script>` in a template. AJAX URLs come from `TYPO3.settings.ajaxUrls.<route id>`.
+- Every route in `AjaxRoutes.php` needs a mock and every mock needs a route. A route without a mock answers 501. A mock is a JSON body, an envelope `{status, headers, body, delay}`, or an `.mjs` module exporting `(request) => envelope`.
+- Labels live in xlf. Templates use full `LLL:EXT:` keys (or `extensionName`); JS reads `TYPO3.lang['<key>']` from the files listed in `labelFiles`, which works on 13 and 14. Write the key literally so `port-check` can check it. `~labels/<ext>.<domain>` imports are 14-only.
+- Docheader buttons and flash messages come from the controller, so they live in the page JSON, not in the template. A link button needs `href`, `title` and `icon`, an input button `name`, `value`, `title` and `icon`; core throws otherwise, and so does the playground. The module recipe's `PORTING.md` maps every key to its PHP call.
+- Keep the PHP stubs in sync with the page JSON and the mocks: they are what gets ported.
+- Look up core APIs in the TypeScript sources, `dist/typo3/v13/sources/` and `dist/typo3/v14/sources/` inside the package. The compiled JS is minified.
 
 ## Fluid-lite
 
-Templates use a strict Fluid subset so they port unchanged: `f:layout name="Module"`, `f:section`, `f:render`, `{var}`, `{var -> f:format.raw()}`, `f:for`, `f:if` (`{var}`, `!{var}`, `{var} == 'literal'`), `f:translate` (full `LLL:EXT:` keys, or `extensionName`), `core:icon`, `f:uri.resource`, `f:be.pageRenderer`, `f:asset.module`, `f:be.infobox`, `f:be.link`, `be:link.editRecord` (declare `xmlns:be`). An argument the targeted TYPO3 version doesn't register throws, like real Fluid; any other ViewHelper renders as a red `[unsupported]` badge.
+Templates are rendered by a strict Fluid subset so they port unchanged:
+
+- `<f:layout name="Module" />`, `f:section`, `f:render` (sections and partials)
+- `{var}`, `{var.sub}`, `{var -> f:format.raw()}`, `f:for`, `f:if` with `{var}`, `!{var}` or `{var} == 'literal'` (`f:then`/`f:else`)
+- `f:translate` (full `LLL:EXT:` key or `key` + `extensionName`), `core:icon`, `f:uri.resource`, `f:be.pageRenderer`, `f:asset.module`, `f:be.infobox`, `f:be.link`, `be:link.editRecord` (declare `xmlns:be`)
+
+An argument the targeted TYPO3 version doesn't register throws, as in real Fluid (example: `f:translate domain` doesn't exist in 13). Any other ViewHelper renders as a red `[unsupported]` badge. Name templates `*.html`: 13 only finds `.html`, 14 finds both.
+
+## Version matrix
+
+| | TYPO3 13.4 | TYPO3 14.3 |
+|---|---|---|
+| Module parent `web` | Web | alias of `content` (Content) |
+| Docheader | buttons bar only | breadcrumb + reload button (right, group 90) added by core |
+| Flash messages | top of the module body | inside `.typo3-messages-container` |
+| Theme / font | `data-theme="auto"`, Source Sans | `data-theme="fresh"`, Open Sans |
+| JS labels | `TYPO3.lang` via `labelFiles` | same, plus `~labels/` |
+| `f:translate domain` | throws | works |
+| `.t3js-modal-trigger` content | `data-content` or `data-bs-content` | `data-content` only |
+
+## Modal gotchas
+
+- Modals and notifications opened from a module render in the top frame of the real backend. Pass modal content (and wizard slides) as DOM nodes or a lit template; a string is shown as text.
+- `Modal.advanced()`/`Modal.confirm()` button triggers get `(event, modal)`; close with `modal.hideModal()`.
 
 ## Wizard gotchas
 
 - Pass slide content to `MultiStepWizard.addSlide()` as DOM nodes; a string is inserted as text.
-- Set `MultiStepWizard.setup.forceSelection = false` (the property, not `set('forceSelection')`), or call `unlockNextStep()` per slide; otherwise "Next" stays disabled.
-- Don't import `@typo3/backend/java-script-module-import-event-handler.js`: the backend frame (and the playground) loads it.
+- Set `MultiStepWizard.setup.forceSelection = false` (the property, not `set('forceSelection', …)`), or call `unlockNextStep()` per slide; otherwise "Next" stays disabled.
+- Don't import `@typo3/backend/java-script-module-import-event-handler.js`. The backend frame loads it, and so does the playground; without it the wizard's progress tracker is missing.
+
+## Done means
+
+- `tbp port-check` reports no errors.
+- `tbp shot <module-id> --typo3 13,14` exits 0 for every state you changed (use `--click`/`--wait` to reach modals).
+- You looked at both PNGs.
+- The PHP stubs, page JSON and mocks agree.

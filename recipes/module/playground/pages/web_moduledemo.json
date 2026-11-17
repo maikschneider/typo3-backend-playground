@@ -1,0 +1,59 @@
+{
+  "template": "Imports/Index",
+  "title": "Imports",
+  "labelFiles": ["EXT:module_demo/Resources/Private/Language/locallang.xlf"],
+  "docHeader": {
+    "buttons": [
+      {
+        "type": "link",
+        "position": "left",
+        "group": 1,
+        "href": "#",
+        "title": "LLL:EXT:module_demo/Resources/Private/Language/locallang.xlf:button.new",
+        "icon": "actions-plus",
+        "showLabelText": true,
+        "classes": "t3js-module-demo-new"
+      },
+      {
+        "type": "link",
+        "position": "left",
+        "group": 2,
+        "href": "#",
+        "title": "LLL:EXT:module_demo/Resources/Private/Language/locallang.xlf:button.deleteFailed",
+        "icon": "actions-delete",
+        "classes": "t3js-module-demo-delete-failed"
+      }
+    ]
+  },
+  "flashMessages": [
+    {
+      "severity": "info",
+      "title": "LLL:EXT:module_demo/Resources/Private/Language/locallang.xlf:flash.scheduled.title",
+      "message": "LLL:EXT:module_demo/Resources/Private/Language/locallang.xlf:flash.scheduled.message"
+    },
+    {
+      "severity": "warning",
+      "title": "LLL:EXT:module_demo/Resources/Private/Language/locallang.xlf:flash.failed.title",
+      "message": "LLL:EXT:module_demo/Resources/Private/Language/locallang.xlf:flash.failed.message"
+    }
+  ],
+  "variables": {
+    "imports": [
+      { "uid": 1, "title": "Product catalogue", "source": "ERP (REST)", "status": "ok", "lastRun": "2026-11-16 22:00" },
+      {
+        "uid": 2,
+        "title": "Store locations",
+        "source": "Google Sheets",
+        "status": "warning",
+        "lastRun": "2026-11-16 22:04"
+      },
+      {
+        "uid": 3,
+        "title": "Legacy newsletter",
+        "source": "CSV upload",
+        "status": "error",
+        "lastRun": "2026-11-16 22:07"
+      }
+    ]
+  }
+}
