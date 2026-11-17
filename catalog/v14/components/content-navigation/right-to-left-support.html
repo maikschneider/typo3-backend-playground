@@ -1,0 +1,100 @@
+<h2>
+  Right-to-left support
+</h2>
+<p>
+  The container automatically adapts to right-to-left layouts. The navigation panel appears on the right and drag directions are mirrored.
+</p>
+<div class="styleguide-example">
+  <div class="styleguide-example-content">
+    <div class="example example--checkered" id="codeuniqid0001-example">
+      <div class="content-navigation-demo" dir="rtl">
+        <typo3-backend-content-navigation identifier="styleguide-rtl" navigation-initial-width="250" navigation-label-collapse="طي التنقل" navigation-label-expand="توسيع التنقل" navigation-max-width="400" navigation-min-width="200" navigation-title="تنقل">
+          <div class="demo-panel demo-panel--navigation" slot="navigation">
+            <div class="demo-panel-header demo-panel-header--space-between">
+              <strong>
+                لوحة التنقل
+              </strong>
+              <typo3-backend-content-navigation-toggle action="collapse" class="btn btn-sm btn-default">
+              </typo3-backend-content-navigation-toggle>
+            </div>
+            <p>
+              هذه اللوحة قابلة لتغيير الحجم. اسحب الفاصل لتغيير الحجم.
+            </p>
+            <ul>
+              <li>
+                العنصر 1
+              </li>
+              <li>
+                العنصر 2
+              </li>
+              <li>
+                العنصر 3
+              </li>
+            </ul>
+          </div>
+          <div class="demo-panel demo-panel--content" slot="content">
+            <div class="demo-panel-header">
+              <typo3-backend-content-navigation-toggle action="expand" class="btn btn-sm btn-default">
+              </typo3-backend-content-navigation-toggle>
+              <strong>
+                لوحة المحتوى
+              </strong>
+            </div>
+            <p>
+              هذه هي منطقة المحتوى الرئيسية. تتمدد لملء المساحة المتاحة.
+            </p>
+          </div>
+        </typo3-backend-content-navigation>
+      </div>
+    </div>
+  </div>
+  <div class="styleguide-example-code">
+    <div class="example example--code">
+      <div class="styleguide-example-code-header">
+        <typo3-copy-to-clipboard class="btn btn-sm btn-default styleguide-example-code-copy" text="<!-- RTL is inherited from parent elements or document --> <div dir=&quot;rtl&quot;> <typo3-backend-content-navigation identifier=&quot;my-rtl-container&quot; navigation-title=&quot;تنقل&quot; > <div slot=&quot;navigation&quot;> <div class=&quot;panel-header&quot;> <strong>لوحة التنقل</strong> <typo3-backend-content-navigation-toggle class=&quot;btn btn-sm btn-default&quot; action=&quot;collapse&quot; ></typo3-backend-content-navigation-toggle> </div> Navigation content </div> <div slot=&quot;content&quot;> <div class=&quot;panel-header&quot;> <typo3-backend-content-navigation-toggle class=&quot;btn btn-sm btn-default&quot; action=&quot;expand&quot; ></typo3-backend-content-navigation-toggle> <strong>لوحة المحتوى</strong> </div> Main content </div> </typo3-backend-content-navigation> </div>" title="Copy code to clipboard">
+          <span aria-hidden="true" class="t3js-icon icon icon-size-small icon-state-default icon-actions-clipboard" data-identifier="actions-clipboard">
+            <span class="icon-markup">
+              <svg class="icon-color">
+                <use xlink:href="/_t3/14/public/core/Icons/T3Icons/sprites/actions.svg#actions-clipboard">
+                </use>
+              </svg>
+            </span>
+          </span>
+          Copy
+        </typo3-copy-to-clipboard>
+      </div>
+      <typo3-t3editor-codemirror mode="{&quot;name&quot;:&quot;@codemirror/lang-html&quot;,&quot;exportName&quot;:&quot;html&quot;,&quot;flags&quot;:2,&quot;items&quot;:[{&quot;type&quot;:&quot;invoke&quot;,&quot;method&quot;:null,&quot;args&quot;:[]}]}" readonly="readonly">
+        <textarea rows="28" wrap="off">
+<!-- RTL is inherited from parent elements or document -->
+<div dir="rtl">
+    <typo3-backend-content-navigation
+        identifier="my-rtl-container"
+        navigation-title="تنقل"
+    >
+        <div slot="navigation">
+            <div class="panel-header">
+                <strong>لوحة التنقل</strong>
+                <typo3-backend-content-navigation-toggle
+                    class="btn btn-sm btn-default"
+                    action="collapse"
+                ></typo3-backend-content-navigation-toggle>
+            </div>
+            Navigation content
+        </div>
+        <div slot="content">
+            <div class="panel-header">
+                <typo3-backend-content-navigation-toggle
+                    class="btn btn-sm btn-default"
+                    action="expand"
+                ></typo3-backend-content-navigation-toggle>
+                <strong>لوحة المحتوى</strong>
+            </div>
+            Main content
+        </div>
+    </typo3-backend-content-navigation>
+</div>
+        </textarea>
+      </typo3-t3editor-codemirror>
+    </div>
+  </div>
+</div>

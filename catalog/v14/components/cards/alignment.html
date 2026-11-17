@@ -1,0 +1,60 @@
+<h2>
+  Alignment
+</h2>
+<p>
+  If you have multiple cards and each have a link or button, they may not align properly depending on the length of the previously placed headings or description text. To ensure they align regardless of previous content, place the link or button inside
+  <code>
+    div.card-footer
+  </code>
+  and not inside
+  <code>
+    div.card-body
+  </code>
+  . This way the links will always be aligned at the bottom of the card.
+</p>
+<div class="styleguide-example">
+  <div class="styleguide-example-content">
+    <div class="example example--checkered" id="codeuniqid0001-example">
+      <div class="card-container">
+        <div class="card card-size-small">
+          <div class="card-header">
+            <div class="card-header-body">
+              <h2 class="card-title">
+                Headline
+              </h2>
+            </div>
+          </div>
+          <div class="card-body">
+            <p class="card-text">
+              Lorem ipsum dolor sit amet, consetetur sadipscing elitr, sed diam nonumy eirmod tempor invidunt ut labore et dolore magna aliquyam erat, sed diam voluptua.
+            </p>
+          </div>
+          <div class="card-footer">
+            <a class="btn btn-default" href="#">
+              Link title
+            </a>
+          </div>
+        </div>
+        <div class="card card-size-small">
+          <div class="card-header">
+            <div class="card-header-body">
+              <h2 class="card-title">
+                Headline
+              </h2>
+            </div>
+          </div>
+          <div class="card-body">
+            <p class="card-text">
+              At vero eos et accusam et justo duo dolores et ea rebum.
+            </p>
+          </div>
+          <div class="card-footer">
+            <a class="btn btn-default" href="#">
+              Link title
+            </a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

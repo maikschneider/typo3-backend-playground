@@ -1,0 +1,196 @@
+<h2>
+  In context
+</h2>
+<p>
+  Indicators are inline elements, so they compose naturally next to text inside other components. When the indicator is the only cue, give it a label; when adjacent text already states the status, leave it decorative without a label.
+</p>
+<h3>
+  Badges
+</h3>
+<div class="styleguide-example">
+  <div class="styleguide-example-content">
+    <div class="example t3js-styleguide-example" data-color-scheme="auto" id="codeuniqid0001-example">
+      <typo3-styleguide-theme-switcher activetheme="auto" example="#codeuniqid0001-example">
+      </typo3-styleguide-theme-switcher>
+      <div class="indicators-inline">
+        <span class="badge badge-default">
+          <typo3-backend-status-indicator live state="success">
+          </typo3-backend-status-indicator>
+          Online
+        </span>
+        <span class="badge badge-default">
+          <typo3-backend-status-indicator state="danger">
+          </typo3-backend-status-indicator>
+          Failed
+        </span>
+        <span class="badge badge-default">
+          <typo3-backend-status-indicator loading state="info">
+          </typo3-backend-status-indicator>
+          Syncing
+        </span>
+      </div>
+    </div>
+  </div>
+  <div class="styleguide-example-code">
+    <div class="example example--code">
+      <div class="styleguide-example-code-header">
+        <typo3-copy-to-clipboard class="btn btn-sm btn-default styleguide-example-code-copy" text="<span class=&quot;badge badge-default&quot;> <typo3-backend-status-indicator state=&quot;success&quot; live></typo3-backend-status-indicator> Online </span>" title="Copy code to clipboard">
+          <span aria-hidden="true" class="t3js-icon icon icon-size-small icon-state-default icon-actions-clipboard" data-identifier="actions-clipboard">
+            <span class="icon-markup">
+              <svg class="icon-color">
+                <use xlink:href="/_t3/14/public/core/Icons/T3Icons/sprites/actions.svg#actions-clipboard">
+                </use>
+              </svg>
+            </span>
+          </span>
+          Copy
+        </typo3-copy-to-clipboard>
+      </div>
+      <typo3-t3editor-codemirror mode="{&quot;name&quot;:&quot;@codemirror/lang-html&quot;,&quot;exportName&quot;:&quot;html&quot;,&quot;flags&quot;:2,&quot;items&quot;:[{&quot;type&quot;:&quot;invoke&quot;,&quot;method&quot;:null,&quot;args&quot;:[]}]}" readonly="readonly">
+        <textarea rows="3" wrap="off">
+<span class="badge badge-default">
+    <typo3-backend-status-indicator state="success" live></typo3-backend-status-indicator> Online
+</span>
+        </textarea>
+      </typo3-t3editor-codemirror>
+    </div>
+  </div>
+</div>
+<h3>
+  Lists
+</h3>
+<div class="styleguide-example">
+  <div class="styleguide-example-content">
+    <div class="example t3js-styleguide-example" data-color-scheme="auto" id="codeuniqid0002-example">
+      <typo3-styleguide-theme-switcher activetheme="auto" example="#codeuniqid0002-example">
+      </typo3-styleguide-theme-switcher>
+      <ul class="list-group">
+        <li class="list-group-item">
+          <typo3-backend-status-indicator label="Online" live state="success">
+          </typo3-backend-status-indicator>
+          Service 1
+        </li>
+        <li class="list-group-item">
+          <typo3-backend-status-indicator label="Degraded" state="warning">
+          </typo3-backend-status-indicator>
+          Service 2
+        </li>
+        <li class="list-group-item">
+          <typo3-backend-status-indicator label="Offline" state="danger">
+          </typo3-backend-status-indicator>
+          Service 3
+        </li>
+        <li class="list-group-item">
+          <typo3-backend-status-indicator label="Restarting" loading state="info">
+          </typo3-backend-status-indicator>
+          Service 4
+        </li>
+      </ul>
+    </div>
+  </div>
+  <div class="styleguide-example-code">
+    <div class="example example--code">
+      <div class="styleguide-example-code-header">
+        <typo3-copy-to-clipboard class="btn btn-sm btn-default styleguide-example-code-copy" text="<ul class=&quot;list-group&quot;> <li class=&quot;list-group-item&quot;> <typo3-backend-status-indicator state=&quot;success&quot; live label=&quot;Online&quot;></typo3-backend-status-indicator> Service 1 </li> </ul>" title="Copy code to clipboard">
+          <span aria-hidden="true" class="t3js-icon icon icon-size-small icon-state-default icon-actions-clipboard" data-identifier="actions-clipboard">
+            <span class="icon-markup">
+              <svg class="icon-color">
+                <use xlink:href="/_t3/14/public/core/Icons/T3Icons/sprites/actions.svg#actions-clipboard">
+                </use>
+              </svg>
+            </span>
+          </span>
+          Copy
+        </typo3-copy-to-clipboard>
+      </div>
+      <typo3-t3editor-codemirror mode="{&quot;name&quot;:&quot;@codemirror/lang-html&quot;,&quot;exportName&quot;:&quot;html&quot;,&quot;flags&quot;:2,&quot;items&quot;:[{&quot;type&quot;:&quot;invoke&quot;,&quot;method&quot;:null,&quot;args&quot;:[]}]}" readonly="readonly">
+        <textarea rows="5" wrap="off">
+<ul class="list-group">
+    <li class="list-group-item">
+        <typo3-backend-status-indicator state="success" live label="Online"></typo3-backend-status-indicator> Service 1
+    </li>
+</ul>
+        </textarea>
+      </typo3-t3editor-codemirror>
+    </div>
+  </div>
+</div>
+<h3>
+  Tables
+</h3>
+<div class="styleguide-example">
+  <div class="styleguide-example-content">
+    <div class="example t3js-styleguide-example" data-color-scheme="auto" id="codeuniqid0003-example">
+      <typo3-styleguide-theme-switcher activetheme="auto" example="#codeuniqid0003-example">
+      </typo3-styleguide-theme-switcher>
+      <div class="table-fit">
+        <table class="table">
+          <thead>
+            <tr>
+              <th>
+                Service
+              </th>
+              <th>
+                Status
+              </th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>
+                Service 1
+              </td>
+              <td>
+                <typo3-backend-status-indicator live state="success">
+                </typo3-backend-status-indicator>
+                Online
+              </td>
+            </tr>
+            <tr>
+              <td>
+                Service 2
+              </td>
+              <td>
+                <typo3-backend-status-indicator state="warning">
+                </typo3-backend-status-indicator>
+                Degraded
+              </td>
+            </tr>
+            <tr>
+              <td>
+                Service 3
+              </td>
+              <td>
+                <typo3-backend-status-indicator loading state="info">
+                </typo3-backend-status-indicator>
+                Restarting
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+  <div class="styleguide-example-code">
+    <div class="example example--code">
+      <div class="styleguide-example-code-header">
+        <typo3-copy-to-clipboard class="btn btn-sm btn-default styleguide-example-code-copy" text="<td><typo3-backend-status-indicator state=&quot;success&quot; live></typo3-backend-status-indicator> Online</td>" title="Copy code to clipboard">
+          <span aria-hidden="true" class="t3js-icon icon icon-size-small icon-state-default icon-actions-clipboard" data-identifier="actions-clipboard">
+            <span class="icon-markup">
+              <svg class="icon-color">
+                <use xlink:href="/_t3/14/public/core/Icons/T3Icons/sprites/actions.svg#actions-clipboard">
+                </use>
+              </svg>
+            </span>
+          </span>
+          Copy
+        </typo3-copy-to-clipboard>
+      </div>
+      <typo3-t3editor-codemirror mode="{&quot;name&quot;:&quot;@codemirror/lang-html&quot;,&quot;exportName&quot;:&quot;html&quot;,&quot;flags&quot;:2,&quot;items&quot;:[{&quot;type&quot;:&quot;invoke&quot;,&quot;method&quot;:null,&quot;args&quot;:[]}]}" readonly="readonly">
+        <textarea rows="1" wrap="off">
+<td><typo3-backend-status-indicator state="success" live></typo3-backend-status-indicator> Online</td>
+        </textarea>
+      </typo3-t3editor-codemirror>
+    </div>
+  </div>
+</div>

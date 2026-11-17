@@ -1,0 +1,86 @@
+<h2>
+  Multiple cards
+</h2>
+<p>
+  To display multiple cards, group them by wrapping them with
+  <code>
+    div.card-container
+  </code>
+  .
+</p>
+<div class="styleguide-example">
+  <div class="styleguide-example-content">
+    <div class="example example--checkered" id="codeuniqid0001-example">
+      <div class="card-container">
+        <div class="card card-size-small">
+          <div class="card-header">
+            <div class="card-header-body">
+              <h2 class="card-title">
+                Item 1
+              </h2>
+            </div>
+          </div>
+          <div class="card-body">
+            <p class="card-text">
+              Lorem ipsum dolor sit amet, consetetur sadipscing elitr, sed diam nonumy eirmod tempor invidunt ut labore et dolore magna aliquyam erat, sed diam voluptua.
+            </p>
+          </div>
+        </div>
+        <div class="card card-size-small">
+          <div class="card-header">
+            <div class="card-header-body">
+              <h2 class="card-title">
+                Item 2
+              </h2>
+            </div>
+          </div>
+          <div class="card-body">
+            <p class="card-text">
+              Duis autem vel eum iriure dolor in hendrerit in vulputate velit esse molestie consequat, vel illum dolore eu feugiat nulla facilisis at vero eros et accumsan et iusto odio dignissim qui blandit praesent luptatum zzril delenit augue duis dolore te feugait nulla facilisi.
+            </p>
+          </div>
+        </div>
+        <div class="card card-size-small">
+          <div class="card-header">
+            <div class="card-header-body">
+              <h2 class="card-title">
+                Item 3 - with a longer text that requires multiple lines
+              </h2>
+            </div>
+          </div>
+          <div class="card-body">
+            <p class="card-text">
+              Ut wisi enim ad minim veniam, quis nostrud exerci tation ullamcorper suscipit lobortis nisl ut aliquip ex ea commodo consequat.
+            </p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="styleguide-example-code">
+    <div class="example example--code">
+      <div class="styleguide-example-code-header">
+        <typo3-copy-to-clipboard class="btn btn-sm btn-default styleguide-example-code-copy" text="<div class=&quot;card-container&quot;> <div class=&quot;card card-size-small&quot;>...</div> <div class=&quot;card card-size-small&quot;>...</div> <div class=&quot;card card-size-small&quot;>...</div> </div>" title="Copy code to clipboard">
+          <span aria-hidden="true" class="t3js-icon icon icon-size-small icon-state-default icon-actions-clipboard" data-identifier="actions-clipboard">
+            <span class="icon-markup">
+              <svg class="icon-color">
+                <use xlink:href="/_t3/14/public/core/Icons/T3Icons/sprites/actions.svg#actions-clipboard">
+                </use>
+              </svg>
+            </span>
+          </span>
+          Copy
+        </typo3-copy-to-clipboard>
+      </div>
+      <typo3-t3editor-codemirror mode="{&quot;name&quot;:&quot;@codemirror/lang-html&quot;,&quot;exportName&quot;:&quot;html&quot;,&quot;flags&quot;:2,&quot;items&quot;:[{&quot;type&quot;:&quot;invoke&quot;,&quot;method&quot;:null,&quot;args&quot;:[]}]}" readonly="readonly">
+        <textarea rows="5" wrap="off">
+<div class="card-container">
+    <div class="card card-size-small">...</div>
+    <div class="card card-size-small">...</div>
+    <div class="card card-size-small">...</div>
+</div>
+        </textarea>
+      </typo3-t3editor-codemirror>
+    </div>
+  </div>
+</div>

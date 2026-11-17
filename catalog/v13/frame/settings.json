@@ -1,0 +1,110 @@
+{
+  "ShowItem": {
+    "moduleUrl": "/13/typo3/record/info"
+  },
+  "Resource": {
+    "thumbnailUrl": "/13/typo3/resource/request-thumbnail"
+  },
+  "RecordHistory": {
+    "moduleUrl": "/13/typo3/record/history"
+  },
+  "NewRecord": {
+    "moduleUrl": "/13/typo3/record/new"
+  },
+  "FormEngine": {
+    "moduleUrl": "/13/typo3/record/edit"
+  },
+  "RecordCommit": {
+    "moduleUrl": "/13/typo3/record/commit"
+  },
+  "FileCommit": {
+    "moduleUrl": "/13/typo3/file/commit"
+  },
+  "Clipboard": {
+    "moduleUrl": "/13/typo3/clipboard/process"
+  },
+  "Wizards": {
+    "elementBrowserUrl": "/13/typo3/wizard/record/browse"
+  },
+  "DateTimePicker": {
+    "DateFormat": [
+      "yyyy'-'MM'-'dd",
+      "yyyy'-'MM'-'dd HH':'mm"
+    ]
+  },
+  "ajaxUrls": {
+    "resource_rename": "/13/typo3/ajax/resource/rename",
+    "link_resource": "/13/typo3/ajax/link/resource",
+    "file_process": "/13/typo3/ajax/file/process",
+    "file_exists": "/13/typo3/ajax/file/exists",
+    "file_reference_details": "/13/typo3/ajax/file/reference/details",
+    "file_reference_create": "/13/typo3/ajax/file/reference/create",
+    "file_reference_synchronizelocalize": "/13/typo3/ajax/file/reference/synchronizelocalize",
+    "file_reference_expandcollapse": "/13/typo3/ajax/file/reference/expandcollapse",
+    "record_inline_details": "/13/typo3/ajax/record/inline/details",
+    "record_inline_create": "/13/typo3/ajax/record/inline/create",
+    "record_inline_synchronizelocalize": "/13/typo3/ajax/record/inline/synchronizelocalize",
+    "record_inline_expandcollapse": "/13/typo3/ajax/record/inline/expandcollapse",
+    "site_configuration_inline_create": "/13/typo3/ajax/siteconfiguration/inline/create",
+    "record_slug_suggest": "/13/typo3/ajax/record/slug/suggest",
+    "site_configuration_inline_details": "/13/typo3/ajax/siteconfiguration/inline/details",
+    "record_flex_container_add": "/13/typo3/ajax/record/flex/containeradd",
+    "record_suggest": "/13/typo3/ajax/wizard/suggest/search",
+    "record_tree_data": "/13/typo3/ajax/record/tree/fetchData",
+    "page_tree_data": "/13/typo3/ajax/page/tree/fetchData",
+    "page_tree_rootline": "/13/typo3/ajax/page/tree/fetchRootline",
+    "page_tree_filter": "/13/typo3/ajax/page/tree/filterData",
+    "page_tree_configuration": "/13/typo3/ajax/page/tree/fetchConfiguration",
+    "page_tree_browser_configuration": "/13/typo3/ajax/browser/page/tree/fetchConfiguration",
+    "page_tree_set_temporary_mount_point": "/13/typo3/ajax/page/tree/setTemporaryMountPoint",
+    "filestorage_tree_data": "/13/typo3/ajax/filestorage/tree/fetchData",
+    "filestorage_tree_rootline": "/13/typo3/ajax/filestorage/tree/fetchRootline",
+    "filestorage_tree_filter": "/13/typo3/ajax/filestorage/tree/filterData",
+    "shortcut_editform": "/13/typo3/ajax/shortcut/editform",
+    "shortcut_saveform": "/13/typo3/ajax/shortcut/saveform",
+    "shortcut_list": "/13/typo3/ajax/shortcut/list",
+    "shortcut_remove": "/13/typo3/ajax/shortcut/remove",
+    "shortcut_create": "/13/typo3/ajax/shortcut/create",
+    "systeminformation_render": "/13/typo3/ajax/system-information/render?skipSessionUpdate=1",
+    "modulemenu": "/13/typo3/ajax/module-menu",
+    "topbar": "/13/typo3/ajax/topbar",
+    "login": "/13/typo3/ajax/login",
+    "logout": "/13/typo3/ajax/logout",
+    "login_preflight": "/13/typo3/ajax/login/preflight",
+    "login_refresh": "/13/typo3/ajax/login/refresh",
+    "login_timedout": "/13/typo3/ajax/login/timedout?skipSessionUpdate=1",
+    "switch_user": "/13/typo3/ajax/switch/user",
+    "switch_user_exit": "/13/typo3/ajax/switch/user/exit",
+    "mfa": "/13/typo3/ajax/mfa",
+    "flashmessages_render": "/13/typo3/ajax/flashmessages/render",
+    "contextmenu": "/13/typo3/ajax/context-menu",
+    "contextmenu_clipboard": "/13/typo3/ajax/context-menu/clipboard",
+    "record_process": "/13/typo3/ajax/record/process",
+    "usersettings_process": "/13/typo3/ajax/usersettings/process",
+    "wizard_image_manipulation": "/13/typo3/ajax/wizard/image-manipulation",
+    "livesearch": "/13/typo3/ajax/livesearch/search",
+    "livesearch_form": "/13/typo3/ajax/livesearch/form",
+    "online_media_create": "/13/typo3/ajax/online-media/create",
+    "icons": "/13/typo3/ajax/icons",
+    "link_browser_encodetypolink": "/13/typo3/ajax/link-browser/encode-typolink",
+    "page_languages": "/13/typo3/ajax/records/localize/get-languages",
+    "records_localize_summary": "/13/typo3/ajax/records/localize/summary",
+    "records_localize": "/13/typo3/ajax/records/localize",
+    "show_columns": "/13/typo3/ajax/show/columns",
+    "show_columns_selector": "/13/typo3/ajax/show/columns/selector",
+    "web_list_clearpagecache": "/13/typo3/ajax/web/list/clearpagecache",
+    "record_download_settings": "/13/typo3/ajax/record/download/settings",
+    "password_generate": "/13/typo3/ajax/password/generate",
+    "security_csp_control": "/13/typo3/ajax/security/csp/control",
+    "sudo_mode_control": "/13/typo3/ajax/sudo-mode/verify",
+    "codeeditor_tsref": "/13/typo3/ajax/code-editor/tsref",
+    "codeeditor_codecompletion_loadtemplates": "/13/typo3/ajax/code-editor/codecompletion/load-templates",
+    "color_scheme_update": "/13/typo3/ajax/color-scheme/update"
+  },
+  "cssUrls": {
+    "backend": "/_t3/13/public/backend/Css/backend.css"
+  },
+  "cache": {
+    "iconCacheIdentifier": "d9676f8127eae5b02c64bdf998fa656830583f5f"
+  }
+}

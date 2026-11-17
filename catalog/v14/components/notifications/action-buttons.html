@@ -1,0 +1,107 @@
+<h2>
+  Action Buttons
+</h2>
+<p>
+  Notification can be enriched with action buttons to trigger two kinds of actions: immediate action and deferred actions.
+</p>
+<h3>
+  Immediate Action
+</h3>
+<p>
+  Immediate actions are executed directly when the action button is triggered. The notification will dismiss immediately. This action type is suitable for action that don't need any processing time, e.g. calling a backend module.
+</p>
+<h3>
+  Deferred Action
+</h3>
+<p>
+  Deferred actions are suitable for actions that need a period of time until they finish, e.g. AJAX calls. The notifications will close as soon the action has ended successfully. When invoked, the button will show a spinner icon to indicate some activity.
+</p>
+<div class="styleguide-example">
+  <div class="styleguide-example-content">
+    <button class="btn btn-default" data-action="trigger-notification" data-duration="5" data-include-actions="1" data-message="Lorem ipsum dolor sit amet, consetetur sadipscing elitr, sed diam nonumy eirmod tempor invidunt ut labore et dolore magna aliquyam erat, sed diam voluptua." data-severity="notice" data-title="Notification title">
+      Trigger notification with action buttons
+    </button>
+  </div>
+  <div class="styleguide-example-code">
+    <p>
+      Implementation via HTML:
+    </p>
+    <div class="example example--code">
+      <div class="styleguide-example-code-header">
+        <typo3-copy-to-clipboard class="btn btn-sm btn-default styleguide-example-code-copy" text="<button class=&quot;btn btn-default&quot; data-severity=&quot;notice&quot; data-action=&quot;trigger-notification&quot; data-title=&quot;Notification title&quot; data-message=&quot;Lorem ipsum dolor...&quot; data-duration=&quot;5&quot; data-include-actions=&quot;1&quot; > Trigger notification with action buttons </button>" title="Copy code to clipboard">
+          <span aria-hidden="true" class="t3js-icon icon icon-size-small icon-state-default icon-actions-clipboard" data-identifier="actions-clipboard">
+            <span class="icon-markup">
+              <svg class="icon-color">
+                <use xlink:href="/_t3/14/public/core/Icons/T3Icons/sprites/actions.svg#actions-clipboard">
+                </use>
+              </svg>
+            </span>
+          </span>
+          Copy
+        </typo3-copy-to-clipboard>
+      </div>
+      <typo3-t3editor-codemirror mode="{&quot;name&quot;:&quot;@codemirror/lang-html&quot;,&quot;exportName&quot;:&quot;html&quot;,&quot;flags&quot;:2,&quot;items&quot;:[{&quot;type&quot;:&quot;invoke&quot;,&quot;method&quot;:null,&quot;args&quot;:[]}]}" readonly="readonly">
+        <textarea rows="11" wrap="off">
+<button
+    class="btn btn-default"
+    data-severity="notice"
+    data-action="trigger-notification"
+    data-title="Notification title"
+    data-message="Lorem ipsum dolor..."
+    data-duration="5"
+    data-include-actions="1"
+>
+    Trigger notification with action buttons
+</button>
+        </textarea>
+      </typo3-t3editor-codemirror>
+    </div>
+    <p>
+      Implementation via script:
+    </p>
+    <div class="example example--code">
+      <div class="styleguide-example-code-header">
+        <typo3-copy-to-clipboard class="btn btn-sm btn-default styleguide-example-code-copy" text="<script type=&quot;module&quot;> import Notification from '@typo3/backend/notification.js'; Notification.notice( 'Notification title', 'Lorem ipsum dolor...', 5, [ { label: 'Immediate action', action: new ImmediateAction(function () { alert('Immediate action done'); }), }, { label: 'Deferred action', action: new DeferredAction(function () { return new Promise(resolve => setTimeout(() => { alert('Deferred action done after 3000 ms'); resolve(); }, 3000)); }), } ] ); </script>" title="Copy code to clipboard">
+          <span aria-hidden="true" class="t3js-icon icon icon-size-small icon-state-default icon-actions-clipboard" data-identifier="actions-clipboard">
+            <span class="icon-markup">
+              <svg class="icon-color">
+                <use xlink:href="/_t3/14/public/core/Icons/T3Icons/sprites/actions.svg#actions-clipboard">
+                </use>
+              </svg>
+            </span>
+          </span>
+          Copy
+        </typo3-copy-to-clipboard>
+      </div>
+      <typo3-t3editor-codemirror mode="{&quot;name&quot;:&quot;@codemirror/lang-javascript&quot;,&quot;exportName&quot;:&quot;javascript&quot;,&quot;flags&quot;:2,&quot;items&quot;:[{&quot;type&quot;:&quot;invoke&quot;,&quot;method&quot;:null,&quot;args&quot;:[]}]}" readonly="readonly">
+        <textarea rows="25" wrap="off">
+<script type="module">
+    import Notification from '@typo3/backend/notification.js';
+    Notification.notice(
+        'Notification title',
+        'Lorem ipsum dolor...',
+        5,
+        [
+            {
+                label: 'Immediate action',
+                action: new ImmediateAction(function () {
+                    alert('Immediate action done');
+                }),
+            },
+            {
+                label: 'Deferred action',
+                action: new DeferredAction(function () {
+                    return new Promise(resolve => setTimeout(() => {
+                        alert('Deferred action done after 3000 ms');
+                        resolve();
+                    }, 3000));
+                }),
+            }
+        ]
+    );
+</script>
+        </textarea>
+      </typo3-t3editor-codemirror>
+    </div>
+  </div>
+</div>

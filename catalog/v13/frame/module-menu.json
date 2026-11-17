@@ -1,0 +1,268 @@
+{
+  "web": {
+    "name": "web",
+    "aliases": [],
+    "component": "@typo3/backend/module/iframe",
+    "navigationComponentId": "@typo3/backend/tree/page-tree-element",
+    "parent": "",
+    "link": ""
+  },
+  "web_layout": {
+    "name": "web_layout",
+    "aliases": [],
+    "component": "@typo3/backend/module/iframe",
+    "navigationComponentId": "@typo3/backend/tree/page-tree-element",
+    "parent": "web",
+    "link": "/13/typo3/module/web/layout"
+  },
+  "web_FormFormbuilder": {
+    "name": "web_FormFormbuilder",
+    "aliases": [],
+    "component": "@typo3/backend/module/iframe",
+    "navigationComponentId": "",
+    "parent": "web",
+    "link": "/13/typo3/module/manage/forms"
+  },
+  "manage_search_index": {
+    "name": "manage_search_index",
+    "aliases": [
+      "web_IndexedSearchIsearch"
+    ],
+    "component": "@typo3/backend/module/iframe",
+    "navigationComponentId": "@typo3/backend/tree/page-tree-element",
+    "parent": "web",
+    "link": "/13/typo3/module/manage/search-index"
+  },
+  "web_list": {
+    "name": "web_list",
+    "aliases": [],
+    "component": "@typo3/backend/module/iframe",
+    "navigationComponentId": "@typo3/backend/tree/page-tree-element",
+    "parent": "web",
+    "link": "/13/typo3/module/web/list"
+  },
+  "web_tbpfixture": {
+    "name": "web_tbpfixture",
+    "aliases": [],
+    "component": "@typo3/backend/module/iframe",
+    "navigationComponentId": "",
+    "parent": "web",
+    "link": "/13/typo3/module/web/tbp-fixture"
+  },
+  "file": {
+    "name": "file",
+    "aliases": [],
+    "component": "@typo3/backend/module/iframe",
+    "navigationComponentId": "@typo3/backend/tree/file-storage-tree-container",
+    "parent": "",
+    "link": ""
+  },
+  "media_management": {
+    "name": "media_management",
+    "aliases": [
+      "file_FilelistList"
+    ],
+    "component": "@typo3/backend/module/iframe",
+    "navigationComponentId": "@typo3/backend/tree/file-storage-tree-container",
+    "parent": "file",
+    "link": "/13/typo3/module/file/list"
+  },
+  "site": {
+    "name": "site",
+    "aliases": [],
+    "component": "@typo3/backend/module/iframe",
+    "navigationComponentId": "",
+    "parent": "",
+    "link": ""
+  },
+  "site_configuration": {
+    "name": "site_configuration",
+    "aliases": [],
+    "component": "@typo3/backend/module/iframe",
+    "navigationComponentId": "",
+    "parent": "site",
+    "link": "/13/typo3/module/site/configuration"
+  },
+  "site_settings": {
+    "name": "site_settings",
+    "aliases": [],
+    "component": "@typo3/backend/module/iframe",
+    "navigationComponentId": "",
+    "parent": "site",
+    "link": "/13/typo3/module/site/settings"
+  },
+  "pagetsconfig": {
+    "name": "pagetsconfig",
+    "aliases": [],
+    "component": "@typo3/backend/module/iframe",
+    "navigationComponentId": "@typo3/backend/tree/page-tree-element",
+    "parent": "site",
+    "link": "/13/typo3/module/pagetsconfig"
+  },
+  "pagetsconfig_pages": {
+    "name": "pagetsconfig_pages",
+    "aliases": [],
+    "component": "@typo3/backend/module/iframe",
+    "navigationComponentId": "@typo3/backend/tree/page-tree-element",
+    "parent": "pagetsconfig",
+    "link": "/13/typo3/module/pagetsconfig/records"
+  },
+  "pagetsconfig_active": {
+    "name": "pagetsconfig_active",
+    "aliases": [],
+    "component": "@typo3/backend/module/iframe",
+    "navigationComponentId": "@typo3/backend/tree/page-tree-element",
+    "parent": "pagetsconfig",
+    "link": "/13/typo3/module/pagetsconfig/active"
+  },
+  "pagetsconfig_includes": {
+    "name": "pagetsconfig_includes",
+    "aliases": [],
+    "component": "@typo3/backend/module/iframe",
+    "navigationComponentId": "@typo3/backend/tree/page-tree-element",
+    "parent": "pagetsconfig",
+    "link": "/13/typo3/module/pagetsconfig/includes"
+  },
+  "user": {
+    "name": "user",
+    "aliases": [],
+    "component": "@typo3/backend/module/iframe",
+    "navigationComponentId": "",
+    "parent": "",
+    "link": ""
+  },
+  "tools": {
+    "name": "tools",
+    "aliases": [],
+    "component": "@typo3/backend/module/iframe",
+    "navigationComponentId": "",
+    "parent": "",
+    "link": ""
+  },
+  "tools_toolsmaintenance": {
+    "name": "tools_toolsmaintenance",
+    "aliases": [],
+    "component": "@typo3/backend/module/iframe",
+    "navigationComponentId": "",
+    "parent": "tools",
+    "link": "/13/typo3/module/tools/maintenance"
+  },
+  "tools_toolssettings": {
+    "name": "tools_toolssettings",
+    "aliases": [],
+    "component": "@typo3/backend/module/iframe",
+    "navigationComponentId": "",
+    "parent": "tools",
+    "link": "/13/typo3/module/tools/settings"
+  },
+  "tools_toolsupgrade": {
+    "name": "tools_toolsupgrade",
+    "aliases": [],
+    "component": "@typo3/backend/module/iframe",
+    "navigationComponentId": "",
+    "parent": "tools",
+    "link": "/13/typo3/module/tools/upgrade"
+  },
+  "tools_toolsenvironment": {
+    "name": "tools_toolsenvironment",
+    "aliases": [],
+    "component": "@typo3/backend/module/iframe",
+    "navigationComponentId": "",
+    "parent": "tools",
+    "link": "/13/typo3/module/tools/environment"
+  },
+  "tools_csp": {
+    "name": "tools_csp",
+    "aliases": [],
+    "component": "@typo3/backend/module/iframe",
+    "navigationComponentId": "",
+    "parent": "tools",
+    "link": "/13/typo3/module/tools/csp"
+  },
+  "extensionmanager": {
+    "name": "extensionmanager",
+    "aliases": [
+      "tools_ExtensionmanagerExtensionmanager"
+    ],
+    "component": "@typo3/backend/module/iframe",
+    "navigationComponentId": "",
+    "parent": "tools",
+    "link": "/13/typo3/module/tools/extensionmanager"
+  },
+  "system": {
+    "name": "system",
+    "aliases": [],
+    "component": "@typo3/backend/module/iframe",
+    "navigationComponentId": "",
+    "parent": "",
+    "link": ""
+  },
+  "system_dbint": {
+    "name": "system_dbint",
+    "aliases": [],
+    "component": "@typo3/backend/module/iframe",
+    "navigationComponentId": "",
+    "parent": "system",
+    "link": "/13/typo3/module/system/dbint"
+  },
+  "system_config": {
+    "name": "system_config",
+    "aliases": [],
+    "component": "@typo3/backend/module/iframe",
+    "navigationComponentId": "",
+    "parent": "system",
+    "link": "/13/typo3/module/system/config"
+  },
+  "styleguide": {
+    "name": "styleguide",
+    "aliases": [
+      "help_styleguide"
+    ],
+    "component": "@typo3/backend/module/iframe",
+    "navigationComponentId": "",
+    "parent": "system",
+    "link": "/13/typo3/module/system/styleguide"
+  },
+  "styleguide_components": {
+    "name": "styleguide_components",
+    "aliases": [],
+    "component": "@typo3/backend/module/iframe",
+    "navigationComponentId": "",
+    "parent": "styleguide",
+    "link": "/13/typo3/module/system/styleguide/components"
+  },
+  "styleguide_styles": {
+    "name": "styleguide_styles",
+    "aliases": [],
+    "component": "@typo3/backend/module/iframe",
+    "navigationComponentId": "",
+    "parent": "styleguide",
+    "link": "/13/typo3/module/system/styleguide/styles"
+  },
+  "styleguide_pagetrees": {
+    "name": "styleguide_pagetrees",
+    "aliases": [],
+    "component": "@typo3/backend/module/iframe",
+    "navigationComponentId": "",
+    "parent": "styleguide",
+    "link": "/13/typo3/module/system/styleguide/manage-page-trees"
+  },
+  "help": {
+    "name": "help",
+    "aliases": [],
+    "component": "@typo3/backend/module/iframe",
+    "navigationComponentId": "",
+    "parent": "",
+    "link": ""
+  },
+  "about": {
+    "name": "about",
+    "aliases": [
+      "help_AboutAbout"
+    ],
+    "component": "@typo3/backend/module/iframe",
+    "navigationComponentId": "",
+    "parent": "help",
+    "link": "/13/typo3/module/help/about"
+  }
+}

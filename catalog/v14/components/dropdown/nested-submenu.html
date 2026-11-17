@@ -1,0 +1,136 @@
+<h2>
+  Nested Submenu
+</h2>
+<div class="styleguide-example">
+  <div class="styleguide-example-content">
+    <div class="example example--checkered" id="codeuniqid0001-example">
+      <div style="display: flex; gap: .5rem; align-items: center;">
+        <div class="dropdown">
+          <button class="btn btn-default dropdown-toggle" popovertarget="nested-menu-1">
+            Dropdown with submenu
+          </button>
+          <ul class="dropdown-menu" id="nested-menu-1" popover>
+            <li>
+              <a class="dropdown-item" href="#">
+                Action
+              </a>
+            </li>
+            <li>
+              <button class="dropdown-item dropdown-toggle" popovertarget="nested-submenu-1" type="button">
+                Submenu
+              </button>
+              <ul class="dropdown-menu" id="nested-submenu-1" popover>
+                <li>
+                  <a class="dropdown-item" href="#">
+                    Sub action 1
+                  </a>
+                </li>
+                <li>
+                  <a class="dropdown-item" href="#">
+                    Sub action 2
+                  </a>
+                </li>
+                <li>
+                  <a class="dropdown-item" href="#">
+                    Sub action 3
+                  </a>
+                </li>
+              </ul>
+            </li>
+            <li>
+              <a class="dropdown-item" href="#">
+                Another action
+              </a>
+            </li>
+          </ul>
+        </div>
+        <div class="dropdown">
+          <button class="btn btn-default dropdown-toggle" popovertarget="nested-menu-2">
+            Multi-level
+          </button>
+          <ul class="dropdown-menu" id="nested-menu-2" popover>
+            <li>
+              <a class="dropdown-item" href="#">
+                Action
+              </a>
+            </li>
+            <li>
+              <button class="dropdown-item dropdown-toggle" popovertarget="nested-submenu-2" type="button">
+                Level 2
+              </button>
+              <ul class="dropdown-menu" id="nested-submenu-2" popover>
+                <li>
+                  <a class="dropdown-item" href="#">
+                    Sub action
+                  </a>
+                </li>
+                <li>
+                  <button class="dropdown-item dropdown-toggle" popovertarget="nested-submenu-3" type="button">
+                    Level 3
+                  </button>
+                  <ul class="dropdown-menu" id="nested-submenu-3" popover>
+                    <li>
+                      <a class="dropdown-item" href="#">
+                        Deep action 1
+                      </a>
+                    </li>
+                    <li>
+                      <a class="dropdown-item" href="#">
+                        Deep action 2
+                      </a>
+                    </li>
+                  </ul>
+                </li>
+              </ul>
+            </li>
+            <li>
+              <a class="dropdown-item" href="#">
+                Another action
+              </a>
+            </li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="styleguide-example-code">
+    <div class="example example--code">
+      <div class="styleguide-example-code-header">
+        <typo3-copy-to-clipboard class="btn btn-sm btn-default styleguide-example-code-copy" text="<div class=&quot;dropdown&quot;> <button class=&quot;btn btn-default dropdown-toggle&quot; popovertarget=&quot;demo&quot;> Dropdown with submenu </button> <ul id=&quot;demo&quot; class=&quot;dropdown-menu&quot; popover> <li><a class=&quot;dropdown-item&quot; href=&quot;#&quot;>Action</a></li> <li> <button class=&quot;dropdown-item dropdown-toggle&quot; type=&quot;button&quot; popovertarget=&quot;demo-sub&quot;> Submenu </button> <ul id=&quot;demo-sub&quot; class=&quot;dropdown-menu&quot; popover> <li><a class=&quot;dropdown-item&quot; href=&quot;#&quot;>Sub action 1</a></li> <li><a class=&quot;dropdown-item&quot; href=&quot;#&quot;>Sub action 2</a></li> <li><a class=&quot;dropdown-item&quot; href=&quot;#&quot;>Sub action 3</a></li> </ul> </li> <li><a class=&quot;dropdown-item&quot; href=&quot;#&quot;>Another action</a></li> </ul> </div>" title="Copy code to clipboard">
+          <span aria-hidden="true" class="t3js-icon icon icon-size-small icon-state-default icon-actions-clipboard" data-identifier="actions-clipboard">
+            <span class="icon-markup">
+              <svg class="icon-color">
+                <use xlink:href="/_t3/14/public/core/Icons/T3Icons/sprites/actions.svg#actions-clipboard">
+                </use>
+              </svg>
+            </span>
+          </span>
+          Copy
+        </typo3-copy-to-clipboard>
+      </div>
+      <typo3-t3editor-codemirror mode="{&quot;name&quot;:&quot;@codemirror/lang-html&quot;,&quot;exportName&quot;:&quot;html&quot;,&quot;flags&quot;:2,&quot;items&quot;:[{&quot;type&quot;:&quot;invoke&quot;,&quot;method&quot;:null,&quot;args&quot;:[]}]}" readonly="readonly">
+        <textarea rows="19" wrap="off">
+<div class="dropdown">
+    <button class="btn btn-default dropdown-toggle" popovertarget="demo">
+        Dropdown with submenu
+    </button>
+    <ul id="demo" class="dropdown-menu" popover>
+        <li><a class="dropdown-item" href="#">Action</a></li>
+        <li>
+            <button class="dropdown-item dropdown-toggle" type="button" popovertarget="demo-sub">
+                Submenu
+            </button>
+            <ul id="demo-sub" class="dropdown-menu" popover>
+                <li><a class="dropdown-item" href="#">Sub action 1</a></li>
+                <li><a class="dropdown-item" href="#">Sub action 2</a></li>
+                <li><a class="dropdown-item" href="#">Sub action 3</a></li>
+            </ul>
+        </li>
+        <li><a class="dropdown-item" href="#">Another action</a></li>
+    </ul>
+</div>
+        </textarea>
+      </typo3-t3editor-codemirror>
+    </div>
+  </div>
+</div>

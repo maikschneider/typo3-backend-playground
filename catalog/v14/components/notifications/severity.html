@@ -1,0 +1,96 @@
+<h2>
+  Severity
+</h2>
+<p>
+  All notifications disappear after 5 seconds by default, except for the error message, which will remain stuck unless reconfigured.
+</p>
+<div class="styleguide-example">
+  <div class="styleguide-example-content">
+    <div class="example-container">
+      <div class="example-item">
+        <button class="btn btn-notice" data-action="trigger-notification" data-duration="5" data-include-actions="0" data-message="Lorem ipsum dolor sit amet, consetetur sadipscing elitr, sed diam nonumy eirmod tempor invidunt ut labore et dolore magna aliquyam erat, sed diam voluptua." data-severity="notice" data-title="notice">
+          Trigger notice notification
+        </button>
+      </div>
+      <div class="example-item">
+        <button class="btn btn-info" data-action="trigger-notification" data-duration="5" data-include-actions="0" data-message="Lorem ipsum dolor sit amet, consetetur sadipscing elitr, sed diam nonumy eirmod tempor invidunt ut labore et dolore magna aliquyam erat, sed diam voluptua." data-severity="info" data-title="info">
+          Trigger info notification
+        </button>
+      </div>
+      <div class="example-item">
+        <button class="btn btn-success" data-action="trigger-notification" data-duration="5" data-include-actions="0" data-message="Lorem ipsum dolor sit amet, consetetur sadipscing elitr, sed diam nonumy eirmod tempor invidunt ut labore et dolore magna aliquyam erat, sed diam voluptua." data-severity="success" data-title="success">
+          Trigger success notification
+        </button>
+      </div>
+      <div class="example-item">
+        <button class="btn btn-warning" data-action="trigger-notification" data-duration="5" data-include-actions="0" data-message="Lorem ipsum dolor sit amet, consetetur sadipscing elitr, sed diam nonumy eirmod tempor invidunt ut labore et dolore magna aliquyam erat, sed diam voluptua." data-severity="warning" data-title="warning">
+          Trigger warning notification
+        </button>
+      </div>
+      <div class="example-item">
+        <button class="btn btn-danger" data-action="trigger-notification" data-duration="5" data-include-actions="0" data-message="Lorem ipsum dolor sit amet, consetetur sadipscing elitr, sed diam nonumy eirmod tempor invidunt ut labore et dolore magna aliquyam erat, sed diam voluptua." data-severity="error" data-title="error">
+          Trigger error notification
+        </button>
+      </div>
+    </div>
+  </div>
+  <div class="styleguide-example-code">
+    <p>
+      Implementation via HTML:
+    </p>
+    <div class="example example--code">
+      <div class="styleguide-example-code-header">
+        <typo3-copy-to-clipboard class="btn btn-sm btn-default styleguide-example-code-copy" text="data-severity=&quot;notice&quot; data-severity=&quot;info&quot; data-severity=&quot;success&quot; data-severity=&quot;warning&quot; data-severity=&quot;error&quot;" title="Copy code to clipboard">
+          <span aria-hidden="true" class="t3js-icon icon icon-size-small icon-state-default icon-actions-clipboard" data-identifier="actions-clipboard">
+            <span class="icon-markup">
+              <svg class="icon-color">
+                <use xlink:href="/_t3/14/public/core/Icons/T3Icons/sprites/actions.svg#actions-clipboard">
+                </use>
+              </svg>
+            </span>
+          </span>
+          Copy
+        </typo3-copy-to-clipboard>
+      </div>
+      <typo3-t3editor-codemirror mode="{&quot;name&quot;:&quot;@codemirror/lang-html&quot;,&quot;exportName&quot;:&quot;html&quot;,&quot;flags&quot;:2,&quot;items&quot;:[{&quot;type&quot;:&quot;invoke&quot;,&quot;method&quot;:null,&quot;args&quot;:[]}]}" readonly="readonly">
+        <textarea rows="5" wrap="off">
+data-severity="notice"
+data-severity="info"
+data-severity="success"
+data-severity="warning"
+data-severity="error"
+        </textarea>
+      </typo3-t3editor-codemirror>
+    </div>
+    <p>
+      Implementation via script:
+    </p>
+    <div class="example example--code">
+      <div class="styleguide-example-code-header">
+        <typo3-copy-to-clipboard class="btn btn-sm btn-default styleguide-example-code-copy" text="<script type=&quot;module&quot;> import Notification from '@typo3/backend/notification.js'; Notification.notice(...);&quot; Notification.info(...);&quot; Notification.success(...);&quot; Notification.warning(...);&quot; Notification.error(...);&quot; </script>" title="Copy code to clipboard">
+          <span aria-hidden="true" class="t3js-icon icon icon-size-small icon-state-default icon-actions-clipboard" data-identifier="actions-clipboard">
+            <span class="icon-markup">
+              <svg class="icon-color">
+                <use xlink:href="/_t3/14/public/core/Icons/T3Icons/sprites/actions.svg#actions-clipboard">
+                </use>
+              </svg>
+            </span>
+          </span>
+          Copy
+        </typo3-copy-to-clipboard>
+      </div>
+      <typo3-t3editor-codemirror mode="{&quot;name&quot;:&quot;@codemirror/lang-javascript&quot;,&quot;exportName&quot;:&quot;javascript&quot;,&quot;flags&quot;:2,&quot;items&quot;:[{&quot;type&quot;:&quot;invoke&quot;,&quot;method&quot;:null,&quot;args&quot;:[]}]}" readonly="readonly">
+        <textarea rows="8" wrap="off">
+<script type="module">
+    import Notification from '@typo3/backend/notification.js';
+    Notification.notice(...);"
+    Notification.info(...);"
+    Notification.success(...);"
+    Notification.warning(...);"
+    Notification.error(...);"
+</script>
+        </textarea>
+      </typo3-t3editor-codemirror>
+    </div>
+  </div>
+</div>

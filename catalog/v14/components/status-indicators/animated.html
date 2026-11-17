@@ -1,0 +1,226 @@
+<h2>
+  Animated
+</h2>
+<p>
+  Motion adds an activity state on top of the colour. Each animation composes with any state colour; all are shown below so they can be verified in every state.
+</p>
+<h3>
+  Live
+</h3>
+<p>
+  Signals that an element is active or live. A halo gently breathes in and out around the dot. Apply it with the live attribute.
+</p>
+<div class="styleguide-example">
+  <div class="styleguide-example-content">
+    <div class="example t3js-styleguide-example" data-color-scheme="auto" id="codeuniqid0001-example">
+      <typo3-styleguide-theme-switcher activetheme="auto" example="#codeuniqid0001-example">
+      </typo3-styleguide-theme-switcher>
+      <div class="indicators-grid">
+        <div class="indicators-grid-item">
+          <span class="indicators-grid-figure">
+            <typo3-backend-status-indicator label="primary" live state="primary">
+            </typo3-backend-status-indicator>
+          </span>
+          <small aria-hidden="true">
+            primary
+          </small>
+        </div>
+        <div class="indicators-grid-item">
+          <span class="indicators-grid-figure">
+            <typo3-backend-status-indicator label="secondary" live state="secondary">
+            </typo3-backend-status-indicator>
+          </span>
+          <small aria-hidden="true">
+            secondary
+          </small>
+        </div>
+        <div class="indicators-grid-item">
+          <span class="indicators-grid-figure">
+            <typo3-backend-status-indicator label="success" live state="success">
+            </typo3-backend-status-indicator>
+          </span>
+          <small aria-hidden="true">
+            success
+          </small>
+        </div>
+        <div class="indicators-grid-item">
+          <span class="indicators-grid-figure">
+            <typo3-backend-status-indicator label="info" live state="info">
+            </typo3-backend-status-indicator>
+          </span>
+          <small aria-hidden="true">
+            info
+          </small>
+        </div>
+        <div class="indicators-grid-item">
+          <span class="indicators-grid-figure">
+            <typo3-backend-status-indicator label="warning" live state="warning">
+            </typo3-backend-status-indicator>
+          </span>
+          <small aria-hidden="true">
+            warning
+          </small>
+        </div>
+        <div class="indicators-grid-item">
+          <span class="indicators-grid-figure">
+            <typo3-backend-status-indicator label="danger" live state="danger">
+            </typo3-backend-status-indicator>
+          </span>
+          <small aria-hidden="true">
+            danger
+          </small>
+        </div>
+        <div class="indicators-grid-item">
+          <span class="indicators-grid-figure">
+            <typo3-backend-status-indicator label="notice" live state="notice">
+            </typo3-backend-status-indicator>
+          </span>
+          <small aria-hidden="true">
+            notice
+          </small>
+        </div>
+        <div class="indicators-grid-item">
+          <span class="indicators-grid-figure">
+            <typo3-backend-status-indicator label="default" live state="default">
+            </typo3-backend-status-indicator>
+          </span>
+          <small aria-hidden="true">
+            default
+          </small>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="styleguide-example-code">
+    <div class="example example--code">
+      <div class="styleguide-example-code-header">
+        <typo3-copy-to-clipboard class="btn btn-sm btn-default styleguide-example-code-copy" text="<typo3-backend-status-indicator state=&quot;success&quot; live label=&quot;Live&quot;></typo3-backend-status-indicator>" title="Copy code to clipboard">
+          <span aria-hidden="true" class="t3js-icon icon icon-size-small icon-state-default icon-actions-clipboard" data-identifier="actions-clipboard">
+            <span class="icon-markup">
+              <svg class="icon-color">
+                <use xlink:href="/_t3/14/public/core/Icons/T3Icons/sprites/actions.svg#actions-clipboard">
+                </use>
+              </svg>
+            </span>
+          </span>
+          Copy
+        </typo3-copy-to-clipboard>
+      </div>
+      <typo3-t3editor-codemirror mode="{&quot;name&quot;:&quot;@codemirror/lang-html&quot;,&quot;exportName&quot;:&quot;html&quot;,&quot;flags&quot;:2,&quot;items&quot;:[{&quot;type&quot;:&quot;invoke&quot;,&quot;method&quot;:null,&quot;args&quot;:[]}]}" readonly="readonly">
+        <textarea rows="1" wrap="off">
+<typo3-backend-status-indicator state="success" live label="Live"></typo3-backend-status-indicator>
+        </textarea>
+      </typo3-t3editor-codemirror>
+    </div>
+  </div>
+</div>
+<h3>
+  Loading
+</h3>
+<p>
+  Signals that an operation is in progress. A fading trail rotates around the dot like a spinner. Apply it with the loading attribute.
+</p>
+<div class="styleguide-example">
+  <div class="styleguide-example-content">
+    <div class="example t3js-styleguide-example" data-color-scheme="auto" id="codeuniqid0002-example">
+      <typo3-styleguide-theme-switcher activetheme="auto" example="#codeuniqid0002-example">
+      </typo3-styleguide-theme-switcher>
+      <div class="indicators-grid">
+        <div class="indicators-grid-item">
+          <span class="indicators-grid-figure">
+            <typo3-backend-status-indicator label="primary" loading state="primary">
+            </typo3-backend-status-indicator>
+          </span>
+          <small aria-hidden="true">
+            primary
+          </small>
+        </div>
+        <div class="indicators-grid-item">
+          <span class="indicators-grid-figure">
+            <typo3-backend-status-indicator label="secondary" loading state="secondary">
+            </typo3-backend-status-indicator>
+          </span>
+          <small aria-hidden="true">
+            secondary
+          </small>
+        </div>
+        <div class="indicators-grid-item">
+          <span class="indicators-grid-figure">
+            <typo3-backend-status-indicator label="success" loading state="success">
+            </typo3-backend-status-indicator>
+          </span>
+          <small aria-hidden="true">
+            success
+          </small>
+        </div>
+        <div class="indicators-grid-item">
+          <span class="indicators-grid-figure">
+            <typo3-backend-status-indicator label="info" loading state="info">
+            </typo3-backend-status-indicator>
+          </span>
+          <small aria-hidden="true">
+            info
+          </small>
+        </div>
+        <div class="indicators-grid-item">
+          <span class="indicators-grid-figure">
+            <typo3-backend-status-indicator label="warning" loading state="warning">
+            </typo3-backend-status-indicator>
+          </span>
+          <small aria-hidden="true">
+            warning
+          </small>
+        </div>
+        <div class="indicators-grid-item">
+          <span class="indicators-grid-figure">
+            <typo3-backend-status-indicator label="danger" loading state="danger">
+            </typo3-backend-status-indicator>
+          </span>
+          <small aria-hidden="true">
+            danger
+          </small>
+        </div>
+        <div class="indicators-grid-item">
+          <span class="indicators-grid-figure">
+            <typo3-backend-status-indicator label="notice" loading state="notice">
+            </typo3-backend-status-indicator>
+          </span>
+          <small aria-hidden="true">
+            notice
+          </small>
+        </div>
+        <div class="indicators-grid-item">
+          <span class="indicators-grid-figure">
+            <typo3-backend-status-indicator label="default" loading state="default">
+            </typo3-backend-status-indicator>
+          </span>
+          <small aria-hidden="true">
+            default
+          </small>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="styleguide-example-code">
+    <div class="example example--code">
+      <div class="styleguide-example-code-header">
+        <typo3-copy-to-clipboard class="btn btn-sm btn-default styleguide-example-code-copy" text="<typo3-backend-status-indicator state=&quot;info&quot; loading label=&quot;Loading&quot;></typo3-backend-status-indicator>" title="Copy code to clipboard">
+          <span aria-hidden="true" class="t3js-icon icon icon-size-small icon-state-default icon-actions-clipboard" data-identifier="actions-clipboard">
+            <span class="icon-markup">
+              <svg class="icon-color">
+                <use xlink:href="/_t3/14/public/core/Icons/T3Icons/sprites/actions.svg#actions-clipboard">
+                </use>
+              </svg>
+            </span>
+          </span>
+          Copy
+        </typo3-copy-to-clipboard>
+      </div>
+      <typo3-t3editor-codemirror mode="{&quot;name&quot;:&quot;@codemirror/lang-html&quot;,&quot;exportName&quot;:&quot;html&quot;,&quot;flags&quot;:2,&quot;items&quot;:[{&quot;type&quot;:&quot;invoke&quot;,&quot;method&quot;:null,&quot;args&quot;:[]}]}" readonly="readonly">
+        <textarea rows="1" wrap="off">
+<typo3-backend-status-indicator state="info" loading label="Loading"></typo3-backend-status-indicator>
+        </textarea>
+      </typo3-t3editor-codemirror>
+    </div>
+  </div>
+</div>

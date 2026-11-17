@@ -1,0 +1,60 @@
+<h2>
+  Custom icon
+</h2>
+<p>
+  It is also possible to use a custom icon. Just pass the icon identifier as
+  <code>
+    iconName
+  </code>
+  to the view helper. The identifier must be registered in your TYPO3 installation.
+</p>
+<div class="styleguide-example">
+  <div class="styleguide-example-content">
+    <div class="example example--checkered" id="codeuniqid0001-example">
+      <div class="callout callout-notice">
+        <div class="callout-icon">
+          <span class="icon-emphasized">
+            <span aria-hidden="true" class="t3js-icon icon icon-size-small icon-state-default icon-actions-brand-typo3" data-identifier="actions-brand-typo3">
+              <span class="icon-markup">
+                <svg class="icon-color">
+                  <use xlink:href="/_t3/14/public/core/Icons/T3Icons/sprites/actions.svg#actions-brand-typo3">
+                  </use>
+                </svg>
+              </span>
+            </span>
+          </span>
+        </div>
+        <div class="callout-content">
+          <div class="callout-title">
+            Title
+          </div>
+          <div class="callout-body">
+            Lorem ipsum dolor sit amet, consetetur sadipscing elitr, sed diam nonumy eirmod tempor invidunt ut labore et dolore magna aliquyam erat, sed diam voluptua.
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="styleguide-example-code">
+    <div class="example example--code">
+      <div class="styleguide-example-code-header">
+        <typo3-copy-to-clipboard class="btn btn-sm btn-default styleguide-example-code-copy" text="<f:be.infobox title=&quot;Title&quot; iconName=&quot;actions-brand-typo3&quot;>Lorem ipsum dolor...</f:be.infobox>" title="Copy code to clipboard">
+          <span aria-hidden="true" class="t3js-icon icon icon-size-small icon-state-default icon-actions-clipboard" data-identifier="actions-clipboard">
+            <span class="icon-markup">
+              <svg class="icon-color">
+                <use xlink:href="/_t3/14/public/core/Icons/T3Icons/sprites/actions.svg#actions-clipboard">
+                </use>
+              </svg>
+            </span>
+          </span>
+          Copy
+        </typo3-copy-to-clipboard>
+      </div>
+      <typo3-t3editor-codemirror mode="{&quot;name&quot;:&quot;@codemirror/lang-html&quot;,&quot;exportName&quot;:&quot;html&quot;,&quot;flags&quot;:2,&quot;items&quot;:[{&quot;type&quot;:&quot;invoke&quot;,&quot;method&quot;:null,&quot;args&quot;:[]}]}" readonly="readonly">
+        <textarea rows="1" wrap="off">
+<f:be.infobox title="Title" iconName="actions-brand-typo3">Lorem ipsum dolor...</f:be.infobox>
+        </textarea>
+      </typo3-t3editor-codemirror>
+    </div>
+  </div>
+</div>

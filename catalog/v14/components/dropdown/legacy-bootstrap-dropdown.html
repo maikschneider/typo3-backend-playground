@@ -1,0 +1,75 @@
+<h2>
+  Legacy Bootstrap Dropdown
+</h2>
+<p>
+  For legacy support, Bootstrap dropdowns using
+  <code>
+    data-bs-toggle="dropdown"
+  </code>
+  are still available. New implementations should use the Popover API with
+  <code>
+    popovertarget
+  </code>
+  instead.
+</p>
+<div class="styleguide-example">
+  <div class="styleguide-example-content">
+    <div class="example example--checkered" id="codeuniqid0001-example">
+      <div class="dropdown">
+        <button class="btn btn-default dropdown-toggle" data-bs-toggle="dropdown" type="button">
+          Legacy Dropdown
+        </button>
+        <ul class="dropdown-menu">
+          <li>
+            <a class="dropdown-item" href="#">
+              Action
+            </a>
+          </li>
+          <li>
+            <a class="dropdown-item" href="#">
+              Another action
+            </a>
+          </li>
+          <li>
+            <hr class="dropdown-divider">
+          </li>
+          <li>
+            <a class="dropdown-item" href="#">
+              Something else here
+            </a>
+          </li>
+        </ul>
+      </div>
+    </div>
+  </div>
+  <div class="styleguide-example-code">
+    <div class="example example--code">
+      <div class="styleguide-example-code-header">
+        <typo3-copy-to-clipboard class="btn btn-sm btn-default styleguide-example-code-copy" text="<div class=&quot;dropdown&quot;> <button class=&quot;btn btn-default dropdown-toggle&quot; type=&quot;button&quot; data-bs-toggle=&quot;dropdown&quot;> Legacy Dropdown </button> <ul class=&quot;dropdown-menu&quot;> <li><a class=&quot;dropdown-item&quot; href=&quot;#&quot;>Action</a></li> <li><a class=&quot;dropdown-item&quot; href=&quot;#&quot;>Another action</a></li> </ul> </div>" title="Copy code to clipboard">
+          <span aria-hidden="true" class="t3js-icon icon icon-size-small icon-state-default icon-actions-clipboard" data-identifier="actions-clipboard">
+            <span class="icon-markup">
+              <svg class="icon-color">
+                <use xlink:href="/_t3/14/public/core/Icons/T3Icons/sprites/actions.svg#actions-clipboard">
+                </use>
+              </svg>
+            </span>
+          </span>
+          Copy
+        </typo3-copy-to-clipboard>
+      </div>
+      <typo3-t3editor-codemirror mode="{&quot;name&quot;:&quot;@codemirror/lang-html&quot;,&quot;exportName&quot;:&quot;html&quot;,&quot;flags&quot;:2,&quot;items&quot;:[{&quot;type&quot;:&quot;invoke&quot;,&quot;method&quot;:null,&quot;args&quot;:[]}]}" readonly="readonly">
+        <textarea rows="9" wrap="off">
+<div class="dropdown">
+    <button class="btn btn-default dropdown-toggle" type="button" data-bs-toggle="dropdown">
+        Legacy Dropdown
+    </button>
+    <ul class="dropdown-menu">
+        <li><a class="dropdown-item" href="#">Action</a></li>
+        <li><a class="dropdown-item" href="#">Another action</a></li>
+    </ul>
+</div>
+        </textarea>
+      </typo3-t3editor-codemirror>
+    </div>
+  </div>
+</div>

@@ -1,0 +1,422 @@
+<h2>
+  Frontend Styleguide
+</h2>
+<h3>
+  Form fields in cards
+</h3>
+<p>
+  It is also possible to display forms and form fields in cards. This is done, for example, in the "Upload Extension" section of the
+  <a href="/14/typo3/module/extensions">
+    "Extensions" module
+  </a>
+  , in the "Feature Toggles" overlay in the
+  <a href="/14/typo3/module/system/settings">
+    "Settings" module
+  </a>
+  and in the "Raw search" submodule of the
+  <a href="/14/typo3/module/system/database/raw">
+    "Database" module
+  </a>
+  .
+</p>
+<div class="styleguide-example">
+  <div class="styleguide-example-content">
+    <div class="example example--checkered" id="codeuniqid0001-example">
+      <form>
+        <div class="card-container">
+          <div class="card card-size-large">
+            <div class="card-header">
+              <h4>
+                Headline
+              </h4>
+            </div>
+            <div class="card-body">
+              <div class="form-check form-switch">
+                <input checked="checked" class="form-check-input" id="formFieldId" name type="checkbox" value="1">
+                <label class="form-check-label" for="formFieldId">
+                  Lorem ipsum dolor sit amet, consetetur sadipscing elitr, sed diam nonumy eirmod tempor invidunt ut labore et dolore magna aliquyam erat, sed diam voluptua.
+                  <br>
+                  <strong>
+                    Default setting: Disabled
+                  </strong>
+                </label>
+              </div>
+            </div>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+<h3>
+  Rows in cards
+</h3>
+<p>
+  On top of the element information overlay, rows are included within the card component.
+</p>
+<div class="styleguide-example">
+  <div class="styleguide-example-content">
+    <div class="example example--checkered" id="codeuniqid0002-example">
+      <div class="card-container">
+        <div class="card card-size-medium">
+          <div class="card-header">
+            <div class="card-icon">
+              <span aria-hidden="true" class="t3js-icon icon icon-size-small icon-state-default icon-module-styleguide" data-identifier="module-styleguide">
+                <span class="icon-markup">
+                  <svg class="icon-color">
+                    <use xlink:href="/_t3/14/public/core/Icons/T3Icons/sprites/module.svg#module-styleguide">
+                    </use>
+                  </svg>
+                </span>
+              </span>
+            </div>
+            <div class="card-header-body">
+              <h3 class="card-title">
+                Menu sitemap pages
+                <code>
+                  [70]
+                </code>
+              </h3>
+              <span class="card-subtitle">
+                Page Content
+              </span>
+            </div>
+          </div>
+          <div class="card-body">
+            <div class="row">
+              <div class="col-md-6">
+                <strong>
+                  Created At
+                </strong>
+                <br>
+                01-01-70 00:00
+              </div>
+              <div class="col-md-6">
+                <strong>
+                  Last Modified
+                </strong>
+                <br>
+                01-01-70 00:00
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+<h3>
+  Lists in cards
+</h3>
+<div class="styleguide-example">
+  <div class="styleguide-example-content">
+    <div class="example example--checkered" id="codeuniqid0003-example">
+      <div class="card-container">
+        <div class="card card-size-small">
+          <div class="card-header">
+            <div class="card-header-body">
+              <h2 class="card-title">
+                Headline
+              </h2>
+              <span class="card-subtitle">
+                Subtitle
+              </span>
+            </div>
+          </div>
+          <ul class="list-group list-group-flush">
+            <li class="list-group-item">
+              List item 1
+            </li>
+            <li class="list-group-item">
+              List item 2
+            </li>
+            <li class="list-group-item">
+              List item 3
+            </li>
+            <li class="list-group-item">
+              List item 4
+            </li>
+          </ul>
+          <div class="card-footer">
+            <a class="btn btn-default" href="#">
+              Link title
+            </a>
+          </div>
+        </div>
+        <div class="card card-size-small">
+          <div class="card-header">
+            <div class="card-header-body">
+              <h2 class="card-title">
+                Headline
+              </h2>
+            </div>
+          </div>
+          <ul class="list-group list-group-flush">
+            <li class="list-group-item">
+              List item 1
+            </li>
+            <li class="list-group-item">
+              List item 2
+            </li>
+          </ul>
+          <div class="card-footer">
+            <a class="btn btn-default" href="#">
+              Link title
+            </a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+<h3>
+  "Extension Manager" module
+</h3>
+<p>
+  In the extension manager it is possible to get pre-configured distributions. For this view, the cards have been enhanced with an image and some badges.
+</p>
+<div class="styleguide-example">
+  <div class="styleguide-example-content">
+    <div class="example t3js-styleguide-example" data-color-scheme="auto" id="styleguide-example-uniqid0004">
+      <typo3-styleguide-theme-switcher activetheme="auto" example="#styleguide-example-uniqid0004">
+      </typo3-styleguide-theme-switcher>
+      <div class="card-container">
+        <div class="card card-size-small">
+          <div class="card-image">
+            <a class="distribution-image" href="#">
+              <img alt height="450" src="/_t3/14/public/styleguide/Images/ExtensionManagerDistribution.svg" width="600">
+            </a>
+            <div class="card-image-badge">
+              <span class="badge badge-success">
+                0.0.0 - 99.9.99
+              </span>
+            </div>
+            <div class="distribution-official-badge">
+              <img alt height="64" src="/_t3/14/public/styleguide/Images/ExtensionManagerOfficialBadge.svg" width="64">
+            </div>
+          </div>
+          <div class="card-header">
+            <h3 class="card-title">
+              <a href="#">
+                Title of the pre-configured distribution
+              </a>
+            </h3>
+            <span class="card-subtitle">
+              Category
+            </span>
+          </div>
+          <div class="card-body">
+            <p class="card-text">
+              Lorem ipsum dolor sit amet, consetetur sadipscing elitr, sed diam nonumy eirmod tempor invidunt ut labore et dolore magna aliquyam erat, sed diam voluptua.
+            </p>
+          </div>
+          <div class="card-footer">
+            <a class="btn btn-default" href="#">
+              <span aria-hidden="true" class="t3js-icon icon icon-size-small icon-state-default icon-actions-system-extension-import" data-identifier="actions-system-extension-import">
+                <span class="icon-markup">
+                  <svg class="icon-color">
+                    <use xlink:href="/_t3/14/public/core/Icons/T3Icons/sprites/actions.svg#actions-extension-import">
+                    </use>
+                  </svg>
+                </span>
+              </span>
+              Install
+            </a>
+            <a class="btn btn-link" href="#">
+              Show Details
+            </a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+<h3>
+  Color scheme
+</h3>
+<div class="styleguide-example">
+  <div class="styleguide-example-content">
+    <div class="example t3js-styleguide-example" data-color-scheme="auto" id="styleguide-example-uniqid0005">
+      <typo3-styleguide-theme-switcher activetheme="auto" example="#styleguide-example-uniqid0005">
+      </typo3-styleguide-theme-switcher>
+      <div class="card-container">
+        <div class="card card-size-small card-primary">
+          <div class="card-header">
+            <div class="card-header-body">
+              <h2 class="card-title">
+                primary
+              </h2>
+              <span class="card-subtitle">
+                Subtitle
+              </span>
+            </div>
+          </div>
+          <div class="card-body">
+            <p class="card-text">
+              Lorem ipsum dolor sit amet, consetetur sadipscing elitr.
+            </p>
+          </div>
+          <div class="card-footer">
+            <a class="btn btn-default" href="#">
+              Link title
+            </a>
+          </div>
+        </div>
+        <div class="card card-size-small card-secondary">
+          <div class="card-header">
+            <div class="card-header-body">
+              <h2 class="card-title">
+                secondary
+              </h2>
+              <span class="card-subtitle">
+                Subtitle
+              </span>
+            </div>
+          </div>
+          <div class="card-body">
+            <p class="card-text">
+              Lorem ipsum dolor sit amet, consetetur sadipscing elitr.
+            </p>
+          </div>
+          <div class="card-footer">
+            <a class="btn btn-default" href="#">
+              Link title
+            </a>
+          </div>
+        </div>
+        <div class="card card-size-small card-info">
+          <div class="card-header">
+            <div class="card-header-body">
+              <h2 class="card-title">
+                info
+              </h2>
+              <span class="card-subtitle">
+                Subtitle
+              </span>
+            </div>
+          </div>
+          <div class="card-body">
+            <p class="card-text">
+              Lorem ipsum dolor sit amet, consetetur sadipscing elitr.
+            </p>
+          </div>
+          <div class="card-footer">
+            <a class="btn btn-default" href="#">
+              Link title
+            </a>
+          </div>
+        </div>
+        <div class="card card-size-small card-success">
+          <div class="card-header">
+            <div class="card-header-body">
+              <h2 class="card-title">
+                success
+              </h2>
+              <span class="card-subtitle">
+                Subtitle
+              </span>
+            </div>
+          </div>
+          <div class="card-body">
+            <p class="card-text">
+              Lorem ipsum dolor sit amet, consetetur sadipscing elitr.
+            </p>
+          </div>
+          <div class="card-footer">
+            <a class="btn btn-default" href="#">
+              Link title
+            </a>
+          </div>
+        </div>
+        <div class="card card-size-small card-warning">
+          <div class="card-header">
+            <div class="card-header-body">
+              <h2 class="card-title">
+                warning
+              </h2>
+              <span class="card-subtitle">
+                Subtitle
+              </span>
+            </div>
+          </div>
+          <div class="card-body">
+            <p class="card-text">
+              Lorem ipsum dolor sit amet, consetetur sadipscing elitr.
+            </p>
+          </div>
+          <div class="card-footer">
+            <a class="btn btn-default" href="#">
+              Link title
+            </a>
+          </div>
+        </div>
+        <div class="card card-size-small card-danger">
+          <div class="card-header">
+            <div class="card-header-body">
+              <h2 class="card-title">
+                danger
+              </h2>
+              <span class="card-subtitle">
+                Subtitle
+              </span>
+            </div>
+          </div>
+          <div class="card-body">
+            <p class="card-text">
+              Lorem ipsum dolor sit amet, consetetur sadipscing elitr.
+            </p>
+          </div>
+          <div class="card-footer">
+            <a class="btn btn-default" href="#">
+              Link title
+            </a>
+          </div>
+        </div>
+        <div class="card card-size-small card-notice">
+          <div class="card-header">
+            <div class="card-header-body">
+              <h2 class="card-title">
+                notice
+              </h2>
+              <span class="card-subtitle">
+                Subtitle
+              </span>
+            </div>
+          </div>
+          <div class="card-body">
+            <p class="card-text">
+              Lorem ipsum dolor sit amet, consetetur sadipscing elitr.
+            </p>
+          </div>
+          <div class="card-footer">
+            <a class="btn btn-default" href="#">
+              Link title
+            </a>
+          </div>
+        </div>
+        <div class="card card-size-small card-default">
+          <div class="card-header">
+            <div class="card-header-body">
+              <h2 class="card-title">
+                default
+              </h2>
+              <span class="card-subtitle">
+                Subtitle
+              </span>
+            </div>
+          </div>
+          <div class="card-body">
+            <p class="card-text">
+              Lorem ipsum dolor sit amet, consetetur sadipscing elitr.
+            </p>
+          </div>
+          <div class="card-footer">
+            <a class="btn btn-default" href="#">
+              Link title
+            </a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
