@@ -20,3 +20,4 @@ All notable changes to this project are documented in this file. The format foll
 ### Fixed
 
 - Fluid-lite error messages count lines of the template file, including the removed `<html>` wrapper.
+- Fluid-lite finds `*.fluid.html` templates, layouts and partials on TYPO3 14, preferred over `*.html` like Fluid 5.

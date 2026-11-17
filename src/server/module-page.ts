@@ -92,6 +92,12 @@ export function moduleTitle(module: Module, labels: Labels): string {
   return (reference && labels.label(...reference)) ?? module.identifier;
 }
 
+/** Fluid 5 (14) tries `<name>.fluid.html` before `<name>.html` (Feature-108166); 13 knows only `.html`. */
+export function templatePath(dir: string, name: string, major: Major): string | null {
+  const candidates = major >= 14 ? [`${name}.fluid.html`, `${name}.html`] : [`${name}.html`];
+  return candidates.map((candidate) => join(dir, candidate)).find((file) => existsSync(file)) ?? null;
+}
+
 export interface RenderedPage {
   html: string;
   warnings: string[];
@@ -183,10 +189,10 @@ export async function renderModulePage(context: PageContext, module: Module, opt
   const page = context.project.page(module.identifier);
   const pageFile = `playground/pages/${module.identifier}.json`;
   const templatesDir = join(module.extension.dir, 'Resources/Private');
-  const templateFile = join(templatesDir, 'Templates', `${page.template}.html`);
-  if (!existsSync(templateFile)) {
+  const templateFile = templatePath(join(templatesDir, 'Templates'), page.template, major);
+  if (templateFile === null) {
     throw new ProjectError(
-      `Template ${templateFile} not found (playground/pages/${module.identifier}.json "template")`,
+      `Template ${join(templatesDir, 'Templates', page.template)}.html not found (playground/pages/${module.identifier}.json "template")`,
     );
   }
 
@@ -197,8 +203,8 @@ export async function renderModulePage(context: PageContext, module: Module, opt
     icon: (identifier, size, overlay, state, title) => context.icons.markup(identifier, size, overlay, state, title),
     publicUrl: context.publicUrl,
     template: (kind, name) => {
-      const file = join(templatesDir, kind, `${name}.html`);
-      return existsSync(file) ? { source: readFileSync(file, 'utf8'), file } : null;
+      const file = templatePath(join(templatesDir, kind), name, major);
+      return file === null ? null : { source: readFileSync(file, 'utf8'), file };
     },
     moduleLayout: (renderSection) => {
       const defaults = adapter.docHeaderDefaults({

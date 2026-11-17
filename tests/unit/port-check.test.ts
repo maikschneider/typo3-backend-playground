@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { appendFileSync, mkdtempSync, readFileSync, rmSync, unlinkSync, writeFileSync } from 'node:fs';
+import { appendFileSync, mkdtempSync, readFileSync, renameSync, rmSync, unlinkSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { after, describe, it } from 'node:test';
@@ -19,11 +19,15 @@ const template = `${ext}/Resources/Private/Templates/Imports/Index.html`;
 const page = 'playground/pages/web_pcdemo.json';
 
 let count = 0;
-async function check(recipe: string, seed: (dir: string) => void = () => {}): Promise<Finding[]> {
+async function check(
+  recipe: string,
+  seed: (dir: string) => void = () => {},
+  majors: (13 | 14)[] = [13, 14],
+): Promise<Finding[]> {
   const dir = join(scratch, `${recipe}-${count++}`);
   createProject({ target: dir, recipe, extension: { vendor: 'acme', extKey: 'pc_demo' } });
   seed(dir);
-  return portCheck(new Project(dir), [13, 14]);
+  return portCheck(new Project(dir), majors);
 }
 
 const edit = (dir: string, file: string, change: (text: string) => string) =>
@@ -31,6 +35,9 @@ const edit = (dir: string, file: string, change: (text: string) => string) =>
 const prependJs = (line: string) => (dir: string) => edit(dir, js, (text) => `${line}\n${text}`);
 const intoTemplate = (markup: string) => (dir: string) =>
   edit(dir, template, (text) => text.replace('<f:section name="Content">', `<f:section name="Content">\n${markup}`));
+
+const renameTemplate = (dir: string) =>
+  renameSync(join(dir, template), join(dir, template.replace(/\.html$/, '.fluid.html')));
 
 const summary = (findings: Finding[]) =>
   findings.map(
@@ -44,6 +51,10 @@ describe('port-check', () => {
       assert.deepEqual(summary(await check(recipe)), []);
     });
   }
+
+  it('renders a .fluid.html template for a 14-only extension', async () => {
+    assert.deepEqual(summary(await check('module', renameTemplate, [14])), []);
+  });
 
   const cases: { rule: string; level?: string; seed: (dir: string) => void; match: RegExp; majors?: number[] }[] = [
     {
@@ -185,6 +196,13 @@ describe('port-check', () => {
       rule: 'render',
       seed: (dir) => edit(dir, page, (text) => text.replace('"icon": "actions-plus",', '')),
       match: /a link button needs "href", "title" and "icon"/,
+    },
+    {
+      rule: 'template-name',
+      level: 'warn',
+      seed: renameTemplate,
+      match: /TYPO3 13 only finds \.html templates/,
+      majors: [13],
     },
     {
       rule: 'wizard-slide',

@@ -242,7 +242,7 @@ my-proto/
     └── page-tree.json             # optional override of the recorded tree
 ```
 
-**Naming:** templates use `.html`, because Fluid 5 in v14 prefers `*.fluid.html` but falls back to `.html` (Changelog 14.0 `Feature-108166`, read @14), and v13 doesn't know `.fluid.html`. Only an extension that targets 14+ exclusively should rename them (port-check prints this as a hint).
+**Naming:** templates use `.html`, because Fluid 5 in v14 prefers `*.fluid.html` but falls back to `.html` (Changelog 14.0 `Feature-108166`, read @14), and v13 doesn't know `.fluid.html`. Only an extension that targets 14+ exclusively should rename them (port-check prints this as a hint). `[as-built]` (phase 1b) Fluid-lite resolves templates, layouts and partials in the same order on 14 (`.fluid.html` first) and only `.html` on 13.
 
 **Docheader and module data** live in `playground/pages/*.json`, because in real TYPO3 they come from PHP (`ModuleTemplate`, `ButtonBar`), not from the template. Each JSON key maps 1:1 to a `ButtonBar`/`ModuleTemplate` call listed in the module recipe's `PORTING.md` (e.g. `{"type": "link", "icon": "actions-plus", "title": "LLL:…", "position": "left", "group": 1}` → `$buttonBar->makeLinkButton()->setIcon(...)…`). The playground renders them with the per-version docheader template.
 

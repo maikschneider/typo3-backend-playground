@@ -8,7 +8,7 @@ import { type Major, typo3Dir } from '../paths.ts';
 import type { Extension, Module, Project } from '../project/project.ts';
 import { readXlf } from '../project/xlf.ts';
 import { mockFile } from '../server/mocks.ts';
-import { importMap, type PageContext, pageContext, renderModulePage } from '../server/module-page.ts';
+import { importMap, type PageContext, pageContext, renderModulePage, templatePath } from '../server/module-page.ts';
 import { lineAt, scanJs } from './js-scan.ts';
 
 /**
@@ -547,12 +547,14 @@ export async function portCheck(project: Project, majors: Major[]): Promise<Find
       }
       // Rendering finds what the static checks can't (missing partials, invalid buttons); skip templates
       // whose Fluid errors are already reported.
-      const template = join(module.extension.dir, 'Resources/Private/Templates', `${page.template}.html`);
-      if (existsSync(template) && !cleanTemplates.has(template)) continue;
+      const template = templatePath(join(module.extension.dir, 'Resources/Private/Templates'), page.template, major);
+      if (template !== null && !cleanTemplates.has(template)) continue;
       try {
         const rendered = await renderModulePage(context, module, { dev: false });
         for (const vh of rendered.unsupported)
-          checker.add('info', 'fluid', template, null, `<${vh}> renders as an [unsupported] badge`, [major]);
+          checker.add('info', 'fluid', template ?? pageFile, null, `<${vh}> renders as an [unsupported] badge`, [
+            major,
+          ]);
       } catch (error) {
         checker.add('error', 'render', pageFile, null, `${module.identifier}: ${(error as Error).message}`, [major]);
       }
