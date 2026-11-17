@@ -77,12 +77,10 @@ export function importMap(context: PageContext): ImportMap {
   return mergeImportMaps(core, prototype);
 }
 
+/** The prototype's AJAX routes (`AjaxRoutes.php`); the adapter adds the core ones. */
 export async function ajaxUrls(context: PageContext): Promise<Record<string, string>> {
   const base = `/${context.major}/typo3/ajax`;
-  const urls: Record<string, string> = {
-    icons: `${base}/_core/icons`,
-    usersettings_process: `${base}/_core/usersettings_process`,
-  };
+  const urls: Record<string, string> = {};
   for (const route of await context.project.ajaxRoutes()) urls[route.identifier] = base + route.path;
   return urls;
 }
