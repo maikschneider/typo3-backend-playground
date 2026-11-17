@@ -94,11 +94,10 @@ for (const [index, shot] of shots.entries()) {
 const showcase = join(work, 'showcase');
 run(
   'node',
-  [cli, 'shot', '--scenario', 'plan-an-event', '--typo3', '13,14', '--out', showcase],
+  [cli, 'shot', '--scenario', 'plan-an-event', '--typo3', '14', '--out', showcase],
   join(packageRoot, 'examples/showcase'),
 );
 copyFileSync(join(showcase, 'plan-an-event-v14-02.png'), join(assets, 'tour-v14.png'));
-copyFileSync(join(showcase, 'plan-an-event-v13-05.png'), join(assets, 'tour-v13.png'));
 
 if (values['port-test']) run('npm', ['run', 'port-test', '--', '14', '--docker', '--recipes', 'module'], packageRoot);
 const real = join(packageRoot, '.cache/port-test/v14-results/module-v14.png');

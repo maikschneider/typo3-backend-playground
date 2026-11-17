@@ -56,12 +56,13 @@ cd typo3-backend-playground
 npm install
 npm run sync 13 14        # fetch the pinned TYPO3 13 and 14 assets
 npm run build
+npx playwright-core install chromium   # only if no Playwright Chromium is cached yet
 alias tbp="node $PWD/dist/cli/index.js"
 
 cd .. &amp;&amp; tbp new demo --recipe wizard --ext acme/demo
 cd demo
 tbp serve                 # http://127.0.0.1:8080/14/typo3/module/web/demo
-tbp shot web_demo --click '#open-wizard' --typo3 13,14
+tbp shot web_demo --click '#open-wizard' --wait '.modal-multi-step-wizard' --typo3 13,14
 tbp port-check</code></pre>
   </section>
 
