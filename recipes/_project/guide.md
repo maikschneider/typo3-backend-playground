@@ -7,7 +7,7 @@
 ## Quick start
 
 ```sh
-tbp new demo --recipe wizard --ext acme/demo   # recipes: wizard, wizard-form, module, ajax-action, lit-element
+tbp new demo --recipe wizard --ext acme/demo   # recipes: wizard, wizard-form, module, ajax-action, lit-element, formengine-element
 cd demo
 tbp serve                                      # http://127.0.0.1:8080/<13|14>/typo3/module/<path>, reloads on save
 tbp shot web_demo --click '#open-wizard' --wait '.modal-multi-step-wizard' --typo3 13,14
@@ -42,13 +42,25 @@ tbp shot --scenario plan-an-event --typo3 13,14  # one PNG per tour step: shots/
 - The badge "Prototype · sample data" is on by default; `"badge"` in `playground.json` changes the text or hides it (`false`). The presenter lives outside the TYPO3 markup and adds nothing to `packages/`.
 - `examples/showcase` in the package is a complete click dummy: a module whose list loads through AJAX, a wizard with real form fields (text, date, select, switch) that creates a record into the demo state, the page tree, and a tour. Its wizard validates each step like the `wizard-form` recipe, which is the same interaction without the page tree, ready to `tbp new`.
 
+## Edit forms
+
+`tbp serve` answers core's `record_edit` route (`/<13|14>/typo3/record/edit?edit[<table>][<uid>]=edit`, `…[<pid>]=new`) with an edit form composed from `packages/*/Configuration/TCA/<table>.php`, and core's `form-engine.js` runs on it: tabs, required fields (field and tab marked, save blocked) and change tracking. Link to it with `be:link.newRecord` and `be:link.editRecord`.
+
+- Every field row is real TYPO3 markup, recorded per TYPO3 version from a fixture table: `input`, `text`, `check` (`checkboxToggle`), `select` (`selectSingle`), `datetime` and `link`. `number`, `email`, `password`, `color`, `slug`, `uuid` (as `input`) and `radio` (as `select`) use the nearest row; other types are skipped. A panel above the form lists every nearest match and skip; look the real markup up with `tbp catalog formengine <type>`.
+- Compose takes the label, description, `required`, `max`, `items` and the value; other config keys are listed as differences. `showitem` of the first `types` entry gives the fields and `--div--` tabs; palettes, `Overrides/`, `columnsOverrides`, flex, inline and file fields are not composed.
+- Save posts `data[<table>][<uid>][<field>]` into the demo state (`records.<table>.<uid>` in `playground/state.json`, values as strings) and reloads the form, which shows what was posted; "Save and close" goes back to `returnUrl`. A new record gets the next free uid. There is no DataHandler: no record validation beyond FormEngine's, no relations, no history.
+- Custom elements: register the node in `ext_localconf.php` (`$GLOBALS['TYPO3_CONF_VARS']['SYS']['formEngine']['nodeRegistry'][<timestamp>] = ['nodeName' => …, 'priority' => …, 'class' => …::class]`) and use its `renderType` in the TCA. `playground/elements/<renderType>.json` says what its `render()` does: `template` (Fluid, variables `id`, `name`, `value`, `label`, `config`), `javaScriptModules` and `labelFiles`. The playground wraps it in the recorded field row with label and description, like `renderLabel()` and `renderFieldInformation()`. The `formengine-element` recipe has a star rating element and its PHP.
+- A custom element keeps its value in a hidden input named `{name}` with `data-formengine-validation-rules`; dispatch `change` on it after every change, so FormEngine marks the field as changed.
+- `tbp shot '/record/edit?edit[<table>][<uid>]=edit' --typo3 13,14` screenshots a form (`shots/record-edit-<table>-<uid>-v13.png`); in the frame, open it from the module with `--click`. Edit forms need `tbp serve`: `export` doesn't include them.
+
 ## Folders
 
 | Path | Ported? | Contents |
 |---|---|---|
-| `packages/<ext_key>/` | yes, unchanged | `composer.json`, `Configuration/` (`Backend/Modules.php`, `Backend/AjaxRoutes.php`, `JavaScriptModules.php`, `Icons.php`, `Services.yaml`), `Resources/Private/Templates/`, `Resources/Private/Language/*.xlf`, `Resources/Public/JavaScript/*.js`, PHP stubs in `Classes/` |
+| `packages/<ext_key>/` | yes, unchanged | `composer.json`, `ext_localconf.php` (only the FormEngine `nodeRegistry` is read), `Configuration/` (`Backend/Modules.php`, `Backend/AjaxRoutes.php`, `JavaScriptModules.php`, `Icons.php`, `Services.yaml`, `TCA/<table>.php`), `Resources/Private/Templates/`, `Resources/Private/Language/*.xlf`, `Resources/Public/JavaScript/*.js`, PHP stubs in `Classes/` |
 | `playground/pages/<module-id>.json` | no | what the controller would do: `template`, `variables` (`assign()`), `labelFiles` (`addInlineLanguageLabelFile()`), `docHeader.buttons` (`ButtonBar::addButton()`), `flashMessages` (`addFlashMessage()`) |
 | `playground/mocks/<route-id>.json` / `.mjs` | no | AJAX responses, one per route in `AjaxRoutes.php` |
+| `playground/elements/<renderType>.json` | no | what a custom FormEngine element's `render()` does: `template`, `javaScriptModules`, `labelFiles` |
 | `playground/state.json`, `playground/scenarios/<name>.json`, `playground/page-tree.json` | no | demo state, guided tours and page tree of a click dummy |
 | `playground.json` | no | project settings (`typo3` majors, `startModule`, `badge`, `colorScheme`) |
 | `PORTING.md` | no | how to install the extension in TYPO3 |
@@ -57,7 +69,7 @@ Never edit the package's `dist/` (core assets).
 
 ## Rules
 
-- PHP config files (`Modules.php`, `AjaxRoutes.php`, `JavaScriptModules.php`, `Icons.php`) must be plain `return [...]` arrays of literals and `::class` constants; the playground reads them without PHP.
+- PHP config files (`Modules.php`, `AjaxRoutes.php`, `JavaScriptModules.php`, `Icons.php`, `TCA/<table>.php`) must be plain `return [...]` arrays of literals and `::class` constants; the playground reads them without PHP.
 - Import only bare specifiers (`@typo3/backend/modal.js`, `@acme/demo/wizard.js`). Every own prefix is registered in `Configuration/JavaScriptModules.php`.
 - Never write `top.`, `parent.` or `window.TYPO3 =`, never hard-code `/_t3/`, `/_ext/` or `/typo3/` URLs, and never put an inline `<script>` in a template. AJAX URLs come from `TYPO3.settings.ajaxUrls.<route id>`.
 - Every route in `AjaxRoutes.php` needs a mock and every mock needs a route, and its `target` needs the class and method in `Classes/`. Keep `ajax_` out of route identifiers (and so out of extension keys): TYPO3 13 removes every `ajax_` from them in `TYPO3.settings.ajaxUrls`. A route without a mock answers 501. A mock is a JSON body, an envelope `{status, headers, body, delay}`, or an `.mjs` module exporting `(request, state) => envelope` (`state`: see "Click dummies").
@@ -73,7 +85,7 @@ Templates are rendered by a strict Fluid subset so they port unchanged:
 
 - `<f:layout name="Module" />`, `f:section`, `f:render` (sections and partials)
 - `{var}`, `{var.sub}`, `{var -> f:format.raw()}`, `f:for`, `f:if` with `{var}`, `!{var}` or `{var} == 'literal'` (`f:then`/`f:else`)
-- `f:translate` (full `LLL:EXT:` key or `key` + `extensionName`), `core:icon`, `f:uri.resource`, `f:be.pageRenderer`, `f:asset.module`, `f:be.infobox`, `f:be.link`, `be:link.editRecord` (declare `xmlns:be`)
+- `f:translate` (full `LLL:EXT:` key or `key` + `extensionName`), `core:icon`, `f:uri.resource`, `f:be.pageRenderer`, `f:asset.module`, `f:be.infobox`, `f:be.link`, `be:link.editRecord` and `be:link.newRecord` (declare `xmlns:be`; they link to the composed edit form)
 
 An argument the targeted TYPO3 version doesn't register throws, as in real Fluid (example: `f:translate domain` doesn't exist in 13). Any other ViewHelper renders as a red `[unsupported]` badge. Name templates `*.html`: 13 only finds `.html`, 14 finds both.
 
@@ -91,6 +103,8 @@ An argument the targeted TYPO3 version doesn't register throws, as in real Fluid
 | `TYPO3.settings.ajaxUrls` key | route identifier without any `ajax_` | route identifier |
 | Breadcrumb of a page tree module | none | module (`?id=0`) + page tree root (site name; the playground shows the project name) |
 | Bootstrap `.progress` | styled | unstyled: use `<typo3-backend-progress-bar>` (both) |
+| Edit form header | `Edit <table> "<title>" on …`, description inside the field item | record title plus a `recordidentity` line, description after the label |
+| Datetime value in the form | `2027-01-01T00:00:00+00:00` (`date('c')`) | `2027-01-01T00:00:00` |
 | Color scheme | `"colorScheme"` in `playground.json`: `auto` (default, follows the browser), `light`, `dark` → `data-color-scheme` | same |
 
 ## Build a new interaction
@@ -147,5 +161,5 @@ Core has no ready component for most new interactions (a modal with a validated 
 - `tbp port-check` reports no errors.
 - `tbp shot <module-id> --typo3 13,14` exits 0 for every state you changed: `--click`, `--fill`, `--check` and `--wait` reach modals, validation errors and the saved state. Add `--color-scheme light,dark` when the UI has its own colors.
 - You looked at every PNG.
-- The PHP stubs, page JSON and mocks agree.
+- The PHP stubs, page JSON and mocks agree; a custom FormEngine element's class renders what its `playground/elements/<renderType>.json` describes.
 - For a click dummy: `tbp shot --scenario <name> --typo3 13,14` exits 0 and you looked at every slide.

@@ -12,7 +12,8 @@ Prototype TYPO3 13.4 and 14.3 backend modules, modals, wizards and web component
 - A new backend module, a modal or multi-step wizard, an AJAX action, or a lit web component for the TYPO3 backend.
 - You want screenshots of TYPO3 13 and 14 side by side before writing PHP.
 - A click dummy: a static site with a guided tour that shows a backend workflow before it is built (pitches, demos).
-- Not for FormEngine fields or TCA edit forms (not supported yet), frontend plugins, or anything that needs real records.
+- A TCA edit form or a custom FormEngine element (`renderType`): `tbp serve` composes core's edit form from `Configuration/TCA/<table>.php` with recorded field rows, and `form-engine.js` validates, switches tabs and saves into the demo state.
+- Not for frontend plugins, inline/file relations, or anything that needs real records or DataHandler.
 
 ## Quick start
 
@@ -36,11 +37,19 @@ Pick the closest one; each is a complete project with a `PORTING.md`.
 | `wizard-form` | docheader button → `MultiStepWizard` with text, date, select and switch; per-step validation ("Next" locked while invalid) → summary → AJAX create validated again by mock and PHP → notification → list reloads from the demo state | `event-wizard.js`, `event-list.js`, `playground/mocks/<key>_create.mjs`, `Classes/Controller/EventAjaxController.php` | `tbp shot web_<key> --click '.t3js-<key-with-dashes>-new' --wait '#<key-with-dashes>-title[data-ready]' --fill '#<key-with-dashes>-title='` |
 | `module` | docheader buttons, flash messages, a table, create in `Modal.advanced`, delete after `Modal.confirm` | `imports.js`, `Templates/Imports/Index.html`, `playground/pages/<module>.json` | `tbp shot web_<key>` |
 | `ajax-action` | a button per row → `AjaxRequest` with a spinner → success/warning notification | `warmup.js`, `Templates/CacheWarmup/Index.html` | `tbp shot web_<key> --click 'tr[data-site="main"] button' --wait '.alert-success'` |
+| `formengine-element` | a custom FormEngine element (star rating, `renderType` `starRating`) in core's edit form of the extension's own table; a module links to "New product"; required title, tabs, save into the demo state | `star-rating.js`, `Templates/FormEngine/StarRating.html`, `Classes/Form/Element/StarRatingElement.php`, `ext_localconf.php`, `Configuration/TCA/<table>.php`, `playground/elements/starRating.json` | `tbp shot web_<key> --click '#<key-with-dashes>-new' --wait '<key-with-dashes>-stars button'` |
 | `lit-element` | a lit web component (light DOM, reactive properties, core progress bar) that saves through AJAX | `checklist.js`, `Templates/Checklist/Index.html` | `tbp shot web_<key> --click '#<key-with-dashes>-item-2' --click '#<key-with-dashes>-item-3' --wait '.alert-success'` |
 
 `tbp new` renames every spelling of the recipe's extension key: `--ext acme/demo` gives module `web_demo`, JS prefix `@acme/demo/`, ids and CSS classes `demo-…`, label keys `demo.…`. Human labels (module title, headings) keep the recipe's wording; rewrite them in the xlf files.
 
-A modal or wizard with real form fields: start from `wizard-form`, not `wizard`.
+A modal or wizard with real form fields: start from `wizard-form`, not `wizard`. A field of a TCA record: start from `formengine-element`.
+
+## Edit forms
+
+- URL: `/<13|14>/typo3/record/edit?edit[<table>][<uid>]=edit` (or `[<pid>]=new`); link with `be:link.newRecord`/`be:link.editRecord`. `tbp shot '/record/edit?edit[<table>][1]=edit' --typo3 13,14` screenshots it.
+- Composed field types: `input`, `text`, `check`, `select` (`selectSingle`), `datetime`, `link`; `number`/`email`/… use the nearest row, others are skipped. The panel above the form names every nearest match and skip.
+- Custom element: `nodeRegistry` entry in `ext_localconf.php` + `renderType` in the TCA + `playground/elements/<renderType>.json` (`template`, `javaScriptModules`, `labelFiles`). Keep the value in a hidden input `name="{name}"` with `data-formengine-validation-rules` and dispatch `change` on it.
+- Records live in `playground/state.json` under `records.<table>.<uid>` (strings). No DataHandler, no relations; `export` skips edit forms.
 
 ## Build a new interaction
 
@@ -78,6 +87,7 @@ The catalog holds markup recorded in real TYPO3 13 and 14: styleguide components
 | JS labels | `TYPO3.lang` via `labelFiles` | same, plus `~labels/<ext>.<domain>` imports |
 | `f:translate domain` | throws | works |
 | `.t3js-modal-trigger` content | `data-content` or `data-bs-content` | `data-content` only (`port-check` errors) |
+| Edit form | header `Edit <table> "<title>" on …`; field description inside the field item; datetime value with offset | record title + `recordidentity`; description after the label; datetime without offset |
 | `TYPO3.settings.ajaxUrls` key | route identifier without any `ajax_` (`port-check` errors) | route identifier |
 | Breadcrumb of a page tree module | none | module + page tree root |
 | Bootstrap `.progress` | styled | unstyled: use `<typo3-backend-progress-bar>` |
