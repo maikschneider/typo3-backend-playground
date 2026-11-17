@@ -573,6 +573,11 @@ Nothing is published without Maik's OK. "Publish" below means *after* that OK. `
 - **Depends on:** G5.
 - `[as-built]` Done on `feat/p6-agent-polish` except the fresh-agent run and the release: port-check rule set (6.1), recipe `lit-element` (6.2), companion skill and slim README (6.4), port test (7). Port test green locally with `--docker` on 13.4.39 and 14.3.11 for all four recipes. It found two real differences that the earlier manual G5-lite checks didn't cover: the `ajax_` route key mangling of 13.4 (the `ajax-action` recipe had never been installed in real TYPO3) and the 14.3 breadcrumb of page tree modules (`NullContextBreadcrumbProvider` appends the page tree root and links the module with `id=0`; the `module` recipe inherits the page tree since phase 4). Both are fixed in the playground, each with a unit test that fails without the fix. The fresh-agent run needs a separate agent session, so it is written up as `docs/port-trial.md` (operator setup, the exact prompt, the verification checklist) for FRIDAY to run. No version bump, tag or publish.
 
+### Phase 7: click dummies and static export
+- `tbp export` (static site, fetch-shim mocks, demo state, `--base`), scenarios with a presenter overlay, `shot --scenario`, `examples/showcase/`. Design: section 11.
+- **Acceptance:** the export of `examples/showcase` served by a plain static server below `/typo3-backend-playground/` runs the whole scenario on 13 and 14 with a clean console; state survives module switches; Reset restores the start; next/prev/deep link per step work; `shot --scenario` PNGs for 13 + 14; `port-check` clean on all recipes and the showcase.
+- **Depends on:** phase 4 (frame), phase 6.
+
 ### Phase 5 (after 1.0, D2): FormEngine (custom element + edit-form mockups)
 - Recipe `formengine-element`; edit-form compose (5.3); FormEngine JS initialization on composed forms.
 - **Acceptance:** the custom element recipe shows its field in a recorded field row with working JS, and the submit panel shows the posted value on 13 and 14; compose renders a 6-field TCA (input, textarea, check, select single, datetime, link) with nearest-match notices; with G3 green, FormEngine validation marks a required empty field and its tab.
@@ -662,6 +667,115 @@ Verified while planning (no longer open): `nodeRegistry` keys `nodeName`/`priori
 3. **Fluid-lite scope:** is the whitelist subset with loops/conditions (3.5) acceptable, or do you prefer the fallback (labels/icons/layout only, sample data written literally) to keep the parser even smaller?
 4. **Repo and name reservation:** when should the GitHub repo `maikschneider/typo3-backend-playground` be created and the npm name reserved (both free per the brief's 2026-11-16 check)? Reserving means publishing a placeholder `0.0.0`, which needs your OK.
 5. **Skill distribution:** ship the companion skill only inside the package, or also add it to your agent skill set / a public skills repo?
+
+---
+
+## 11. Click dummies and static export (phase 7)
+
+### 11.1 Goals and non-goals
+
+**Goal:** a click dummy that shows a backend workflow before it is built, for a pitch or the public. Viewers open a URL and click through a believable TYPO3 backend: no Node, no install, no PHP.
+
+- `tbp export` writes a static site (frame, module pages, core assets, import map, mocks) that runs from any static HTTP host (GitHub Pages, Netlify, `python3 -m http.server`), also below a sub-path.
+- Mocks can keep a small **demo state** in the browser, so a workflow can create something that later shows up elsewhere. A **Reset demo** action restores the start.
+- **Scenarios** (guided tours): ordered steps with a short text and a highlight, shown by a presenter overlay that lives outside the TYPO3 markup. `tbp shot --scenario` turns a scenario into one PNG per step (slides).
+- `examples/showcase/` is a complete click dummy that uses what the recipes teach.
+
+**Non-goals:**
+- `file://` (a folder opened from disk or a USB stick): browsers block ES modules there, and core is ES modules. The site needs an HTTP server; any static one works.
+- Faking core behavior: no fake record lists, edit forms, live search, context menus or login. What core can't do without PHP stays a placeholder (4.2), exactly as in `tbp serve --frame`.
+- Video/GIF output: PNG slides only (optional in the card, cut to keep phase 7 small).
+- Hosting: phase 8 builds the site; nothing is deployed here.
+- Standalone (frame-less) exports: a click dummy is about the backend, so an export always contains the frame. The card's `--frame` flag is therefore not needed `[as-built]` deviation.
+
+### 11.2 Honesty
+
+- The exported site runs the same compiled core CSS/JS, recorded frame and Fluid-lite pages as `tbp serve --frame`; the export only writes them to files. No core file is patched.
+- Everything the playground adds lives outside the TYPO3 markup: one small script tag at the start of each `<head>` (`_playground/runtime.js`) and, in the top frame, one `<tbp-presenter>` element with its own shadow root (badge, Reset demo, tour). Prototype files (`packages/`) are never touched, so `port-check` and the port test stay valid.
+- Exported sites show a small dismissible badge, "Prototype · sample data" by default (`playground.json` `"badge"`: text, or `false` to hide it). Core branding stays as shipped.
+- Core's GPL `LICENSE.txt` and `THIRD-PARTY-NOTICES.md` are copied next to the core assets (`_t3/<major>/`).
+- Not shipped: PHP (`Classes/`), templates, xlf, `playground/pages`, `PORTING.md`, core TypeScript sources. Shipped from the project: rendered pages, `Resources/Public`, label modules, mocks of declared routes, `state.json`, the page tree and the scenarios.
+
+### 11.3 CLI
+
+| Command | Does | Exit code |
+|---|---|---|
+| `export [--typo3 13,14] [--base /] [--out site] [--serve] [--port 8080]` | Writes the static site to `--out` (emptied first). `--base` is the URL path the site is served from (`/typo3-backend-playground/` on GitHub Pages). `--serve` serves `--out` below `--base` afterwards (a plain static server, for previews). | ≠0 on a render error |
+| `shot --scenario <name> [--typo3 13,14] [--viewport 1400x900] [--out shots]` | Exports to a temp dir, serves it, runs the tour and writes `shots/<name>-v<major>-<nn>.png` per step | ≠0 on a console error, a failed request or a step that can't run |
+
+### 11.4 Site layout and URLs
+
+```
+<out>/index.html                         links: backend and tours per version
+<out>/_playground/runtime.js             fetch shim + frame redirect (classic script, first in every <head>)
+<out>/_playground/lib/…                  ES modules: presenter, mock layer, shared playground code (11.6)
+<out>/_playground/v<major>/core.json     data for core AJAX answers (icons, page tree, bookmarks, …)
+<out>/_playground/mocks/<route>.json|.mjs, state.json, scenarios/<name>.json
+<out>/_t3/<major>/public/…, labels/…     core assets, as served by tbp serve
+<out>/_ext/<ext_key>/…                   Resources/Public of each extension
+<out>/<major>/typo3/index.html           the frame (start module)
+<out>/<major>/typo3/main/index.html      the frame for `?redirect=` deep links
+<out>/<major>/typo3/state-tracker/index.html
+<out>/<major>/typo3/module/<path>/index.html   every module page, core placeholders included
+```
+
+- **Pages are directories** (`…/module/web/demo/`): every static host serves `dir/index.html` for `dir/` without a redirect and keeps the query string, so `?id=` works. A page is rendered once; `id` is read in the browser, as the module JS would read it in TYPO3.
+- **Base path:** every URL the playground generates is root-relative and starts with one of five prefixes (`/_t3/`, `/_ext/`, `/_playground/`, `/13/typo3`, `/14/typo3`), recorded frame markup included. `rebase()` prefixes those tokens with `--base` and adds the trailing slash to page routes; nothing else is rewritten. The renderers stay unchanged, so `serve` and `export` can't drift.
+- **Deep links:** a module URL opened as a document can't be redirected by a static host. `runtime.js` does what `BackendModuleValidator` does in TYPO3 and `tbp serve --frame` does in Node: a module page that is the top window replaces itself with `main/?redirect=<module>&redirectParams=<query>`. On the frame page it reads `redirect`/`redirectParams` before core's router starts (`readystatechange` → `interactive`, before deferred module scripts) and sets the router's `module` and `endpoint`. Reload, back/forward and page tree clicks then behave as in `serve --frame`.
+
+### 11.5 Mocks without a server
+
+`runtime.js` replaces `window.fetch` in every exported document before any module script runs. Requests below `<base><major>/typo3/ajax/` are answered in the browser; everything else goes to the network. Core's `AjaxRequest` uses `fetch`, so prototype JS and core JS need no change.
+
+- **Prototype routes:** the same mock files as `tbp serve`: a `.json` mock is fetched and normalized (bare body or `{status, headers, body, delay}`); a `.mjs` mock is imported and called. Unknown routes answer 501, as in `serve`.
+- **Core routes:** `icons`, `page_tree_*`, `bookmark_list`, `contextmenu*`, `usersettings_process`, `systeminformation_render` are answered by the same code `serve` uses (11.6) from `_playground/v<major>/core.json`; other recorded core routes answer 501.
+- A service worker was rejected (11.9).
+
+### 11.6 Shared code
+
+The answers must be the same in Node and in the browser, so the pure parts move into browser-safe modules that both import: icon markup and registry (`src/shell/icon.ts`, new `src/shell/icon-registry.ts`), core AJAX answers (new `src/server/core-ajax.ts`), mock normalization (new `src/server/mock-response.ts`), plus the browser modules in `src/client/` (presenter, mock layer; DOM types only there). `export` copies them to `_playground/lib/` keeping their relative paths: the compiled `dist/*.js` when installed, or the `.ts` source with types stripped (`node:module` `stripTypeScriptTypes`) when run from a checkout. No bundler.
+
+### 11.7 Demo state
+
+- Optional `playground/state.json` is the start state. A `.mjs` mock gets it as a second argument and may change it: `export default (request, state) => ({ body })`. One extension of today's format; `.json` mocks and one-argument mocks keep working, and the route ↔ mock ↔ `AjaxRoutes.php` mapping is unchanged.
+- Export: the state lives in `sessionStorage` (per tab, per version; frame and module iframe share it), saved after each mock call, so it survives module switches and reloads.
+- `serve`: the state lives in memory per version until the server restarts.
+- **Reset demo** (presenter): clears the state and reloads the start module, or step 1 of a running tour.
+- Pages are rendered once, so state shows up through JS: data that changes in the dummy is loaded through an AJAX route (as the showcase list does), the honest shape for a module that updates without a reload.
+
+### 11.8 Scenarios
+
+`playground/scenarios/<name>.json`:
+
+```json
+{
+  "title": "Plan an event",
+  "steps": [
+    { "module": "web_eventplanner", "params": "id=2", "text": "…", "highlight": "event-planner-list" },
+    { "actions": [{ "click": "[data-event-planner-action=new]" }, { "wait": ".modal-multi-step-wizard .modal-body" }],
+      "text": "…", "highlight": ".modal-multi-step-wizard .modal-body" }
+  ]
+}
+```
+
+- A step has `text` (required), optional `title`, `module` + `params` (opened through core's `TYPO3.ModuleMenu.App.showModule()`, the call a menu click makes), `actions` and `highlight`.
+- Actions: `{"click": sel}`, `{"fill": sel, "value": "…"}` (sets the value and fires `input` + `change`; also for `<select>`), `{"check": sel}`, `{"wait": sel}`. Selectors are looked up in the module iframe first, then in the top frame (modals, notifications), like `shot --click`. Shadow roots aren't searched. Each action waits up to 10 s for a visible element.
+- **Next** runs the next step on top of the current screen. **Prev, deep links and reloads** reset the demo state and replay steps 1…n, so step n always shows the same screen however you got there.
+- Presenter: step title and text, "n / total", Prev/Next, close. Keys (top frame and module iframe, not while typing): → / PageDown next, ← / PageUp previous (presentation remotes send these), `h` hides and shows the overlay. Deep link: `<base><major>/typo3/?tour=<name>&step=<n>`. The overlay reports `data-step` and `data-status` (`busy`/`ready`/`failed`) for tests and `shot`; a failed step logs a console error.
+- `tbp shot --scenario` uses the export and the presenter, so the slides show exactly what a viewer sees, overlay included.
+
+### 11.9 Rejected alternatives
+
+| Alternative | Why not |
+|---|---|
+| Service worker for mocks | not active on the first load (needs a reload dance), its lifecycle and cache are hard to debug, and it fails silently on some hosts; a fetch shim loaded first is synchronous and lives per document |
+| Crawling `tbp serve` with Playwright and recording every response | only covers clicks someone recorded; an icon or tree node nobody clicked would be missing |
+| Rendering Fluid-lite in the browser | ships the parser and the project's templates; templates are PHP-side files that aren't needed at view time |
+| Pre-rendering every module × page `id` | the page doesn't depend on `id` (Fluid-lite has no request); one file per module is enough |
+| Relative URLs instead of `--base` | the import map, `TYPO3.settings` and the recorded frame are shared by documents at different depths; one absolute base is simpler and is what GitHub Pages needs |
+| Threading a base URL through every renderer | touches every URL in `serve`'s code paths and the recordings; one `rebase()` at the export boundary keeps `serve` byte-identical |
+| Overlay inside the module iframe or templates | pollutes ported files and would be styled by the backend CSS; a shadow root in the top frame does neither |
+| Video/GIF | optional in the card; PNG slides cover pitches |
 
 ---
 
