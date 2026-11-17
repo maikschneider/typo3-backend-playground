@@ -1,6 +1,6 @@
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { adapterFor } from '../adapters/index.ts';
+import { adapterFor, catalogFile } from '../adapters/index.ts';
 import { createPageRendererState, type FluidEnvironment, FluidLite, type Value } from '../fluid-lite/render.ts';
 import { escapeHtml } from '../html.ts';
 import { type Major, typo3Dir } from '../paths.ts';
@@ -295,11 +295,30 @@ export interface PageSpec {
   iconIdentifier: string | null;
   /** Route path below `/typo3`, e.g. `/module/web/demo` */
   path: string;
+  /** Resolved navigation component, e.g. `@typo3/backend/tree/page-tree-element`; empty without one */
+  navigationComponent: string;
   template: { source: string; file: string };
   /** `Resources/Private` of the extension (layouts, partials), null for built-in pages */
   privateDir: string | null;
   page: PageData;
   pageFile: string;
+}
+
+/**
+ * `BaseModule::getNavigationComponent()`: the parent's component wins while inheritance is on (default).
+ * Parents are core main modules (`web`, `file`, …), looked up in the recorded module menu.
+ */
+export function navigationComponent(major: Major, module: Module): string {
+  const { config } = module;
+  const own = typeof config.navigationComponent === 'string' ? config.navigationComponent : '';
+  if (config.inheritNavigationComponentFromMainModule === false || typeof config.parent !== 'string') return own;
+  const parent = config.parent;
+  const recorded = JSON.parse(catalogFile(major, 'frame/module-menu.json')) as Record<
+    string,
+    { name: string; aliases: string[]; navigationComponentId: string }
+  >;
+  const main = Object.values(recorded).find((entry) => entry.name === parent || entry.aliases.includes(parent));
+  return main?.navigationComponentId || own;
 }
 
 export async function renderModulePage(context: PageContext, module: Module, options: { dev: boolean }) {
@@ -318,6 +337,7 @@ export async function renderModulePage(context: PageContext, module: Module, opt
       title: moduleTitle(module, context.labels),
       iconIdentifier: typeof module.config.iconIdentifier === 'string' ? module.config.iconIdentifier : null,
       path: module.path,
+      navigationComponent: navigationComponent(context.major, module),
       template: { source: readFileSync(templateFile, 'utf8'), file: templateFile },
       privateDir,
       page,
@@ -344,6 +364,7 @@ export async function renderPlaceholderPage(
     context,
     {
       ...module,
+      navigationComponent: '',
       template: { source, file: `(placeholder of ${module.identifier})` },
       privateDir: null,
       page: { template: '', title: module.title, variables: { title: module.title } },
@@ -376,6 +397,8 @@ async function renderPage(context: PageContext, spec: PageSpec, options: { dev: 
         moduleTitle: spec.title,
         moduleIcon: spec.iconIdentifier,
         url: `/${major}/typo3${spec.path}`,
+        pageTree: spec.navigationComponent === '@typo3/backend/tree/page-tree-element',
+        siteName: context.project.config().name,
         label: (reference) => {
           const match = /^LLL:(EXT:[^:]+):(.+)$/.exec(reference);
           return (match && labels.label(match[1] ?? '', match[2] ?? '')) ?? '';

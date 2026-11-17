@@ -32,6 +32,10 @@ export interface DocHeaderContext {
   moduleIcon: string | null;
   /** URL of the current request (reload button, breadcrumb link) */
   url: string;
+  /** The module's navigation component is the page tree */
+  pageTree: boolean;
+  /** `$GLOBALS['TYPO3_CONF_VARS']['SYS']['sitename']`; the playground uses the project name, like the frame */
+  siteName: string;
   /** `LLL:EXT:…:id` → label */
   label: (reference: string) => string;
   /** small icon markup */

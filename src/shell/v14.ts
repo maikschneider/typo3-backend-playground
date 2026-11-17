@@ -16,7 +16,8 @@ import {
 /**
  * What `DocHeaderComponent::docHeaderContent()` adds on its own @14: the module breadcrumb
  * (`Breadcrumb::getBreadcrumb()` without a context) and the reload button (`ComponentFactory::createReloadButton()`,
- * right group 90 in `addAutomaticButtons()`).
+ * right group 90 in `addAutomaticButtons()`). Without a context, `NullContextBreadcrumbProvider::generate()` links
+ * a page tree module with `id=0` and appends the page tree root (site name, `apps-pagetree-root`).
  */
 export function docHeaderDefaults(context: DocHeaderContext): DocHeaderData {
   const reload = linkButton(14, {
@@ -38,9 +39,21 @@ export function docHeaderDefaults(context: DocHeaderContext): DocHeaderData {
           label: context.moduleTitle,
           icon: context.moduleIcon,
           iconOverlay: null,
-          url: context.url,
+          url: context.pageTree ? `${context.url}?id=0` : context.url,
           forceShowIcon: true,
         },
+        ...(context.pageTree
+          ? [
+              {
+                identifier: '0',
+                label: context.siteName,
+                icon: 'apps-pagetree-root',
+                iconOverlay: null,
+                url: null,
+                forceShowIcon: false,
+              },
+            ]
+          : []),
       ],
     },
     buttons: [{ position: 'right', group: 90, html: reload }],
