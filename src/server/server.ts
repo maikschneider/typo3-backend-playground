@@ -3,6 +3,7 @@ import { createServer, type IncomingMessage, type ServerResponse } from 'node:ht
 import type { AddressInfo } from 'node:net';
 import { extname, join, resolve, sep } from 'node:path';
 import { adapterFor, catalogFile, coreAjaxPrefix } from '../adapters/index.ts';
+import { escapeHtml } from '../html.ts';
 import { isMajor, type Major, typo3Dir } from '../paths.ts';
 import { findLabelDomains, labelModule } from '../project/label-domains.ts';
 import type { Project } from '../project/project.ts';
@@ -54,6 +55,15 @@ class HttpError extends Error {
   constructor(status: number, message: string) {
     super(message);
     this.status = status;
+  }
+}
+
+/** The decoded URL path; a malformed escape (`%E0`) is a bad request, not a server error. */
+export function requestPath(url: URL): string | null {
+  try {
+    return decodeURIComponent(url.pathname);
+  } catch {
+    return null;
   }
 }
 
@@ -299,16 +309,20 @@ export async function startServer(project: Project, options: ServerOptions): Pro
           `<h2>TYPO3 ${adapterFor(major).manifest.typo3}</h2><ul>${
             options.frame ? `<li><a href="/${major}/typo3/">Backend</a></li>` : ''
           }${modules
-            .map((module) => `<li><a href="/${major}/typo3${module.path}">${module.identifier}</a></li>`)
+            .map(
+              (module) =>
+                `<li><a href="${escapeHtml(`/${major}/typo3${module.path}`)}">${escapeHtml(module.identifier)}</a></li>`,
+            )
             .join('')}</ul>`,
       )
       .join('');
-    send(response, 200, 'text/html; charset=utf-8', `<!DOCTYPE html><title>${config.name}</title>${links}`);
+    send(response, 200, 'text/html; charset=utf-8', `<!DOCTYPE html><title>${escapeHtml(config.name)}</title>${links}`);
   }
 
   async function handle(request: IncomingMessage, response: ServerResponse): Promise<void> {
     const url = new URL(request.url ?? '/', 'http://playground');
-    const path = decodeURIComponent(url.pathname);
+    const path = requestPath(url);
+    if (path === null) throw new HttpError(400, `Malformed URL: ${url.pathname}`);
     if (path === '/') return indexPage(response);
     if (path === '/_playground/reload.js') return send(response, 200, 'text/javascript', reloadClient);
     if (path === '/_playground/events') {
@@ -359,7 +373,7 @@ export async function startServer(project: Project, options: ServerOptions): Pro
           response,
           status,
           'text/html; charset=utf-8',
-          `<!DOCTYPE html><title>${status}</title><pre>${message.replaceAll('&', '&amp;').replaceAll('<', '&lt;')}</pre>`,
+          `<!DOCTYPE html><title>${status}</title><pre>${escapeHtml(message)}</pre>`,
         );
       } else {
         response.end();

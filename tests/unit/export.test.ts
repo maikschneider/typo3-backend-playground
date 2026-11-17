@@ -7,6 +7,7 @@ import { browserModules } from '../../src/export/browser-modules.ts';
 import { exportSite } from '../../src/export/export.ts';
 import { normalizeBase, rebase } from '../../src/export/rebase.ts';
 import { readScenario } from '../../src/export/scenario.ts';
+import { serveStatic } from '../../src/export/static-server.ts';
 import { packageRoot } from '../../src/paths.ts';
 import { Project } from '../../src/project/project.ts';
 
@@ -180,6 +181,21 @@ describe('export: site', () => {
       /contains the project/,
     );
     assert.equal(readFileSync(join(other, 'notes.txt'), 'utf8'), 'keep me');
+  });
+});
+
+describe('export: static server', () => {
+  it('answers a malformed URL with 400 and keeps serving', async () => {
+    const dir = join(scratch, 'static');
+    mkdirSync(dir);
+    writeFileSync(join(dir, 'index.html'), 'ok');
+    const server = await serveStatic(dir, '/', { port: 0, host: '127.0.0.1' });
+    try {
+      assert.equal((await fetch(`${server.url}/%E0%A4%A`)).status, 400);
+      assert.equal(await (await fetch(`${server.url}/`)).text(), 'ok');
+    } finally {
+      await server.close();
+    }
   });
 });
 

@@ -2,7 +2,7 @@ import { createReadStream, existsSync, statSync } from 'node:fs';
 import { createServer, type ServerResponse } from 'node:http';
 import type { AddressInfo } from 'node:net';
 import { extname, join, resolve, sep } from 'node:path';
-import { mimeTypes, type PlaygroundServer } from '../server/server.ts';
+import { mimeTypes, type PlaygroundServer, requestPath } from '../server/server.ts';
 
 /**
  * A plain static file server for exported sites (`tbp export --serve`, `tbp shot --scenario`): files below `base`,
@@ -20,7 +20,12 @@ export async function serveStatic(
   };
   const server = createServer((request, response) => {
     const url = new URL(request.url ?? '/', 'http://static');
-    const path = decodeURIComponent(url.pathname);
+    const path = requestPath(url);
+    if (path === null) {
+      response.writeHead(400, { 'content-type': 'text/plain; charset=utf-8' });
+      response.end(`Malformed URL: ${url.pathname}`);
+      return;
+    }
     if (path === '/' && base !== '/') return redirect(response, 302, base);
     const file = path.startsWith(base) ? resolve(root, `.${sep}${path.slice(base.length)}`) : null;
     const inside = file !== null && (file === root || file.startsWith(root + sep)) && existsSync(file);
