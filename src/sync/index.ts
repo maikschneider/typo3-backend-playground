@@ -8,10 +8,11 @@ import { readPhpConfig } from '../project/php-config.ts';
 import { readXlf } from '../project/xlf.ts';
 import { prune, sysexts } from './config.ts';
 import { checkoutRef, fetchRef, git } from './fetch.ts';
+import { thirdPartyNotices } from './notices.ts';
 
 /**
  * Builds `dist/typo3/v<major>` from the pinned tag (PLAN.md section 2):
- * public assets, TS sources, import map, label modules, `TYPO3.lang` JSON and a manifest.
+ * public assets, TS sources, import map, label modules, `TYPO3.lang` JSON, third-party notices and a manifest.
  */
 
 export interface Manifest {
@@ -76,6 +77,8 @@ export async function sync(major: Major, source: string, ref: string = pinnedTag
     }
     sourceSha = git(['rev-parse', 'HEAD'], source);
   }
+  // License gate G7 runs first, so a rejected library leaves the previous build in place.
+  const notices = await thirdPartyNotices(source, ref);
 
   const out = typo3Dir(major);
   rmSync(out, { recursive: true, force: true });
@@ -91,6 +94,7 @@ export async function sync(major: Major, source: string, ref: string = pinnedTag
   }
   cpSync(join(source, 'Build/Sources/TypeScript'), join(out, 'sources'), { recursive: true });
   cpSync(join(source, 'LICENSE.txt'), join(out, 'LICENSE.txt'));
+  writeFileSync(join(out, 'THIRD-PARTY-NOTICES.md'), notices);
 
   const prefix = `/_t3/${major}/`;
   let virtualLabels = false;

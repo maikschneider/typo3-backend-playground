@@ -15,7 +15,23 @@ export const sparsePaths = [
     ['Resources/Public', 'Resources/Private/Language', 'Configuration'].map((dir) => `typo3/sysext/${ext}/${dir}`),
   ),
   'typo3/sysext/backend/Classes/Controller',
-  'typo3/sysext/theme_camino/Resources/Public/Fonts',
+];
+
+/**
+ * Licenses a bundled library may have (gate G7). Each may ship together with GPL-2.0-or-later code:
+ * Apache-2.0 through GPL-3.0, OFL-1.1 because fonts are bundled, not linked. Anything else fails the
+ * sync until someone has checked it.
+ */
+export const allowedLicenses = ['MIT', 'ISC', 'BSD-2-Clause', 'BSD-3-Clause', 'Apache-2.0', 'OFL-1.1'];
+
+/** Licenses whose full text has to travel with the files (OFL-1.1 section 2: fonts). */
+export const licensesWithText = ['OFL-1.1'];
+
+/** Runtime dependencies of `Build/package.json` that live in sysexts outside `sysexts`, so they don't ship. */
+export const notShipped: { name: string; why: string }[] = [
+  { name: 'ckeditor5', why: 'rte_ckeditor' },
+  { name: '@ckeditor/ckeditor5-inspector', why: 'rte_ckeditor' },
+  { name: 'chart.js', why: 'dashboard' },
 ];
 
 /** Paths (relative to `Resources/Public/` of a sysext) that are not copied. */
