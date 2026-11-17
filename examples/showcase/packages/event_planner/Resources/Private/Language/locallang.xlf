@@ -78,14 +78,17 @@
 			<trans-unit id="event_planner.field.date" resname="event_planner.field.date">
 				<source>Date</source>
 			</trans-unit>
+			<trans-unit id="event_planner.field.title.error" resname="event_planner.field.title.error">
+				<source>Enter a title.</source>
+			</trans-unit>
+			<trans-unit id="event_planner.field.date.error" resname="event_planner.field.date.error">
+				<source>Pick a date.</source>
+			</trans-unit>
 			<trans-unit id="event_planner.field.category" resname="event_planner.field.category">
 				<source>Category</source>
 			</trans-unit>
 			<trans-unit id="event_planner.field.published" resname="event_planner.field.published">
 				<source>Publish right away</source>
-			</trans-unit>
-			<trans-unit id="event_planner.summary.untitled" resname="event_planner.summary.untitled">
-				<source>(no title)</source>
 			</trans-unit>
 			<trans-unit id="event_planner.summary.published" resname="event_planner.summary.published">
 				<source>Published right away.</source>

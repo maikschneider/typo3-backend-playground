@@ -3,7 +3,8 @@
  *
  * Docheader "New event" opens a three-step wizard (details, options, summary) and creates the event on the selected
  * page through the AJAX route `event_planner_create`. Afterwards it announces `event-planner:changed`, and the list
- * reloads. Labels come from TYPO3.lang (locallang.xlf, added by the controller), which works in TYPO3 13 and 14.
+ * reloads. "Next" unlocks only while the step's fields are valid (the pattern of the wizard-form recipe). Labels come
+ * from TYPO3.lang (locallang.xlf, added by the controller), which works in TYPO3 13 and 14.
  */
 
 import { pageId } from '@acme/event-planner/event-list.js';
@@ -24,10 +25,47 @@ const element = (tag, attributes = {}, text = '') => {
   return node;
 };
 
-const field = (label, input) => {
+const field = (label, input, error = '') => {
   const group = element('div', { class: 'form-group' });
   group.append(element('label', { class: 'form-label', for: input.id }, label), input);
+  if (error !== '') {
+    const message = element('div', { class: 'form-text', id: `${input.id}-error`, hidden: '' }, error);
+    input.setAttribute('aria-describedby', message.id);
+    group.append(message);
+  }
   return group;
+};
+
+/**
+ * Slide callback: "Next" unlocks only while every field is valid, errors show once a field was changed (core's
+ * `.has-error`/`.is-invalid`). `data-ready` tells the tour that the step listens.
+ */
+const validateStep = (fields) => () => {
+  const update = () => {
+    let valid = true;
+    for (const { input, isValid } of fields) {
+      const fieldValid = isValid();
+      if ('touched' in input.dataset) {
+        input.closest('.form-group').classList.toggle('has-error', !fieldValid);
+        input.classList.toggle('is-invalid', !fieldValid);
+        input.closest('.form-group').querySelector('.form-text').hidden = fieldValid;
+      }
+      valid &&= fieldValid;
+    }
+    if (valid) {
+      MultiStepWizard.unlockNextStep();
+    } else {
+      MultiStepWizard.lockNextStep();
+    }
+  };
+  for (const { input } of fields) {
+    input.oninput = input.onchange = () => {
+      input.dataset.touched = '';
+      update();
+    };
+    input.dataset.ready = '';
+  }
+  update();
 };
 
 class NewEventWizard {
@@ -50,8 +88,8 @@ class NewEventWizard {
     const dateInput = element('input', { type: 'date', class: 'form-control', id: 'event-planner-date' });
     const detailsSlide = element('div');
     detailsSlide.append(
-      field(TYPO3.lang['event_planner.field.title'], titleInput),
-      field(TYPO3.lang['event_planner.field.date'], dateInput),
+      field(TYPO3.lang['event_planner.field.title'], titleInput, TYPO3.lang['event_planner.field.title.error']),
+      field(TYPO3.lang['event_planner.field.date'], dateInput, TYPO3.lang['event_planner.field.date.error']),
     );
 
     const categorySelect = element('select', { class: 'form-select', id: 'event-planner-category' });
@@ -83,14 +121,18 @@ class NewEventWizard {
 
     const summarySlide = element('div', { class: 'event-planner-summary' });
 
-    // Without this, "Next" stays disabled until a slide calls unlockNextStep().
-    MultiStepWizard.setup.forceSelection = false;
+    // "Next" starts locked on every slide; the slide callbacks unlock it.
+    MultiStepWizard.setup.forceSelection = true;
     MultiStepWizard.addSlide(
       'details',
       TYPO3.lang['event_planner.step.details.title'],
       detailsSlide,
       SeverityEnum.info,
       TYPO3.lang['event_planner.step.details'],
+      validateStep([
+        { input: titleInput, isValid: () => titleInput.value.trim() !== '' },
+        { input: dateInput, isValid: () => /^\d{4}-\d{2}-\d{2}$/.test(dateInput.value) },
+      ]),
     );
     MultiStepWizard.addSlide(
       'options',
@@ -98,6 +140,7 @@ class NewEventWizard {
       optionsSlide,
       SeverityEnum.info,
       TYPO3.lang['event_planner.step.options'],
+      () => MultiStepWizard.unlockNextStep(),
     );
     MultiStepWizard.addSlide(
       'summary',
@@ -114,8 +157,8 @@ class NewEventWizard {
         };
         MultiStepWizard.set('event', values);
         summarySlide.replaceChildren(
-          element('p', { class: 'lead' }, values.title || TYPO3.lang['event_planner.summary.untitled']),
-          element('p', {}, `${categorySelect.selectedOptions[0]?.textContent ?? ''} · ${values.date || '–'}`),
+          element('p', { class: 'lead' }, values.title),
+          element('p', {}, `${categorySelect.selectedOptions[0]?.textContent ?? ''} · ${values.date}`),
           element(
             'p',
             {},
@@ -124,6 +167,7 @@ class NewEventWizard {
               : TYPO3.lang['event_planner.summary.draft'],
           ),
         );
+        MultiStepWizard.unlockNextStep();
       },
     );
     await MultiStepWizard.addFinalProcessingSlide((_slide, settings) => this.save(settings.event));
