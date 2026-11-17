@@ -2,7 +2,8 @@ name: Sync TYPO3
 
 # Pins the newest TYPO3 patch tag per major, syncs it (license gate G7 included), builds, runs smoke and
 # commits the pin as github-actions[bot]. Logic: scripts/sync-bot.ts (`npm run sync:bot`, runs locally too).
-# Nothing is published here; releases are release.yml.
+# Publishing (D4, PLAN.md 1.3): after a pin commit, the bot may release a patch only if every commit since the
+# last release tag is a bot commit (`npm run release -- gate`); otherwise the next manual release.yml run ships it.
 
 on:
   schedule:
@@ -31,6 +32,8 @@ jobs:
     runs-on: ubuntu-24.04
     permissions:
       contents: write
+    outputs:
+      sha: ${{ steps.push.outputs.sha }}
     env:
       # Commits land on main only; scheduled runs have no inputs, so they commit.
       COMMIT: ${{ github.ref == 'refs/heads/main' && !inputs.dry-run }}
@@ -60,7 +63,76 @@ jobs:
           npm run sync:bot -- "${args[@]}"
       # Bot and humans write disjoint paths (PLAN.md 1.3), so the rebase can't conflict; if it fails, the job fails.
       - name: Push
+        id: push
         if: env.COMMIT == 'true'
         run: |
           git pull --rebase origin main
           git push origin HEAD:main
+          echo "sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+
+  # PUBLISH GUARD (same as release.yml): the D4 publish path stays off until Maik has done the one-time setup
+  # (README.md "Publishing") and OKs it. It needs all of:
+  #   1. a manual run (workflow_dispatch) on main that committed (dry-run unchecked); scheduled runs never publish,
+  #   2. the repository variable NPM_PUBLISH_ENABLED set to 'true' (unset by default, so these jobs are skipped),
+  #   3. the D4 gate below,
+  #   4. an approval in the GitHub environment npm-publish (required reviewers),
+  #   5. package.json without "private": true (scripts/release.ts refuses otherwise).
+  gate:
+    name: D4 publish gate
+    needs: sync
+    if: github.event_name == 'workflow_dispatch' && needs.sync.outputs.sha != '' && vars.NPM_PUBLISH_ENABLED == 'true'
+    runs-on: ubuntu-24.04
+    outputs:
+      publish: ${{ steps.gate.outputs.publish }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ needs.sync.outputs.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 24
+      - id: gate
+        # Plain Node, no npm ci needed.
+        run: npm run release -- gate
+
+  ci:
+    name: CI
+    needs: [sync, gate]
+    if: needs.gate.outputs.publish == 'true'
+    uses: ./.github/workflows/ci.yml
+    with:
+      ref: ${{ needs.sync.outputs.sha }}
+
+  publish:
+    name: Publish patch to npm
+    needs: [sync, gate, ci]
+    if: needs.gate.outputs.publish == 'true'
+    runs-on: ubuntu-24.04
+    environment: npm-publish
+    permissions:
+      contents: write # push the tag, create the GitHub release
+      id-token: write # npm trusted publishing (OIDC)
+    env:
+      GIT_COMMITTER_NAME: github-actions[bot]
+      GIT_COMMITTER_EMAIL: 41898282+github-actions[bot]@users.noreply.github.com
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ needs.sync.outputs.sha }}
+          fetch-depth: 0
+          # The tag push needs the token.
+          persist-credentials: true
+      # No dependency cache in a release build.
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 24
+      # Trusted publishing needs npm >= 11.5.1.
+      - run: npm install -g npm@^11.5.1
+      - run: npm ci
+      - run: npm run sync 13 14
+      # Checks D4 again on the commit it publishes.
+      - run: npm run release -- publish --bump patch --bot
+        env:
+          GH_TOKEN: ${{ github.token }}

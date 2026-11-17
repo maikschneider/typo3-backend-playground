@@ -36,6 +36,7 @@
     "prepack": "npm run build",
     "sync": "node src/sync/index.ts",
     "sync:bot": "node scripts/sync-bot.ts",
+    "release": "node scripts/release.ts",
     "chromium": "playwright-core install chromium",
     "smoke": "npm run build && node dist/cli/index.js smoke",
     "test:e2e": "node --test --test-concurrency=1 \"tests/e2e/**/*.test.ts\"",

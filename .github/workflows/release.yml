@@ -1,0 +1,80 @@
+name: Release
+
+# Manual tool release (PLAN.md 1.1, D4): runs the CI jobs, previews the release, then publishes the next
+# version to npm with dist-tag `latest` through npm trusted publishing (OIDC, no NPM_TOKEN) and pushes the
+# tag vX.Y.Z. Logic: scripts/release.ts (`npm run release`). The one-time setup is in README.md "Publishing".
+
+on:
+  workflow_dispatch:
+    inputs:
+      bump:
+        description: "Version bump from the last release tag (first release: minor → 0.1.0)"
+        type: choice
+        options: [patch, minor, major]
+        default: patch
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  ci:
+    name: CI
+    uses: ./.github/workflows/ci.yml
+
+  preview:
+    name: Preview (version, pins, tarball)
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 24
+      - run: npm ci
+      - run: npm run sync 13 14
+      - run: npm run release -- publish --bump "$BUMP" --dry-run
+        env:
+          BUMP: ${{ inputs.bump }}
+
+  publish:
+    name: Publish to npm
+    needs: [ci, preview]
+    # PUBLISH GUARD: publishing stays off until Maik has done the one-time setup (README.md "Publishing")
+    # and OKs the release. It needs all of:
+    #   1. a manual run (workflow_dispatch; this workflow has no other trigger) on main,
+    #   2. the repository variable NPM_PUBLISH_ENABLED set to 'true' (unset by default, so this job is skipped),
+    #   3. an approval in the GitHub environment npm-publish (required reviewers),
+    #   4. package.json without "private": true (scripts/release.ts refuses otherwise).
+    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && vars.NPM_PUBLISH_ENABLED == 'true'
+    runs-on: ubuntu-24.04
+    environment: npm-publish
+    permissions:
+      contents: write # push the tag, create the GitHub release
+      id-token: write # npm trusted publishing (OIDC)
+    env:
+      GIT_COMMITTER_NAME: github-actions[bot]
+      GIT_COMMITTER_EMAIL: 41898282+github-actions[bot]@users.noreply.github.com
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          # The tag push needs the token.
+          persist-credentials: true
+      # No dependency cache in a release build.
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 24
+      # Trusted publishing needs npm >= 11.5.1.
+      - run: npm install -g npm@^11.5.1
+      - run: npm ci
+      - run: npm run sync 13 14
+      - run: npm run release -- publish --bump "$BUMP"
+        env:
+          BUMP: ${{ inputs.bump }}
+          GH_TOKEN: ${{ github.token }}
