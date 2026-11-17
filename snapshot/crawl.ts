@@ -136,7 +136,7 @@ export async function crawl(options: CrawlOptions): Promise<{ files: Map<string,
   return { files, fragments };
 }
 
-async function login(page: Page, options: CrawlOptions): Promise<void> {
+export async function login(page: Page, options: Pick<CrawlOptions, 'url' | 'password'>): Promise<void> {
   await page.goto(`${options.url}/typo3/`, { waitUntil: 'networkidle' });
   await page.fill('#t3-username', 'admin');
   await page.fill('#t3-password', options.password);
@@ -149,7 +149,7 @@ async function login(page: Page, options: CrawlOptions): Promise<void> {
  * Raw HTML of a backend URL as the browser requests it: `ReferrerEnforcer` wants a same-origin referrer,
  * and `BackendModuleValidator` serves a module as the full frame unless the request comes from an iframe.
  */
-async function get(
+export async function get(
   request: APIRequestContext,
   base: string,
   path: string,
@@ -187,7 +187,7 @@ function documentHtml(nodes: HtmlNode[], context: NormalizeContext): string {
   return serializeHtml(normalizeNodes(normalizeSystemInformation([html]), context));
 }
 
-function bodyHtml(nodes: HtmlNode[], context: NormalizeContext): string {
+export function bodyHtml(nodes: HtmlNode[], context: NormalizeContext): string {
   const body = find(nodes, (node) => node.name === 'body');
   if (!body) throw new Error('No <body> element');
   return serializeHtml(normalizeNodes(body.children, context));
