@@ -26,6 +26,16 @@ export interface ImportMapResolver {
 
 export type ImportMap = { imports: Record<string, string> };
 
+/** Longest-prefix lookup like the browser's import map resolution. */
+export function resolveSpecifier(imports: Record<string, string>, specifier: string): string | null {
+  if (imports[specifier] !== undefined) return imports[specifier];
+  let best = '';
+  for (const key of Object.keys(imports)) {
+    if (key.endsWith('/') && specifier.startsWith(key) && key.length > best.length) best = key;
+  }
+  return best === '' ? null : `${imports[best]}${specifier.slice(best.length)}`;
+}
+
 export function resolveExtPath(target: string, resolver: ImportMapResolver, context: string): string {
   const match = /^EXT:([a-z0-9_]+)\/Resources\/Public\/(.*)$/.exec(target);
   if (!match) {

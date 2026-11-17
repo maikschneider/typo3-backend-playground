@@ -7,12 +7,12 @@ import { normalizeBase } from '../export/rebase.ts';
 import { serveStatic } from '../export/static-server.ts';
 import { majors, parseMajors, typo3Dir } from '../paths.ts';
 import { portCheck, reportPortCheck } from '../port-check/index.ts';
-import { Project } from '../project/project.ts';
+import { type ColorScheme, colorSchemes, Project } from '../project/project.ts';
 import { startServer } from '../server/server.ts';
 import { NoBrowserError } from './browser.ts';
 import { reportCatalog } from './catalog.ts';
 import { createProject, listRecipes, parseExtensionArgument } from './new.ts';
-import { parseViewport, reportShot, shot, shotScenario } from './shot.ts';
+import { parseViewport, reportShot, type ShotResult, shot, shotActions, shotScenario } from './shot.ts';
 import { reportSmoke, smoke } from './smoke.ts';
 
 const { version } = JSON.parse(readFileSync(new URL('../../package.json', import.meta.url), 'utf8')) as {
@@ -29,12 +29,14 @@ Commands:
   serve [--port 8080] [--host 127.0.0.1] [--frame]
       Serve the project in the current directory; reloads the browser on file changes.
       --frame opens modules inside the backend frame at /<13|14>/typo3/. Standalone is the default.
-  shot <module-id|path> [--typo3 13,14] [--frame] [--click <selector>]... [--wait <selector>]
-       [--viewport 1400x900] [--out shots]
+  shot <module-id|path> [--typo3 13,14] [--frame] [--click <selector>]... [--fill <selector>=<value>]...
+       [--check <selector>]... [--wait <selector>]... [--color-scheme light,dark] [--viewport 1400x900] [--out shots]
       One screenshot per TYPO3 version. Exits non-zero on console errors or a missing --wait selector.
-      --frame shows the module inside the backend frame (menu, page tree); --click and --wait then
+      --click, --fill (also picks a <select> option), --check and --wait run in the given order.
+      --frame shows the module inside the backend frame (menu, page tree); the selectors then
       look in the module first, then in the top frame (modals).
-  shot --scenario <name> [--typo3 13,14] [--viewport 1400x900] [--out shots]
+      --color-scheme takes one screenshot per scheme (auto, light, dark) and adds it to the file name.
+  shot --scenario <name> [--typo3 13,14] [--color-scheme light,dark] [--viewport 1400x900] [--out shots]
       One screenshot per step of playground/scenarios/<name>.json (slides), taken from an export.
   export [--typo3 13,14] [--base /] [--out site] [--serve] [--port 8080]
       Writes a static click dummy: the backend frame, every module page, core assets and the mocks,
@@ -57,6 +59,16 @@ Options:
 
 Core TypeScript sources (look up APIs here; the compiled JS is minified):
 ${majors.map((major) => `  TYPO3 ${major}: ${join(typo3Dir(major), 'sources')}`).join('\n')}`;
+
+function parseColorSchemes(value: string): ColorScheme[] {
+  return value.split(',').map((part) => {
+    const scheme = part.trim() as ColorScheme;
+    if (!colorSchemes.includes(scheme)) {
+      throw new Error(`Unknown color scheme "${part}", use ${colorSchemes.join(', ')}`);
+    }
+    return scheme;
+  });
+}
 
 async function main(argv: string[]): Promise<number> {
   const [command, ...rest] = argv;
@@ -86,13 +98,17 @@ async function main(argv: string[]): Promise<number> {
       extension: parseExtensionArgument(values.ext),
       typo3: values.typo3 ? parseMajors(values.typo3) : undefined,
     });
+    const project = new Project(resolve(target));
+    const module = (await project.modules()).find((candidate) => candidate.identifier === startModule);
+    const { typo3 } = project.config();
     console.log(`Created ${target} from the "${values.recipe}" recipe.
 
   cd ${target}
-  tbp serve                         # http://127.0.0.1:8080
-  tbp shot ${startModule} --typo3 13,14
+  tbp serve                         # http://127.0.0.1:8080/${typo3[0]}/typo3${module?.path ?? '/'}
+  tbp shot ${startModule} --typo3 ${typo3.join(',')}
 
-packages/ is the extension, playground/ is sample data that is never ported (see PORTING.md).`);
+packages/ is the extension, playground/ is sample data that is never ported (see PORTING.md).
+Only keys and identifiers were renamed: rewrite the recipe's labels (module title, headings) in the xlf files.`);
     return 0;
   }
 
@@ -128,13 +144,17 @@ packages/ is the extension, playground/ is sample data that is never ported (see
   }
 
   if (command === 'shot') {
-    const { values, positionals } = parseArgs({
+    const { values, positionals, tokens } = parseArgs({
       args: rest,
       allowPositionals: true,
+      tokens: true,
       options: {
         typo3: { type: 'string' },
         click: { type: 'string', multiple: true, default: [] },
-        wait: { type: 'string' },
+        fill: { type: 'string', multiple: true, default: [] },
+        check: { type: 'string', multiple: true, default: [] },
+        wait: { type: 'string', multiple: true, default: [] },
+        'color-scheme': { type: 'string' },
         viewport: { type: 'string', default: '1400x900' },
         out: { type: 'string', default: 'shots' },
         frame: { type: 'boolean', default: false },
@@ -142,33 +162,45 @@ packages/ is the extension, playground/ is sample data that is never ported (see
       },
     });
     const [target] = positionals;
+    const actions = shotActions(tokens);
+    const schemes = values['color-scheme'] === undefined ? [undefined] : parseColorSchemes(values['color-scheme']);
+    const results: ShotResult[] = [];
     if (values.scenario !== undefined) {
       const project = Project.find(process.cwd());
-      const results = await shotScenario(project, {
-        scenario: values.scenario,
-        majors: values.typo3 ? parseMajors(values.typo3) : project.config().typo3,
-        viewport: parseViewport(values.viewport),
-        out: resolve(values.out),
-      });
+      for (const colorScheme of schemes) {
+        results.push(
+          ...(await shotScenario(project, {
+            scenario: values.scenario,
+            majors: values.typo3 ? parseMajors(values.typo3) : project.config().typo3,
+            viewport: parseViewport(values.viewport),
+            out: resolve(values.out),
+            colorScheme,
+          })),
+        );
+      }
       return reportShot(results, process.cwd()) ? 0 : 1;
     }
     if (!target) {
       console.error(
-        'Usage: tbp shot <module-id|path> [--typo3 13,14] [--frame] [--click <selector>]... [--wait <selector>]',
+        'Usage: tbp shot <module-id|path> [--typo3 13,14] [--frame] [--click|--check <selector>]... [--fill <selector>=<value>]... [--wait <selector>]',
       );
       return 2;
     }
     const project = Project.find(process.cwd());
-    const results = await shot(project, {
-      target,
-      majors: values.typo3 ? parseMajors(values.typo3) : project.config().typo3,
-      clicks: values.click,
-      wait: values.wait ?? null,
-      viewport: parseViewport(values.viewport),
-      out: resolve(values.out),
-      settleMs: 600,
-      frame: values.frame,
-    });
+    for (const colorScheme of schemes) {
+      results.push(
+        ...(await shot(project, {
+          target,
+          majors: values.typo3 ? parseMajors(values.typo3) : project.config().typo3,
+          actions,
+          viewport: parseViewport(values.viewport),
+          out: resolve(values.out),
+          settleMs: 600,
+          frame: values.frame,
+          colorScheme,
+        })),
+      );
+    }
     return reportShot(results, process.cwd()) ? 0 : 1;
   }
 

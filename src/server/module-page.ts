@@ -1,6 +1,6 @@
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { adapterFor, catalogFile } from '../adapters/index.ts';
+import { adapterFor, catalogFile, colorSchemeAttributes } from '../adapters/index.ts';
 import { createPageRendererState, type FluidEnvironment, FluidLite, type Value } from '../fluid-lite/render.ts';
 import { escapeHtml } from '../html.ts';
 import { type Major, typo3Dir } from '../paths.ts';
@@ -430,7 +430,10 @@ async function renderPage(context: PageContext, spec: PageSpec, options: { dev: 
   const settings = { ...adapter.settings(await ajaxUrls(context)), ...pageRenderer.inlineSettings };
   const modules = [...new Set([...adapter.headModules(), ...pageRenderer.javaScriptModules])];
   const title = pageRenderer.pageTitle ?? page.title ?? spec.identifier;
-  const htmlAttributes = Object.entries(adapter.htmlAttributes())
+  const htmlAttributes = Object.entries({
+    ...adapter.htmlAttributes(),
+    ...colorSchemeAttributes(context.project.config().colorScheme),
+  })
     .map(([name, value]) => ` ${name}="${escapeHtml(value)}"`)
     .join('');
   const head = [

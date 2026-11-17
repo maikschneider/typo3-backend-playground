@@ -8,6 +8,10 @@ import { type PhpValue, readPhpConfig } from './php-config.ts';
  * sample data under `playground/`. Everything is read fresh per request, so edits show on reload.
  */
 
+/** `uc['colorScheme']` of the backend user: `auto` follows the browser (13 and 14). */
+export type ColorScheme = 'auto' | 'light' | 'dark';
+export const colorSchemes: readonly ColorScheme[] = ['auto', 'light', 'dark'];
+
 export interface PlaygroundConfig {
   name: string;
   typo3: Major[];
@@ -15,6 +19,8 @@ export interface PlaygroundConfig {
   startModule?: string;
   /** Badge text of exported sites (PLAN.md 11.2), false = none; default "Prototype · sample data" */
   badge?: string | false;
+  /** Color scheme of the simulated backend user, default `auto` */
+  colorScheme: ColorScheme;
 }
 
 export interface Extension {
@@ -139,9 +145,12 @@ async function optionalConfig(file: string): Promise<PhpValue | null> {
 
 export class Project {
   readonly root: string;
+  /** Settings that win over `playground.json`, e.g. `shot --color-scheme` */
+  private readonly overrides: Partial<PlaygroundConfig>;
 
-  constructor(root: string) {
+  constructor(root: string, overrides: Partial<PlaygroundConfig> = {}) {
     this.root = resolve(root);
+    this.overrides = overrides;
   }
 
   static find(start: string): Project {
@@ -166,12 +175,18 @@ export class Project {
     if (config.badge !== undefined && config.badge !== false && typeof config.badge !== 'string') {
       throw new ProjectError('playground.json: "badge" must be a text or false');
     }
+    const colorScheme = config.colorScheme ?? 'auto';
+    if (!colorSchemes.includes(colorScheme)) {
+      throw new ProjectError(`playground.json: "colorScheme" must be one of ${colorSchemes.join(', ')}`);
+    }
     return {
       name: config.name ?? 'playground',
       typo3,
       extensions: config.extensions,
       startModule: config.startModule,
       badge: config.badge,
+      colorScheme,
+      ...this.overrides,
     };
   }
 

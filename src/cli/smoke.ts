@@ -2,7 +2,7 @@ import { mkdtempSync, readdirSync, readFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, relative } from 'node:path';
 import type { Browser, Page } from 'playwright-core';
-import { adapterFor } from '../adapters/index.ts';
+import { adapterFor, catalogFile } from '../adapters/index.ts';
 import { type Major, typo3Dir } from '../paths.ts';
 import { Project } from '../project/project.ts';
 import { type PlaygroundServer, startServer } from '../server/server.ts';
@@ -11,7 +11,7 @@ import { createProject } from './new.ts';
 
 /**
  * `smoke` (PLAN.md 2.4, steps 1, 2 and 4): proves that the bundled core assets of each TYPO3 major
- * work in the playground. Runs against a throwaway copy of the wizard recipe, so it needs no project.
+ * work in the playground. Runs against throwaway copies of the module recipe, so it needs no project.
  */
 
 /** Modules that fail to import outside their own page, with the reason. Anything else failing (or passing) is a regression. */
@@ -123,6 +123,8 @@ const timeout = { timeout: 10_000 };
 
 async function runtimeChecks(page: Page, major: Major): Promise<SmokeCheck[]> {
   const checks: SmokeCheck[] = [];
+  const { typo3, features } = adapterFor(major).manifest;
+  const { virtualLabels } = features;
 
   checks.push(
     await check('Modal.confirm', async () => {
@@ -130,9 +132,11 @@ async function runtimeChecks(page: Page, major: Major): Promise<SmokeCheck[]> {
         page,
         `const { default: Modal } = await import('@typo3/backend/modal.js');
         const { SeverityEnum } = await import('@typo3/backend/enum/severity.js');
-        Modal.confirm('Smoke confirm', 'Body', SeverityEnum.warning, [
+        const modal = Modal.confirm('Smoke confirm', 'Body', SeverityEnum.warning, [
           { text: 'OK', name: 'ok', trigger: (event, modal) => modal.hideModal() },
-        ]);`,
+        ]);
+        // 13 ignores hideModal() while Bootstrap's show transition runs
+        await new Promise((resolve) => modal.addEventListener('typo3-modal-shown', resolve, { once: true }));`,
       );
       const modal = page.locator('typo3-backend-modal').filter({ hasText: 'Smoke confirm' });
       await modal.locator('button[name="ok"]').click(timeout);
@@ -171,6 +175,7 @@ async function runtimeChecks(page: Page, major: Major): Promise<SmokeCheck[]> {
 
   checks.push(
     await check('MultiStepWizard', async () => {
+      if (!features.multiStepWizard) return `skipped: TYPO3 ${typo3} has no MultiStepWizard`;
       await inPage(
         page,
         `const { default: MultiStepWizard } = await import('@typo3/backend/multi-step-wizard.js');
@@ -203,10 +208,10 @@ async function runtimeChecks(page: Page, major: Major): Promise<SmokeCheck[]> {
         MultiStepWizard.dismiss();`,
       );
       await wizard.waitFor({ state: 'detached', ...timeout });
-      // v13 reads the button labels from TYPO3.lang (top frame label files), v14 from ~labels/core.wizard
+      // 13 and 14.0/14.1 read the button labels from TYPO3.lang (top frame label files), later 14 from ~labels/core.wizard
       const expected = await inPage<string>(
         page,
-        major >= 14
+        virtualLabels
           ? `const { default: labels } = await import('~labels/core.wizard');
             return labels.get('wizard.button.next');`
           : `return TYPO3.lang['wizard.button.next'] ?? '';`,
@@ -214,7 +219,7 @@ async function runtimeChecks(page: Page, major: Major): Promise<SmokeCheck[]> {
       if (expected === '' || nextLabel !== expected) {
         throw new Error(`"Next" button says "${nextLabel}", expected the label "${expected}"`);
       }
-      return `3 slides, Next/Prev, progress tracker, "${nextLabel}" from ${major >= 14 ? '~labels/core.wizard' : 'TYPO3.lang'}`;
+      return `3 slides, Next/Prev, progress tracker, "${nextLabel}" from ${virtualLabels ? '~labels/core.wizard' : 'TYPO3.lang'}`;
     }),
   );
 
@@ -239,6 +244,9 @@ async function smokeMajor(browser: Browser, server: PlaygroundServer, major: Maj
     if (message.type() === 'error') errors.push(`console.error: ${message.text()}`);
   });
   page.on('pageerror', (error) => errors.push(`uncaught: ${error.message}`));
+  page.on('response', (response) => {
+    if (response.status() >= 400) errors.push(`${response.status()} ${response.url()}`);
+  });
   const response = await page.goto(url, { waitUntil: 'networkidle' });
   if (!response?.ok()) errors.push(`${url} answered ${response?.status()}`);
   checks.push(...(await runtimeChecks(page, major)));
@@ -249,7 +257,10 @@ async function smokeMajor(browser: Browser, server: PlaygroundServer, major: Maj
     detail: errors.length === 0 ? 'clean' : errors.join('\n'),
   });
   await context.close();
-  return { major, typo3: adapterFor(major).manifest.typo3, checks };
+  const { typo3 } = adapterFor(major).manifest;
+  // The frame and settings come from the catalog; a recording of another tag can explain a red frame check
+  const recorded = (JSON.parse(catalogFile(major, 'index.json')) as { typo3: string }).typo3;
+  return { major, typo3: recorded === typo3 ? typo3 : `${typo3} (catalog recorded from ${recorded})`, checks };
 }
 
 async function frameCheck(browser: Browser, server: PlaygroundServer, major: Major): Promise<SmokeCheck> {
@@ -262,15 +273,23 @@ async function frameCheck(browser: Browser, server: PlaygroundServer, major: Maj
       page.on('console', (message) => {
         if (message.type() === 'error') errors.push(message.text());
       });
+      page.on('response', (response) => {
+        if (response.status() >= 400) errors.push(`${response.status()} ${response.url()}`);
+      });
       await page.goto(`${server.url}/${major}/typo3/module/web/frame`, { waitUntil: 'networkidle' });
       const module = page.frameLocator('iframe[name="list_frame"]');
-      await module.locator('.module[data-module-name="web_frame"]').waitFor(timeout);
-      await page.locator('[role="treeitem"]').nth(1).click(timeout);
-      await page.waitForURL(`**/${major}/typo3/module/web/frame?id=1`, timeout);
-      await page.waitForLoadState('networkidle');
-      await module.locator('.module[data-module-name="web_frame"]').waitFor(timeout);
-      await module.locator('a.t3js-frame-new').click(timeout);
-      await page.locator('typo3-backend-modal .modal-body').waitFor(timeout);
+      try {
+        await module.locator('.module[data-module-name="web_frame"]').waitFor(timeout);
+        await page.locator('[role="treeitem"]').nth(1).click(timeout);
+        await page.waitForURL(`**/${major}/typo3/module/web/frame?id=1`, timeout);
+        await page.waitForLoadState('networkidle');
+        await module.locator('.module[data-module-name="web_frame"]').waitFor(timeout);
+        await module.locator('a.t3js-frame-new').click(timeout);
+        await page.locator('typo3-backend-modal .modal-body').waitFor(timeout);
+      } catch (error) {
+        // The page's own errors usually explain a timeout
+        throw new Error([(error as Error).message.split('\n')[0], ...errors].join('; '));
+      }
       if (errors.length) throw new Error(errors.join('; '));
       return 'menu, page tree, id routing, module iframe and top-frame modal; console clean';
     } finally {
@@ -282,7 +301,7 @@ async function frameCheck(browser: Browser, server: PlaygroundServer, major: Maj
 export async function smoke(majors: Major[]): Promise<SmokeResult[]> {
   const scratch = mkdtempSync(join(tmpdir(), 'tbp-smoke-'));
   try {
-    createProject({ target: scratch, recipe: 'wizard', extension: { vendor: 'tbp', extKey: 'smoke' } });
+    createProject({ target: scratch, recipe: 'module', extension: { vendor: 'tbp', extKey: 'smoke' } });
     const server = await startServer(new Project(scratch), { port: 0, host: '127.0.0.1', dev: false, log: () => {} });
     try {
       const browser = await launchChromium();

@@ -1,6 +1,14 @@
+import type { Major } from '../paths.ts';
+
 /** Inputs of the sync (PLAN.md section 2). Adding a sysext is a one-line change plus the size check. */
 
 export const repositoryUrl = 'https://github.com/TYPO3/typo3.git';
+
+/**
+ * Oldest tag per major the playground supports (PLAN.md 9, G2). Older ones fail the snapshot job's contract
+ * fixture (13.4.19 has no `DropDownButton::setDisabled()`) or core's own smoke (13.4.0 to 13.4.18).
+ */
+export const minimumTags: Record<Major, string> = { 13: 'v13.4.20', 14: 'v14.0.0' };
 
 /** Sysexts whose public assets, labels and import maps ship. `filelist` is imported by the backend's file tree. */
 export const sysexts = ['core', 'backend', 'filelist'] as const;
@@ -27,13 +35,22 @@ export const allowedLicenses = ['MIT', 'ISC', 'BSD-2-Clause', 'BSD-3-Clause', 'A
 /** Licenses whose full text has to travel with the files (OFL-1.1 section 2: fonts). */
 export const licensesWithText = ['OFL-1.1'];
 
-/** `Contrib/` entries whose name differs from their npm package. */
-export const contribPackages: Record<string, string> = { markjs: 'mark.js' };
+/** `Contrib/` entries whose name differs from their npm package (13.4.0 still used the short names). */
+export const contribPackages: Record<string, string> = {
+  markjs: 'mark.js',
+  mark: 'mark.js',
+  interact: 'interactjs',
+  'tablesort.dotsep': 'tablesort',
+  'tablesort.number': 'tablesort',
+};
 
-/** Runtime dependencies of `Build/package.json` that live in sysexts outside `sysexts`, so they don't ship. */
+/**
+ * Runtime dependencies of `Build/package.json` that live in sysexts outside `sysexts`, so they don't ship.
+ * A name ending in `*` matches by prefix: older tags (13.4.0, 14.0.0 … 14.2.0) depend on every `@ckeditor/ckeditor5-*` package.
+ */
 export const notShipped: { name: string; why: string }[] = [
   { name: 'ckeditor5', why: 'rte_ckeditor' },
-  { name: '@ckeditor/ckeditor5-inspector', why: 'rte_ckeditor' },
+  { name: '@ckeditor/*', why: 'rte_ckeditor' },
   { name: 'chart.js', why: 'dashboard' },
 ];
 

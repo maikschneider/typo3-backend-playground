@@ -24,7 +24,7 @@ tbp shot web_demo --click '#open-wizard' --wait '.modal-multi-step-wizard' --typ
 tbp port-check
 ```
 
-`tbp shot` needs a Chromium. A cached Playwright Chromium is found automatically; otherwise run `npx playwright-core install chromium` once. The project's `AGENTS.md` (written by `tbp new`) has the full rules; read it first.
+`tbp shot` needs a Chromium. A cached Playwright Chromium is found automatically; otherwise run `npx playwright-core install chromium` once. With the package installed locally, run `npx tbp …`. The project's `AGENTS.md` (written by `tbp new`; in the package: `recipes/_project/guide.md`) has the full rules; read it first.
 
 ## Recipes
 
@@ -37,7 +37,9 @@ Pick the closest one; each is a complete project with a `PORTING.md`.
 | `ajax-action` | a button per row → `AjaxRequest` with a spinner → success/warning notification | `warmup.js`, `Templates/CacheWarmup/Index.html` | `tbp shot web_<key> --click 'tr[data-site="main"] button' --wait '.alert-success'` |
 | `lit-element` | a lit web component (light DOM, reactive properties, core progress bar) that saves through AJAX | `checklist.js`, `Templates/Checklist/Index.html` | `tbp shot web_<key> --click '#<key-with-dashes>-item-2' --click '#<key-with-dashes>-item-3' --wait '.alert-success'` |
 
-`tbp new` renames every spelling of the recipe's extension key: `--ext acme/demo` gives module `web_demo`, JS prefix `@acme/demo/`, ids and CSS classes `demo-…`, label keys `demo.…`.
+`tbp new` renames every spelling of the recipe's extension key: `--ext acme/demo` gives module `web_demo`, JS prefix `@acme/demo/`, ids and CSS classes `demo-…`, label keys `demo.…`. Human labels (module title, headings) keep the recipe's wording; rewrite them in the xlf files.
+
+A wizard with real form fields (text, date, select, switch, per-step validation as in the guide's "Wizard gotchas"): start from `examples/showcase` in the package rather than the `wizard` recipe.
 
 ## Click dummies
 
@@ -76,13 +78,14 @@ The catalog holds markup recorded in real TYPO3 13 and 14: styleguide components
 | Bootstrap `.progress` | styled | unstyled: use `<typo3-backend-progress-bar>` |
 | Template names | `*.html` only | `*.html` and `*.fluid.html` |
 | Theme | `data-theme="auto"`, Source Sans | `data-theme="fresh"`, Open Sans |
+| Color scheme | `"colorScheme"` in `playground.json` (`auto`, `light`, `dark`); `shot --color-scheme light,dark` | same |
 
 ## Verification loop
 
 1. Edit `packages/<ext>/` (templates, JS, xlf) and the sample data in `playground/`.
 2. `tbp port-check`: no errors. It checks imports, routes and mocks, PHP stubs (`Class::method` of every route), labels, icons, frame hacks, hard-coded URLs, inline scripts, Fluid arguments per version and v14 modal triggers.
-3. `tbp shot <module-id> --typo3 13,14` for every state you changed (`--click` and `--wait` reach modals; `--frame` shows the module in the backend frame with menu and page tree). It exits non-zero on a console error or failed request.
-4. Look at both PNGs in `shots/`. Fix, repeat.
+3. `tbp shot <module-id> --typo3 13,14` for every state you changed. `--click`, `--fill '<selector>=<value>'`, `--check` and `--wait` run in the given order and reach modals, validation errors and saved states; `--frame` shows the module in the backend frame with menu and page tree; `--color-scheme light,dark` adds a dark shot. It exits non-zero on a console error or failed request.
+4. Look at every PNG in `shots/`. Fix, repeat.
 5. Keep the PHP stubs, the page JSON and the mocks in sync: the stubs are what gets ported.
 6. Click dummies: `tbp shot --scenario <name> --typo3 13,14` exits 0; look at every slide.
 
@@ -108,8 +111,8 @@ Follow the recipe's `PORTING.md`. In short:
 - Modals and notifications render in the top frame of the real backend. Pass modal and wizard slide content as DOM nodes or a lit template; a string is shown as text.
 - Never write `top.`, `parent.` or `window.TYPO3 =`, never hard-code `/typo3/` URLs (use `TYPO3.settings.ajaxUrls.<route id>`), never put an inline `<script>` in a template (CSP).
 - Write `TYPO3.lang['<key>']` with a literal key and list the xlf in `labelFiles`; `port-check` can't check computed keys.
-- `MultiStepWizard`: set `MultiStepWizard.setup.forceSelection = false` (the property) or call `unlockNextStep()`; don't import `java-script-module-import-event-handler.js`.
+- `MultiStepWizard`: set `MultiStepWizard.setup.forceSelection = false` (the property) or call `unlockNextStep()`; don't import `java-script-module-import-event-handler.js`. To validate per step, keep `forceSelection` and lock/unlock "Next" in each slide's callback. On 13 the first slide's callback runs after the modal fade: let it set a marker (`data-ready`) and `--wait` for that before `--fill`. TYPO3 15 removes `MultiStepWizard`.
 - Lit elements: render into the light DOM (`createRenderRoot() { return this; }`) so the backend CSS applies; use `static properties` (no decorators without a build step); bind form state with `live()` when a failed request has to reset it.
-- Datetime values written by your own JS: TYPO3 13 and 14 parse ISO strings differently; prefer core's date picker.
+- Datetime values written by your own JS: TYPO3 13 and 14 parse ISO strings differently. A native `<input type="date">` (value always `Y-m-d`) is fine for a plain date; core's date picker has no recipe or catalog fragment.
 - Keep `ajax_` out of AJAX route identifiers and therefore out of extension keys: TYPO3 13 strips every `ajax_` when it builds `TYPO3.settings.ajaxUrls`, and the JS then reads `undefined`.
 - Docheader buttons belong in the page JSON (the controller adds them), not in the template; core throws on a link button without `href`, `title` and `icon`.

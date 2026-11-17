@@ -175,6 +175,34 @@ describe('frame: server routes', () => {
   });
 });
 
+describe('frame: color scheme', () => {
+  it('puts a light or dark colorScheme on the <html> of the frame and the module page, like PageRenderer', async () => {
+    const demo = project('scheme');
+    const dark = new Project(demo.root, { colorScheme: 'dark' });
+    const servers = await Promise.all(
+      [demo, dark].map((target) => startServer(target, { port: 0, host: '127.0.0.1', dev: false, log: () => {} })),
+    );
+    try {
+      const [auto, darkServer] = servers.map((server) => server.url);
+      for (const major of [13, 14] as const) {
+        const page = (url: string | undefined, path: string) =>
+          fetch(`${url}/${major}/typo3/${path}`).then((r) => r.text());
+        assert.match(await page(darkServer, 'module/web/scheme'), /<html[^>]* data-color-scheme="dark"/);
+        assert.match(await page(darkServer, 'main?redirect=web_scheme'), /<html[^>]* data-color-scheme="dark"/);
+        assert.doesNotMatch(await page(auto, 'module/web/scheme'), /data-color-scheme/);
+        assert.doesNotMatch(await page(auto, 'main?redirect=web_scheme'), /data-color-scheme/);
+      }
+    } finally {
+      await Promise.all(servers.map((server) => server.close()));
+    }
+    writeFileSync(
+      join(demo.root, 'playground.json'),
+      JSON.stringify({ extensions: ['packages/scheme'], colorScheme: 'dim' }),
+    );
+    assert.throws(() => demo.config(), /"colorScheme" must be one of auto, light, dark/);
+  });
+});
+
 describe('sync: pruned icons', () => {
   it('keeps the default avatar of the user toolbar item, no other single SVG icon', () => {
     for (const major of [13, 14] as const) {

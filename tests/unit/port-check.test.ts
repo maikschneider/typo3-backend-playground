@@ -153,6 +153,12 @@ describe('port-check', () => {
     },
     {
       rule: 'labels',
+      level: 'warn',
+      seed: prependJs("const label = (key) => TYPO3.lang['pc_demo.' + key];"),
+      match: /computed TYPO3\.lang\[…\] key: port-check cannot check it/,
+    },
+    {
+      rule: 'labels',
       seed: (dir) => edit(dir, page, (text) => text.replace('flash.failed.message', 'flash.missing')),
       match: /flashMessages\[1\]\.message: label .*flash\.missing not found/,
     },

@@ -1,6 +1,8 @@
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { type Major, packageRoot, typo3Dir } from '../paths.ts';
+import { type ImportMap, resolveSpecifier } from '../project/importmap.ts';
+import type { ColorScheme } from '../project/project.ts';
 import type { DocHeaderContext, DocHeaderData, ModuleLayoutParts } from '../shell/types.ts';
 import * as shell13 from '../shell/v13.ts';
 import * as shell14 from '../shell/v14.ts';
@@ -15,6 +17,8 @@ export interface Adapter {
   manifest: Manifest;
   /** Modules a module page loads, in order; module-only mode adds what the backend frame would provide. */
   headModules(): string[];
+  /** Whether the synced tag ships a core module specifier (see `coreFileExists()`). */
+  shipsModule(specifier: string): boolean;
   /** Attributes of the `<html>` tag a module page gets for a user without theme settings. */
   htmlAttributes(): Record<string, string>;
   /** The docheader parts core adds without the controller asking for them. */
@@ -29,7 +33,20 @@ export function loadManifest(major: Major): Manifest {
   if (!existsSync(file)) {
     throw new Error(`TYPO3 ${major} assets are missing (${file}). Run: npm run sync ${major}`);
   }
-  return JSON.parse(readFileSync(file, 'utf8')) as Manifest;
+  const manifest = JSON.parse(readFileSync(file, 'utf8')) as Manifest;
+  const features: (keyof Manifest['features'])[] = ['virtualLabels', 'topWindowUtility', 'multiStepWizard'];
+  if (!features.every((feature) => typeof manifest.features?.[feature] === 'boolean')) {
+    throw new Error(`TYPO3 ${major} assets were synced by an older playground (${file}). Run: npm run sync ${major}`);
+  }
+  return manifest;
+}
+
+/**
+ * `PageRenderer` @13 (`setHtmlTag` in `render()`) and @14 (`getThemeAndColorSchemeHtmlTagAttributes()`): a user's
+ * color scheme other than `auto` becomes `data-color-scheme`; `auto` leaves it to `prefers-color-scheme`.
+ */
+export function colorSchemeAttributes(scheme: ColorScheme): Record<string, string> {
+  return scheme === 'auto' ? {} : { 'data-color-scheme': scheme };
 }
 
 /** A recording of the snapshot job (PLAN.md 5), e.g. `module/settings.json`. */
@@ -67,13 +84,29 @@ export function recordedSettings(major: Major, ajaxUrls: Record<string, string>)
  */
 const moduleOnlyModules = ['@typo3/backend/java-script-module-import-event-handler.js'];
 
+/**
+ * Whether a core URL (`/_t3/<major>/public/…`) exists in the synced tag. The shells and recordings list the
+ * modules of the pinned patch; an older tag in the same slot lacks some (14.0 has no `module-docheader.js`).
+ */
+export function coreFileExists(major: Major, url: string): boolean {
+  const prefix = `/_t3/${major}/public/`;
+  return !url.startsWith(prefix) || existsSync(join(typo3Dir(major), 'public', url.slice(prefix.length)));
+}
+
 export function adapterFor(major: Major): Adapter {
   const manifest = loadManifest(major);
   const shell = major === 13 ? shell13 : shell14;
+  const { imports } = JSON.parse(readFileSync(join(typo3Dir(major), 'importmap.json'), 'utf8')) as ImportMap;
+  const shipsModule = (specifier: string): boolean => {
+    const url = resolveSpecifier(imports, specifier);
+    return url !== null && coreFileExists(major, url);
+  };
   return {
     major,
     manifest,
-    headModules: () => [...moduleOnlyModules, ...shell.headModules],
+    // One missing head module would abort every import of the page's single module script
+    headModules: () => [...moduleOnlyModules, ...shell.headModules].filter(shipsModule),
+    shipsModule,
     htmlAttributes: () => shell.htmlAttributes,
     docHeaderDefaults: (context) => shell.docHeaderDefaults(context),
     moduleLayout: (parts) => shell.moduleLayout(parts),

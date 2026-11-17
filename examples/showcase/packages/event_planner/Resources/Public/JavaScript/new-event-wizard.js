@@ -55,8 +55,13 @@ class NewEventWizard {
     );
 
     const categorySelect = element('select', { class: 'form-select', id: 'event-planner-category' });
-    for (const category of ['conference', 'workshop', 'meetup']) {
-      categorySelect.append(element('option', { value: category }, TYPO3.lang[`event_planner.category.${category}`]));
+    const categories = {
+      conference: TYPO3.lang['event_planner.category.conference'],
+      workshop: TYPO3.lang['event_planner.category.workshop'],
+      meetup: TYPO3.lang['event_planner.category.meetup'],
+    };
+    for (const [category, label] of Object.entries(categories)) {
+      categorySelect.append(element('option', { value: category }, label));
     }
     const publishedInput = element('input', {
       type: 'checkbox',

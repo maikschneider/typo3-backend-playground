@@ -1,6 +1,6 @@
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { adapterFor, catalogFile } from '../adapters/index.ts';
+import { adapterFor, catalogFile, colorSchemeAttributes, coreFileExists } from '../adapters/index.ts';
 import { type ElementNode, find, findAll, type HtmlNode, hasClass, parseHtml, serializeHtml } from '../html-tree.ts';
 import type { Major } from '../paths.ts';
 import type { Module, Project } from '../project/project.ts';
@@ -271,9 +271,17 @@ function recordedInstruction(major: Major, name: string): unknown[] {
   return instruction?.payload?.items?.[0]?.args ?? [];
 }
 
-/** Frame-level JS instructions of the recording, without the session timeout check (there is no login). */
-function withoutLoginRefresh(script: ElementNode): void {
-  const kept = instructions(script)?.filter((item) => item.payload?.name !== '@typo3/backend/login-refresh.js');
+/**
+ * Frame-level JS instructions of the recording, without the session timeout check (there is no login)
+ * and without modules the synced tag doesn't ship (see `coreFileExists()`).
+ */
+function pruneInstructions(script: ElementNode, major: Major): void {
+  const adapter = adapterFor(major);
+  const kept = instructions(script)?.filter(
+    (item) =>
+      item.payload?.name !== '@typo3/backend/login-refresh.js' &&
+      (item.payload?.name === undefined || adapter.shipsModule(item.payload.name)),
+  );
   if (kept) script.children = [{ type: 'text', value: `/* ${JSON.stringify(kept)} */` }];
 }
 
@@ -301,10 +309,17 @@ export async function renderFrame(
   const { major } = context;
   const nodes = recordedFrame(major);
   replaceSitename(nodes, context.project.config().name);
+  const html = find(nodes, (node) => node.name === 'html');
+  for (const [name, value] of Object.entries(colorSchemeAttributes(context.project.config().colorScheme))) {
+    html?.attributes.set(name, value);
+  }
 
   for (const script of findAll(nodes, (node) => node.name === 'script')) {
     const text = script.children[0];
-    if (script.attributes.get('type') === 'importmap') {
+    const src = script.attributes.get('src');
+    if (src !== undefined && !coreFileExists(major, src)) {
+      replaceNode(nodes, script, []);
+    } else if (script.attributes.get('type') === 'importmap') {
       script.children = [{ type: 'text', value: scriptJson(importMap(context)) }];
     } else if (text?.type === 'text' && text.value.includes('TYPO3.settings: frame/settings.json')) {
       const typo3 = { settings: frameSettings(major), lang: topFrameLabels(context) };
@@ -312,7 +327,7 @@ export async function renderFrame(
     }
   }
   const handler = itemHandler(nodes);
-  if (handler) withoutLoginRefresh(handler);
+  if (handler) pruneInstructions(handler, major);
 
   const recordedNav = menuNav(nodes);
   const information = Object.fromEntries(
