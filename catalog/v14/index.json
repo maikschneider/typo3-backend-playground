@@ -1,5 +1,5 @@
 {
-  "typo3": "14.3.11",
+  "typo3": "14.3.12",
   "fragments": [
     {
       "id": "components/avatar/default",
@@ -2382,6 +2382,13 @@
       "file": "formengine/elements-select/select-tree-7.html",
       "title": "select_tree_7 (select/selectTree)",
       "meta": "formengine/elements-select/select-tree-7.json"
+    },
+    {
+      "id": "formengine/elements-select/select-tree-8",
+      "kind": "formengine-field",
+      "file": "formengine/elements-select/select-tree-8.html",
+      "title": "select_tree_8 (select/selectTree)",
+      "meta": "formengine/elements-select/select-tree-8.json"
     },
     {
       "id": "formengine/elements-select/sys-language-uid",

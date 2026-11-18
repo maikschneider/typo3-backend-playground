@@ -12,8 +12,8 @@
           "label": "foo 1",
           "value": 1,
           "description": {
-            "title": "optional title",
-            "description": "optional description"
+            "title": "styleguide.messages:translatedHelpTitleForSelectCheckBox3",
+            "description": "styleguide.messages:translatedHelpDescriptionForSelectCheckBox3"
           }
         },
         {

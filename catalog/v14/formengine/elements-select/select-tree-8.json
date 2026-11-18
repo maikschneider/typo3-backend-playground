@@ -1,0 +1,51 @@
+{
+  "table": "tx_styleguide_elements_select",
+  "uid": 1,
+  "field": "select_tree_8",
+  "tca": {
+    "label": "select_tree_8 treeConfig.dataProvider without foreign_table",
+    "description": "Tree data provider that does not read records from the database",
+    "config": {
+      "type": "select",
+      "renderType": "selectTree",
+      "size": 10,
+      "treeConfig": {
+        "dataProvider": "TYPO3\\CMS\\Styleguide\\UserFunctions\\FormEngine\\TypeSelectTree8DataProvider",
+        "appearance": {
+          "expandAll": true
+        }
+      }
+    }
+  },
+  "instructions": [
+    {
+      "type": "javaScriptModuleInstruction",
+      "payload": {
+        "name": "@typo3/backend/form-engine/element/select-tree-element.js",
+        "exportName": "SelectTreeElement",
+        "flags": 2,
+        "items": [
+          {
+            "type": "instance",
+            "args": [
+              "tree_f9aafc38a14a1ceb716027eb9522365b",
+              "tree_record_f9aafc38a14a1ceb716027eb9522365b",
+              null,
+              [
+                {
+                  "name": "typo3-backend-form-update-value",
+                  "data": {
+                    "tableName": "tx_styleguide_elements_select",
+                    "identifier": "1",
+                    "fieldName": "select_tree_8",
+                    "elementName": "data[tx_styleguide_elements_select][1][select_tree_8]"
+                  }
+                }
+              ]
+            ]
+          }
+        ]
+      }
+    }
+  ]
+}
