@@ -668,6 +668,8 @@ Proven = evidence exists today. No phase starts work that depends on an unproven
 | **G8** frame live (new) | core frame JS works with playground markup + JSON | **proven** for menu → router → iframe, page tree with mock JSON, wizard from iframe in top frame, 13.4.39 + 14.3.11, clean console (`spikes/frame/`). **Open:** the recorded real scaffold (topbar/toolbar markup) with the same JS; deep-link reload + back/forward; switching between modules with and without a navigation component. `[review]` **Re-run by the reviewer at 1400×800:** on @14 the page tree is **not mounted on initial load** of the start module `web_spike` (whose `navigationComponentId` is the page tree); it only appears after a menu click. @13 mounts it on load. The `modulegroup-web` group icon also renders as the `?` placeholder on @14 although the identifier is in `icons.json`. Both are probably spike gaps (initial `typo3-module-load` handling, icon AJAX mock), but the deep-link acceptance of phase 4 depends on the first one, so it's an open G8 item, not "proven". | add a recorded scaffold to the spike in P3; Playwright test for deep link/back **and initial navigation mount on @14** | hand-written scaffold (the spike version) + simplified toolbar | P4 |
 | **G9** Fluid-lite parity (new) | recipe templates render the same in Fluid-lite and real Fluid (normalized DOM) | `[as-built]` **manually proven for the `wizard` (P1a) and `module` (P1b, incl. docheader buttons and flash messages) recipes**: real 13.4 and 14.3 (DDEV) vs playground, normalized page body identical; no template edits | P1a: manual in DDEV; P3+: automated in the snapshot job | narrow the subset to layout/section/translate/icon and write sample data literally in templates | P1a |
 | **G10** PHP config evaluator (new) | `php-parser` reads core `JavaScriptModules.php` @13/@14 and recipe `Modules.php`/`AjaxRoutes.php`/TCA; license OK | **proven** (phase 0). `npm run g10 -- <checkout>…` evaluates every core `JavaScriptModules.php`, `Backend/Modules.php` and `Backend/AjaxRoutes.php`: 26 + 24 + 8 files @13, 25 + 23 + 8 files @14, zero failures. Unit tests pin parity with the spike regex (phase 0 acceptance) and the literal rules (3.6). **`php-parser` 3.7.0** (glayzzle): BSD-3-Clause (allowed, ships its `LICENSE` in the package), zero runtime dependencies, maintained (6 releases in 2026, last 3.7.0 on 2026-06-10, last push 2026-10-30, 35 open issues). PHP syntax: everything from 8.0 to 8.4 that was tested parses with `version: '8.4'` (named args, match, nullsafe, attributes, promotion, enums, first-class callables, readonly classes, DNF types, typed class constants, property hooks, asymmetric visibility, `new` without parentheses); the 8.5 pipe operator does not (`tests/unit/php-parser-coverage.test.ts` records it). Config files don't need 8.5 syntax; if one uses it, the evaluator reports a parse error with the file name. TCA (phase 5) is still unproven; `[as-built]` P11 evaluates the TCA files of the fixture and the `formengine-element` recipe (literal arrays, `::class`). | unit test in P0 | the spike's regex parser + a "canonical form" port-check rule (not needed) | P0 |
+| **G11** core module replay (new, phase 13) | every core module of a full instance (32 sysexts) and a page × module matrix run from recorded responses alone, with the real core JS: no error or failed request the real backend didn't have, screenshot within 1 % of the real one | **proven for original URLs** (`spikes/g11/`, 13.4.40 + 14.3.12, 2026-11-18): 85/86 and 89/90 screens clean, 134/137 and 234/238 in-module link probes clean, 86/86 and 84/90 screens within 1 % pixel difference. Gaps: clipboard read POST (body-sensitive match), live toolbar counter, sudo-mode answers (keep the last response), lazy imports (serve whole sysext assets). | record + HAR replay with `notFound: abort` | level A only (no link probes, no page matrix) | P13 |
+| **G12** static replay (new, phase 13) | the replay store, normalized into the playground's URL space, answers the same walk from **files on a static host below a sub-path** (`python3 -m http.server`, GitHub Pages), where query strings don't select files: Service Worker maps `(method, path, normalized query)` to a file, iframe navigations included, first visit included | open | `tbp export --replay` of 3 modules (page, list, filelist) + page tree clicks, served by `static-server.ts` and by `python3 -m http.server` under `/demo/` | path-encoded URLs for the menu and tree only (no in-module links: core builds those at runtime) | P13 |
 | **R1** size | tarball ≤ 6 MB, unpacked ≤ 30 MB | estimated (section 1.1); `[as-built]` P1a measured (`npm pack --dry-run`, no catalog yet): **3.4 MB tarball, 15.4 MB unpacked, 2763 files**; `dist/typo3/v14` 7.8 MB + `v13` 6.7 MB unpacked, of which TS sources 3.1 + 2.5 MB; P2 on the phase 2 head: **3.4 MB tarball, 15.5 MB unpacked, 2805 files**, within budget (see "R1 results" below); P3 with the catalog: **3.5 MB tarball, 17.1 MB unpacked, 3108 files**; P9 with `docs/assets` and the maintainer docs (0.6 MB): **4.1 MB tarball (4,143,357 B), 17.9 MB unpacked, 3172 files**; P11 with `catalog/vNN/formengine/` (2.0 MB unpacked per major): **4.3 MB tarball, 19.9 MB unpacked, 4017 files** | `npm pack --dry-run` in P2 | `[review]` TS sources for all sysexts stay in (Maik's decision: TS sources ship in the package). If the budget is exceeded, first prune compiled assets (prune list, 2.2) and the catalog (e.g. FormEngine fragments for rarely used types), then raise the budget with a measured number. The old fallback (core+backend sources only, rest behind a sync flag) contradicted that decision. | P2 |
 
 #### G2 results (`[as-built]` P9, local run 2026-11-17)
@@ -895,6 +897,107 @@ The answers must be the same in Node and in the browser, so the pure parts move 
 **MultiStepWizard replacement**: core's own wizard is the web component `typo3-backend-wizard` (`backend/wizard/wizard.ts`), internal "with no API stability guarantees yet" and present only from 14.2, so it can't back a recipe that also runs on 13.4. Decision for now: keep the `wizard` recipe on `MultiStepWizard` for 13 and 14 (its `PORTING.md` says so); give 15 a separate own-code variant (a small Lit or DOM component that opens `Modal.advanced()`, as the changelog advises: "bring their own wizard implementation") only when a 15 prototype is needed. Rejected: vendoring the removed module with jQuery (dead dependency, needs a `jquery` import map entry).
 
 **Open until then**: `nightly-main.yml` stays `workflow_dispatch` only (Maik's decision): its smoke passes now, but the wizard recipe e2e fails by construction. A `port-check` warning for `multi-step-wizard.js` imports belongs to the v15 slot (it would flag every 13/14 wizard prototype today).
+
+## 13. Core module replay (phase 13, after 1.0)
+
+Goal (Maik, 2026-11-18): a static TYPO3 backend for a product homepage where visitors open **every core module** with
+believable content and click around: level A (every module opens and renders like real TYPO3) plus level B (page tree
+× page modules, in-module navigation such as list → edit form, file list folders, info/TypoScript per page). Writes
+stay fake. Annotated mode and a custom skin are later phases on top of this one and are not planned here.
+
+### 13.1 Decision: record and replay, never hand-mock
+
+Same rule as the frame (4.3) and the catalog (5): PHP-rendered output is recorded from a real instance, not written by
+hand. G11 shows that a module document plus the GET/AJAX answers it triggers is enough for core's JavaScript to behave
+as in the real backend, on both majors, including sudo-mode modules after the recorder passed sudo mode. Hand mocks of
+~60 modules would drift on every patch sync; a recording is re-made by the snapshot job in minutes.
+
+### 13.2 Recording instance (`snapshot/replay/`)
+
+- Same `Instance` as 5.1 with a **demo profile**: the 32 sysexts of `spikes/g11/boot.ts` (13: + `viewpage`), styleguide
+  (TCA + frontend demo) and the fixture. List in one place (`snapshot/replay/profile.ts`), not by mutating `corePackages`.
+- Demo content v1 = styleguide's TCA and frontend demo trees. v2 (optional, D13-2) = a curated site imported from a
+  committed `.t3d` (impexp), so the homepage shows a website, not test fixtures.
+- Before recording: grant sudo mode once, freeze clocks that show up in markup (system information counters, "last
+  login"), clear `sys_log` after setup.
+
+### 13.3 Recorder
+
+`node snapshot/replay/run.ts <13|14> [--docker]` generalizes `spikes/g11/record.ts`:
+
+1. Log in, record `/typo3/main` (the full module menu of the demo instance) and its settings like 5.1.
+2. Walk: every module of the menu; page modules × the page list of the profile; then breadth-first in-module links to a
+   fixed depth (2) and a per-module cap, following only links into `/typo3/` and skipping a **deny list** of writing
+   routes (`tce_db`, `record_process`, `cmd[`, delete/clear/flush/download/export, logout, install tool actions).
+3. Capture every response of the module frame and the top frame (`page.on('response')`, not HAR files): documents,
+   AJAX, language domains. Skip `/_assets/`: assets come from the synced sysexts (13.5), which also covers lazy imports.
+4. Store **one entry per request key, last response wins** (sudo mode). Key = method, path, sorted query without
+   `token`, `bust`, cache busters and core's `?<timestamp>`; POST bodies are part of the key except for routes on a
+   **body-insensitive list** (read POSTs: `clipboard/process?action=getClipboardData`, page tree `fetchData`-style
+   calls), where the key ignores the body.
+5. Normalize every body with `snapshot/normalize.ts` (host, tokens, `/_assets/<hash>/` → `/_t3/<major>/public/<ext>/`,
+   `/typo3/` → `/<major>/typo3/`, uniqids). Rewrite `?token=…` out of links so keys and links agree.
+6. Output: `replay/v<major>/` = `index.json` (key → file, status, content type, module, depth) + gzip-friendly bodies.
+
+### 13.4 Where the store lives
+
+Not in the npm package and not in `catalog/` (G11: ~48 MB raw per major, 4.8 MB gzipped; R1's budget is 30 MB
+unpacked for everything). Recommended (D13-1): the snapshot workflow builds it on pin change and attaches
+`replay-v13.tar.gz` / `replay-v14.tar.gz` to a GitHub release of the repo; `tbp export --replay <dir|url>` consumes it.
+The homepage repository pins a release.
+
+### 13.5 Assets of more sysexts
+
+`sync` ships `core`, `backend` and `filelist` (2.2). Replay needs the public assets and label domains of every recorded
+sysext. Add a second list `replaySysexts` in `src/sync/config.ts`, synced by `npm run sync -- --replay` into
+`dist/typo3/v<major>/replay-public/`, left out of the package `files` (R1 unchanged). G7 applies to the new `Contrib/`
+trees (CKEditor 5, CodeMirror, Chart.js for the dashboard); `THIRD-PARTY-NOTICES.md` of an export with replay lists them.
+
+### 13.6 Serve and export
+
+- **Frame**: in replay mode the frame renderer (4.3) takes the demo instance's recorded `main.html` and module menu
+  instead of `catalog/vNN/frame/`. Prototype modules still merge into the menu, so a prototype can be shown inside the
+  complete backend. Core modules lose their placeholder pages.
+- **`tbp serve --replay <dir>`**: requests below `/<major>/typo3/` that are in the store are answered from it before the
+  placeholder/501 paths; everything else behaves as today.
+- **`tbp export --replay <dir>`**: writes every stored body as a file under `_replay/v<major>/<hash>` plus the key index,
+  copies `replay-public`, and registers a **Service Worker** (`_playground/sw.js`, scope = `--base`) that answers
+  navigations and fetches by key. Gate G12: static hosts ignore query strings, and core builds module URLs at runtime
+  (menu, page tree `id=`, in-module links), so only a worker can pick the right file. First visit: the landing page
+  registers the worker and reloads into the backend once it controls the page.
+- **Writes and misses (honesty, 11.2)**: a request that misses the store answers a recorded-looking "Not in this
+  demo" module page (documents) or a core notification "Not available in this demo" (AJAX, `record_process`,
+  `tce_db`). FormEngine save keeps the existing demo-state path (5.3) where the form came from the store: the POST
+  goes to the demo state and the recorded form is shown again with a notification.
+
+### 13.7 Tests
+
+- **Replay contract** (`snapshot.yml`, weekly + pin change, both majors): the spike harness made permanent. Walk the
+  recorded screens against `tbp serve --replay` and against a static export (G12); fail on any console error, failed
+  request or screen above 1 % pixel difference to the recording's screenshot. Error counting alone is not enough (G11:
+  the sudo dialog renders without an error).
+- Unit: request keys (query order, tokens, body-insensitive list), deny list, normalizer on recorded fixtures.
+
+### 13.8 Phases and effort (estimate after G11)
+
+| Step | Content | Estimate |
+|---|---|---|
+| P13a | recording profile, recorder, store format, keys, normalizer reuse, deny list, sudo, BFS | 4–5 days |
+| P13b | `--replay` sync of more sysexts, G7 notices | 1–2 days |
+| P13c | `serve --replay`: recorded frame, store answers, miss pages | 2–3 days |
+| P13d | `export --replay`, Service Worker, sub-path, first visit (G12), honest writes | 3–4 days |
+| P13e | replay contract in `snapshot.yml`, release artifacts | 1–2 days |
+| P13f | (optional) curated demo site `.t3d` | 2–3 days |
+
+About 2.5–3.5 weeks for A + B including the optional demo site; G12 is the open risk and goes first in P13d.
+
+### 13.9 Decisions for Maik
+
+- **D13-1** Store location: GitHub release assets built by the snapshot workflow (recommended), Git LFS, or a separate
+  repository.
+- **D13-2** Demo content: styleguide trees first and a curated `.t3d` site later (recommended), or curated from the start.
+- **D13-3** Scope of the install tool modules (Maintenance, Settings, Upgrade, Environment): replay their first screen
+  only (recommended; their actions need the install tool session) or leave them as placeholders.
 
 ---
 

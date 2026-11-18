@@ -3,3 +3,6 @@ dist/
 .cache/
 *.tgz
 _site/
+spikes/g11/state-*.json
+spikes/g11/rec-*/
+spikes/g11/out-*/
