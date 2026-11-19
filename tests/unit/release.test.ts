@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { after, describe, it } from 'node:test';
@@ -97,9 +97,19 @@ describe('catalog matches the pins', () => {
   });
 
   it('names every major whose catalog was recorded from another version or is missing', () => {
-    assert.deepEqual(catalogMismatches({ '13': 'v13.4.40', '14': 'v14.3.11' }), [
+    // A fixture, not the committed catalog: the sync bot moves that with every pin
+    const root = mkdtempSync(join(tmpdir(), 'tbp-catalog-'));
+    after(() => rmSync(root, { recursive: true, force: true }));
+    for (const [major, typo3] of [
+      ['13', '13.4.39'],
+      ['14', '14.3.11'],
+    ]) {
+      mkdirSync(join(root, 'catalog', `v${major}`), { recursive: true });
+      writeFileSync(join(root, 'catalog', `v${major}`, 'index.json'), JSON.stringify({ typo3 }));
+    }
+    assert.deepEqual(catalogMismatches({ '13': 'v13.4.40', '14': 'v14.3.11', '15': 'v15.0.0' }, root), [
       'catalog/v13 holds 13.4.39, the pin is v13.4.40: run `npm run snapshot -- 13`',
+      'catalog/v15 holds nothing, the pin is v15.0.0: run `npm run snapshot -- 15`',
     ]);
-    assert.match(catalogMismatches({ '15': 'v15.0.0' })[0] ?? '', /catalog\/v15 holds nothing/);
   });
 });
