@@ -6,60 +6,77 @@ Question: can every TYPO3 core backend module run from recorded responses alone 
 real core JavaScript, so a static demo can show the whole backend?
 
 ```
-node spikes/g11/boot.ts 14           # instance with 32 sysexts + styleguide (Docker), left running; state-v14.json (0600)
-node spikes/g11/record.ts 14         # every module + page matrix + 3 link probes each, real backend → rec-v14/ (HAR + baseline)
-node spikes/g11/boot.ts 14 stop      # (or docker stop probe-g11-14): the replay runs with no server at all
-node spikes/g11/dedupe.ts 14         # last response per request (the state after sudo mode) → rec-v14/har/
-node spikes/g11/replay.ts 14         # same walk against the HAR only; unknown requests abort → out-v14/
-node spikes/g11/analyze.ts 14 spikes/g11/rec-v14/har/har.har   # errors/failures the real backend didn't have
-python3 spikes/g11/diff.py 14        # pixel difference per screen, real vs replay (Pillow)
+node spikes/g11/boot.ts 14           # instance with 32 sysexts incl. styleguide (Docker), left running; state-v14.json (0600)
+node spikes/g11/record.ts 14         # walk the real backend, store every completed response → rec-v14/
+docker stop probe-g11-14             # the replay runs with no server at all
+node spikes/g11/replay.ts 14         # same walk from the store only; unknown requests fail → out-v14/verdict.json
+python3 spikes/g11/diff.py 14        # module-iframe pixel difference per step, real vs replay (Pillow)
+node spikes/g11/boot.ts 14 serve     # restart the stopped instance; `… stop` removes it
 ```
 
-`record.ts` opens each module of the recorded module menu through `TYPO3.ModuleMenu.App.showModule()`, passes sudo mode
-with the admin password when v14 asks, then follows the first three in-module links that don't write (level B
-probes). Page modules (`web_layout`, `records`/`web_list`, `web_info_overview`, `web_ts`) are also opened for seven
-pages: the styleguide frontend demo root, its first five subpages and `elements basic`. `replay.ts` repeats the walk in
-a fresh browser whose only network is `routeFromHAR(notFound: 'abort')`.
+Run long walks under `caffeinate -i`: a sleeping Mac pauses Docker and Chromium.
+
+## Method
+
+- **Walk plan** (`visit.ts`): every navigable module of the recorded module menu (entries with a `link`; groups have
+  none), opened through `TYPO3.ModuleMenu.App.showModule()`; page modules × 7 pages (styleguide frontend demo root, its
+  first five subpages, `elements basic`), resolved per major through identifiers and aliases (`records` @14 with alias
+  `web_list`, `web_list` @13); up to 3 read-only in-module links per module (1 per matrix entry); 4 page tree clicks
+  each with the page module and the list module.
+- **Every step asserts it opened** what it asked for (module iframe path and `id`). Unsaved-changes dialogs are
+  discarded; v14 sudo mode is passed with the admin password while recording. A step that doesn't open gets one frame
+  reload and retry (`retries.json`), because core's module router stopped reacting mid-walk once on 13.
+- **Store, not HAR** (`store.ts`): every completed response of the context, with its request body
+  (`postDataBuffer()`; Playwright's HAR left multipart bodies empty). Key = method + URL + hash of the body without the
+  random multipart boundary. Last completed response wins (the state after sudo mode); cancelled requests and
+  ReferrerEnforcer `referrer-refresh` pages are never stored (a reload without referrer once replaced the frame
+  document with one and broke the whole replay). `sys_log` is emptied before recording (the toolbar counts it).
+- **Replay** routes every request to the instance's host from the store; a request without an entry fails like a
+  missing file and is logged as a miss.
+- **Verdict**: only steps that opened in the real backend count. A step is clean when it opens, adds no console error
+  and no failed or aborted request over the real backend, and shows no more spinners. Nothing is filtered afterwards.
+  `diff.py` compares the module iframe only (pixels whose grayscale difference is > 24, viewport 1400×900, animations
+  disabled).
 
 ## Result (TYPO3 13.4.40 and 14.3.12, 2026-11-18)
 
 | | 13 | 14 |
 |---|---|---|
-| Modules in the menu (32 sysexts + styleguide + fixture) | 58 | 62 |
-| Screens walked (modules + page matrix) | 86 | 90 |
-| Clean on replay (no error or failed request the real backend didn't have) | **85/86** | **89/90** |
-| Level B link probes clean | **134/137** | **234/238** |
-| Screens within 1 % pixel difference of the real backend | **86/86** | **84/90** (rest 1.0–1.3 %) |
-| HAR entries → unique requests | 22 907 → 1 105 | 44 341 → 936 |
+| Navigable modules (32 sysexts incl. styleguide, + fixture; 13 + `viewpage`) | 51 | 56 |
+| Steps walked | 178 | 255 |
+| Steps that don't open in the real backend either (excluded) | 6 | 10 |
+| **Screens clean** (modules + page matrix) | **76/76** | **80/80** |
+| **In-module links clean** | **87/88** | **151/153** |
+| **Page tree clicks clean** | **8/8** | **12/12** |
+| Valid steps within 1 % pixel difference | all | all |
+| Store misses during replay | 2 | 4 |
+| Stored responses (incl. assets) | 1 030; 31 MB raw, 4.2 MB gz | 794; 44 MB raw, 5.3 MB gz |
 
-What fails or differs, all of it known shape:
+The 14 tree clicks include 4 on the TypoScript records overview (a filter that was too wide in that run; fixed since).
 
-- **Clipboard** (`clipboard/process?action=getClipboardData`, list and file list, both versions): a POST whose body
-  carries the current state, so an exact-body match misses. It is the only cause of the unclean modules and probes on
-  14 and of the 1 % screens (the clipboard panel keeps its spinner). Needs body-insensitive matching for read POSTs.
-- **Live counters**: the system information badge counts log entries (2 while recording, 4 on replay of a later
-  state). Normalize at record time or freeze the instance's log before recording.
-- **Sudo mode** (v14 Scheduler, Users, Extension Manager, Settings, Install Tool modules, page module edit links):
-  the first answer to a module is the "verify with your password" dialog. A plain HAR replay served it again (first
-  entry wins) until `dedupe.ts` kept the last response per request. The recorder must pass sudo mode first; the store
-  keeps the state after it.
-- **Lazy imports** (13 `styleguide_styles` icons probe: `@codemirror/lang-php.js`): modules imported on demand after
-  the walk moved on aren't in the recording. The product serves complete synced `Resources/Public` trees instead of
-  recorded assets, which covers them.
-- `ERR_ABORTED` on assets that *are* recorded: loads cancelled because the frame navigated on while the (slower) HAR
-  replay still served them; `analyze.ts` drops those. Harness artifact, not a replay gap.
-- Error counting alone missed the sudo dialog (no console error, the dialog is a valid page). The pixel diff caught
-  it, so the product's replay test needs both.
+What fails or is excluded:
 
-## Size
+- **Excluded steps**: the Install Tool modules (Maintenance, Settings, Upgrade, Environment) leave the backend URL
+  space; `form_editor` and `web_ts` redirect to another route; Reports and a few user-settings and report links don't
+  end where they were sent. They are listed in `verdict.json` → `notOpenedReal`, not counted. All of them are above 1 %
+  in the pixel diff, so the diff and the open-assertion agree.
+- **13 `styleguide_components → link 2`**: two more spinners on replay. It is styleguide's spinner demo page; the
+  pixel difference is below 1 %.
+- **14 `system_reports_*statistics → link 3`**: follow-ups of a link that already failed in the real backend.
+- **Clipboard** (`clipboard/process?action=getClipboardData`): matches exactly once the multipart boundary is out of
+  the key; no body-insensitive fallback was needed.
+- **Lazy imports** aren't in a walk recording; the product serves complete synced `Resources/Public` trees instead of
+  recorded assets.
 
-Unique module documents on 14: 207, **47.6 MB raw, 4.8 MB gzipped** (inline SVG sprites and repeated markup).
-Largest: `system/config?tree=tca` 7.4 MB (290 KB gz), `confVars` 0.9 MB, `typoscript/active` 0.9 MB. AJAX answers
-are small (117 requests, 0.1 MB). Assets of the 32 sysexts: about 5.5 MB more than the synced `core`, `backend`
-and `filelist`. A homepage demo loads only what a visitor opens, so transfer stays at a few hundred KB per screen.
+## Earlier numbers were wrong
+
+The first run (HAR replay) reported 85/86 and 89/90 clean screens. Two independent reviews (Claude, Codex) showed why
+that overstated the result: menu groups were counted as screens, the v13 list × page matrix used the v14 identifier
+and never opened, an `ERR_ABORTED` filter hid clipboard POSTs that never got an answer, and the HAR deduplication kept
+an aborted response. This version fixes all four and asserts every step instead.
 
 ## What this does not prove
 
-The spike replays the *original* URLs (host, tokens, `/_assets/<hash>/`). The product has to normalize them into the
-playground's URL space (`/_t3/<major>/public/<ext>/`, no tokens) and answer them from files on a static host that
-ignores query strings. That part is gate G12 (PLAN.md section 13).
+The spike replays the original URLs (host, tokens, `/_assets/<hash>/`). The product has to normalize them into the
+playground's URL space (`/_t3/<major>/public/<ext>/`, synthetic tokens) and answer them from files on a static host that
+ignores query strings. That is gate G12 (PLAN.md section 13).
