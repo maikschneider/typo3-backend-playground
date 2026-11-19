@@ -932,8 +932,9 @@ they are, core assets stay unpatched, 11.2 honesty applies unchanged):
 - Same `Instance` as 5.1 with a **demo profile**: 33 packages on 14 (32 sysexts including styleguide, + the fixture),
   34 on 13 (+ `viewpage`), listed once in `snapshot/replay/profile.ts` (the spike mutates `corePackages`; the product
   must not).
-- Demo content v1 = styleguide's TCA and frontend demo trees. v2 (optional, D13-2) = a curated site imported from a
-  committed `.t3d` (impexp), so the homepage shows a website, not test fixtures.
+- Demo content (D13-2): **both in v1**: styleguide's TCA and frontend demo trees (every field type, for the
+  modules) and a curated site imported from a committed `.t3d` (impexp), so the homepage shows a website, not only test
+  fixtures. The page list of the walk plan covers pages of both trees.
 - Before recording: empty `sys_log` (the toolbar's system information badge counts it), grant sudo mode once, freeze
   "last login" and other times that show up in markup.
 - `[review]` Checksum the database before and after the walk; a changed checksum fails the run (the walk must not write).
@@ -967,7 +968,12 @@ they are, core assets stay unpatched, 11.2 honesty applies unchanged):
    serializations: served documents keep their markup, only the catalog form is canonical.
 8. `[review]` **Tokens**: core's router needs a `token` parameter to update the history (`frame.ts:28` `withToken`).
    Served links keep the playground's synthetic token; keys drop it.
-9. Output: `replay/v<major>/` = `manifest.json` (TYPO3 tag and commit, profile, store schema version, content hash) +
+9. Install Tool modules (D13-3): the recorder unlocks the Install Tool once (the instance's install tool password,
+   like sudo mode) and records the **first screen** of Maintenance, Settings, Upgrade and Environment. Keys and
+   normalization cover their URL space (`/typo3/install.php`, `?__typo3_install`, `/_assets_install/`) like `/typo3/`;
+   their actions (cards, wizards, AJAX) answer "not in this demo" (13.6). G11 excluded these screens, so P13a proves
+   their replay first.
+10. Output: `replay/v<major>/` = `manifest.json` (TYPO3 tag and commit, profile, store schema version, content hash) +
    `index.json` (key → body file, status, headers, step) + bodies with real file extensions.
 
 ### 13.4 Where the store lives
@@ -976,15 +982,15 @@ Not in the npm package and not in `catalog/`: the spike's store (all responses i
 on 13 and 44 MB / 5.3 MB on 14, and a full matrix will be larger (estimate 10–30 MB gzipped per major). `[review]` New budget **R2**: export transfer
 for the homepage, measured on the target host (cold load of the frame, largest screen, total), separate from R1.
 
-`[review]` Releases need Maik's approval (D4) and the repository is private, so release assets are not a default that
-works without a decision (D13-1). The snapshot workflow builds `replay-v13.tar.gz` / `replay-v14.tar.gz` (store +
+`[review]` Releases need Maik's approval (D4) and the repository is private, so release assets are not a default.
+Decided (D13-1): the snapshot workflow builds `replay-v13.tar.gz` / `replay-v14.tar.gz` (store +
 `manifest.json`) as workflow artifacts; publishing goes through the existing release gate. `tbp export --replay <dir|
 archive>` refuses a store whose manifest doesn't match the installed `dist/typo3/v<major>` tag.
 
 ### 13.5 Assets of more sysexts
 
 `sync` ships `core`, `backend` and `filelist` (2.2). Replay needs the public assets and label domains of every recorded
-sysext (9.2 MB extra on 14 as installed, 6.0 MB without Install Tool and styleguide; CKEditor 5 is 4.7 MB of it). `npm run sync -- --replay` writes them to
+sysext (9.2 MB extra on 14 as installed, Install Tool included (D13-3); CKEditor 5 is 4.7 MB of it). `npm run sync -- --replay` writes them to
 `.cache/replay-public/v<major>/` (`[review]` not below `dist/`, which `package.json` `files` packs; a pack check in CI
 proves it), and the store archive carries a copy so an installed package can export.
 
@@ -992,8 +998,7 @@ proves it), and the store archive carries a copy so an installed package can exp
 `Resources/Public/Contrib` (CKEditor 5, GPL-2.0-or-later; core already starts it with `licenseKey: "GPL"` in
 `rte_ckeditor/Resources/Public/JavaScript/ckeditor5.js`);
 map `chartjs` (MIT) and CodeMirror (MIT); `notShipped` becomes per mode. An export with replay ships `SOURCE.md` with
-the TYPO3 tag and a link to the corresponding source. Trademark: the homepage needs a check against TYPO3's trademark
-usage policy (factual use, no implied endorsement) before it goes public; that's Maik's call, not the tool's.
+the TYPO3 tag and a link to the corresponding source. Trademark (D13-4): Maik sees no problem for the homepage (factual use of the name, no implied endorsement).
 
 ### 13.6 Serve and export
 
@@ -1046,25 +1051,25 @@ usage policy (factual use, no implied endorsement) before it goes public; that's
 | Step | Content | Estimate |
 |---|---|---|
 | P13-0 | **G12 first**: dispatcher vs worker for 3 modules (page, list, file list) + tree clicks + one cold deep link, `/demo/` sub-path, Chromium/WebKit/Firefox, cross-origin iframe; then re-estimate | 3–4 days |
-| P13a | profile, recorder, allow-list, keys, normalization, store + manifest, DB checksum, secret scan | 6–8 days |
+| P13a | profile, recorder, allow-list, keys, normalization, store + manifest, DB checksum, secret scan, Install Tool first screens (D13-3) | 7–10 days |
 | P13b | `--replay` sync of more sysexts, G7 notices, SOURCE.md, pack check | 2–3 days |
 | P13c | `serve --replay`: recorded frame and tree, answer chain, miss pages | 3–4 days |
 | P13d | `export --replay` with the G12 winner, update behaviour, honest writes | 4–5 days |
 | P13e | replay contract + link closure in `snapshot.yml`, archives, R2 | 2–3 days |
-| P13f | (optional) curated demo site `.t3d` | 2–3 days |
+| P13f | curated demo site `.t3d` (D13-2) | 2–3 days |
 
 `[review]` About **4–6 weeks** for A + B (first estimate 2.5–3.5 was optimistic: normalization, the answer chain and
-update behaviour were under-counted). Re-estimated after P13-0.
+update behaviour were under-counted), plus 1–2 days for the Install Tool first screens (D13-3) and the curated site
+now in scope (D13-2): about **4.5–6.5 weeks**. Re-estimated after P13-0.
 
-### 13.9 Decisions for Maik
+### 13.9 Decisions by Maik (2026-11-19)
 
-- **D13-1** Store distribution: workflow artifacts + publish through the existing release gate (recommended), Git LFS,
-  or a separate (public) repository for the store.
-- **D13-2** Demo content: styleguide trees first and a curated `.t3d` site later (recommended), or curated from the start.
-- **D13-3** Install Tool modules (Maintenance, Settings, Upgrade, Environment) live on their own URL space
-  (`/?__typo3_install`, `/_assets_install/`): placeholders (recommended for v1), or record their first screen and
-  extend keys and normalization to that URL space.
-- **D13-4** Trademark check for the public homepage before launch (13.5).
+| # | Decision |
+|---|---|
+| **D13-1** Store distribution | Workflow artifacts of the snapshot workflow; publishing goes through the existing release gate (13.4). |
+| **D13-2** Demo content | Both in v1: styleguide trees and a curated `.t3d` site (13.2); P13f is part of the phase. |
+| **D13-3** Install Tool modules | Record their first screen; keys and normalization cover the Install Tool URL space (13.3). |
+| **D13-4** Trademark | No problem for Maik; factual use (13.5). |
 
 ---
 
