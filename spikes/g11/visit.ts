@@ -118,11 +118,18 @@ export class Walker {
           .catch(() => [] as string[])
       : [];
     await this.finish(target.key, opened);
-    const readOnly = [...new Set(hrefs)].filter((href) => href !== '' && !writing.test(href));
-    for (const [index, href] of readOnly.slice(0, probes).entries()) {
+    // Same origin only: `/typo3/` also matches docs.typo3.org links, which refuse framing and strand the iframe
+    const base = url;
+    const readOnly = [...new Set(hrefs)].filter(
+      (href) => href !== '' && !writing.test(href) && opened && new URL(href, base).origin === new URL(base).origin,
+    );
+    for (const [index, relative] of readOnly.slice(0, probes).entries()) {
+      // Every probe starts from the module: a probe that failed leaves an error page that would resolve the next href
+      if (!(this.frame()?.url() ?? '').startsWith(new URL(base).origin)) await this.open(target);
       const current = this.frame();
       if (!current) break;
-      const wanted = new URL(href, current.url()).pathname;
+      const href = new URL(relative, base).href;
+      const wanted = new URL(href).pathname;
       await current
         .evaluate((link) => {
           location.href = link;
@@ -143,10 +150,22 @@ export class Walker {
     for (let index = 1; index <= Math.min(count, total - 1); index++) {
       const node = nodes.nth(index);
       const id = (await node.getAttribute('data-id').catch(() => null)) ?? '';
-      await node.click().catch(() => {});
+      // A failed or no-op click must not pass because the frame still shows the previous page
+      const clicked = await node.click().then(
+        () => true,
+        (error: Error) => {
+          this.errors.push(`tree click ${id}: ${error.message}`);
+          return false;
+        },
+      );
       await this.settle();
       const url = this.frame()?.url() ?? '';
-      const ok = url !== '' && new URL(url).pathname === target.path && /[?&]id=\d+/.test(url);
+      const ok =
+        clicked &&
+        id !== '' &&
+        url !== '' &&
+        new URL(url).pathname === target.path &&
+        new URL(url).searchParams.get('id') === id;
       await this.finish(`${target.key} → tree ${index} (${id})`, ok);
     }
   }
@@ -160,6 +179,11 @@ export class Walker {
         },
         [target.module, target.params],
       );
+    // A previous step left the backend (error page): Chromium loads from there without the replay routes
+    const current = this.frame()?.url() ?? '';
+    if (this.mainUrl && current !== '' && !current.startsWith(new URL(this.mainUrl).origin)) {
+      await this.page.goto(this.mainUrl, { waitUntil: 'networkidle', referer: this.mainUrl }).catch(() => {});
+    }
     this.reset();
     await show().catch((error: Error) => this.errors.push(`showModule ${error.message}`));
     await this.settle();
