@@ -669,7 +669,7 @@ Proven = evidence exists today. No phase starts work that depends on an unproven
 | **G9** Fluid-lite parity (new) | recipe templates render the same in Fluid-lite and real Fluid (normalized DOM) | `[as-built]` **manually proven for the `wizard` (P1a) and `module` (P1b, incl. docheader buttons and flash messages) recipes**: real 13.4 and 14.3 (DDEV) vs playground, normalized page body identical; no template edits | P1a: manual in DDEV; P3+: automated in the snapshot job | narrow the subset to layout/section/translate/icon and write sample data literally in templates | P1a |
 | **G10** PHP config evaluator (new) | `php-parser` reads core `JavaScriptModules.php` @13/@14 and recipe `Modules.php`/`AjaxRoutes.php`/TCA; license OK | **proven** (phase 0). `npm run g10 -- <checkout>…` evaluates every core `JavaScriptModules.php`, `Backend/Modules.php` and `Backend/AjaxRoutes.php`: 26 + 24 + 8 files @13, 25 + 23 + 8 files @14, zero failures. Unit tests pin parity with the spike regex (phase 0 acceptance) and the literal rules (3.6). **`php-parser` 3.7.0** (glayzzle): BSD-3-Clause (allowed, ships its `LICENSE` in the package), zero runtime dependencies, maintained (6 releases in 2026, last 3.7.0 on 2026-06-10, last push 2026-10-30, 35 open issues). PHP syntax: everything from 8.0 to 8.4 that was tested parses with `version: '8.4'` (named args, match, nullsafe, attributes, promotion, enums, first-class callables, readonly classes, DNF types, typed class constants, property hooks, asymmetric visibility, `new` without parentheses); the 8.5 pipe operator does not (`tests/unit/php-parser-coverage.test.ts` records it). Config files don't need 8.5 syntax; if one uses it, the evaluator reports a parse error with the file name. TCA (phase 5) is still unproven; `[as-built]` P11 evaluates the TCA files of the fixture and the `formengine-element` recipe (literal arrays, `::class`). | unit test in P0 | the spike's regex parser + a "canonical form" port-check rule (not needed) | P0 |
 | **G11** core module replay (new, phase 13) | every navigable core module of a full instance (32 sysexts) and a page × module matrix run from recorded responses alone, with the real core JS: each step opens what it asked for, adds no console error or failed request over the real backend, no extra spinner, module iframe within 1 % pixels of the real one | **proven for original URLs** (`spikes/g11/`, 13.4.40 + 14.3.12, 2026-11-19): screens 77/77 and 80/80, in-module links 88/88 and 155/155, page tree clicks 8/8 and 8/8 (each must load the clicked node's `id`), every valid step within 1 % pixels; 5 and 10 steps excluded because they don't open in the real backend either (Install Tool, redirects). `[review]` The first run's 85/86 and 89/90 were overstated (menu groups counted, v13 list matrix never opened, an `ERR_ABORTED` filter hid unanswered clipboard POSTs, HAR dedupe kept an aborted response); fixed and re-run. `[review]` Tree clicks passed on any `id` and link probes followed docs.typo3.org links into an error frame; fixed and re-run. | record + store replay with misses failing | level A only (no link probes, no page matrix) | P13 |
-| **G12** static replay (new, phase 13) | the replay store, normalized into the playground's URL space, answers the same walk from **files on a static host below a sub-path** (`python3 -m http.server`, GitHub Pages), where query strings don't select files: Service Worker maps `(method, path, normalized query)` to a file, iframe navigations included, first visit included | open | `tbp export --replay` of 3 modules (page, list, filelist) + page tree clicks, served by `static-server.ts` and by `python3 -m http.server` under `/demo/` | path-encoded URLs for the menu and tree only (no in-module links: core builds those at runtime) | P13 |
+| **G12** static replay (new, phase 13) | the replay store, normalized into the playground's URL space, answers the same walk from **files on a static host below a sub-path** (`python3 -m http.server`, GitHub Pages), where query strings don't select files: Service Worker maps `(method, path, normalized query)` to a file, iframe navigations included, first visit included | **proven, dispatcher wins** (`spikes/g12/`, 2026-11-20): page, list, file list, a cold deep link and 4 tree clicks × 2 modules from files under `/demo/`, Chromium/WebKit/Firefox × `static-server.ts`/`python3 -m http.server`; the bootstrap dispatcher has no host error in any combination, top window or same-origin iframe, both majors; the worker loses one step in same-origin WebKit/Firefox; module iframes within 1 % of the real backend (14: 96/96, 13: all same-origin/top screens). Cross-origin embedding fails on 13 (`top.TYPO3`): the homepage embeds on its own origin (D13-5). 2 icon requests missing from the 14 recording go to P13a | path-encoded URLs for the menu and tree only (no in-module links: core builds those at runtime) | P13 |
 | **R1** size | tarball ≤ 6 MB, unpacked ≤ 30 MB | estimated (section 1.1); `[as-built]` P1a measured (`npm pack --dry-run`, no catalog yet): **3.4 MB tarball, 15.4 MB unpacked, 2763 files**; `dist/typo3/v14` 7.8 MB + `v13` 6.7 MB unpacked, of which TS sources 3.1 + 2.5 MB; P2 on the phase 2 head: **3.4 MB tarball, 15.5 MB unpacked, 2805 files**, within budget (see "R1 results" below); P3 with the catalog: **3.5 MB tarball, 17.1 MB unpacked, 3108 files**; P9 with `docs/assets` and the maintainer docs (0.6 MB): **4.1 MB tarball (4,143,357 B), 17.9 MB unpacked, 3172 files**; P11 with `catalog/vNN/formengine/` (2.0 MB unpacked per major): **4.3 MB tarball, 19.9 MB unpacked, 4017 files** | `npm pack --dry-run` in P2 | `[review]` TS sources for all sysexts stay in (Maik's decision: TS sources ship in the package). If the budget is exceeded, first prune compiled assets (prune list, 2.2) and the catalog (e.g. FormEngine fragments for rarely used types), then raise the budget with a measured number. The old fallback (core+backend sources only, rest behind a sync flag) contradicted that decision. | P2 |
 
 #### G2 results (`[as-built]` P9, local run 2026-11-17)
@@ -922,8 +922,8 @@ they are, core assets stay unpatched, 11.2 honesty applies unchanged):
 - 11.9 rejected "crawling and recording every response" because it only covers what was clicked. For core modules that
   is the point: the recorder walks a defined plan (13.3) and the link-closure report (13.7) lists every link that leads
   out of the recording, so the gaps are known, not silent.
-- 11.9 rejected a Service Worker. Phase 13 needs one only if G12 shows the bootstrap-dispatcher alternative fails;
-  13.6 answers the three objections (first load, lifecycle, silent failure).
+- 11.9 rejected a Service Worker. G12 confirmed it: the bootstrap dispatcher passes everywhere the worker does, so
+  phase 13 ships no worker.
 - 10 "no pixel-diff tests": the replay contract (13.7) compares the module iframe with the recording of the same run,
   same runner and fonts, not against a committed baseline, so runner noise doesn't apply.
 
@@ -1013,9 +1013,9 @@ the TYPO3 tag and a link to the corresponding source. Trademark (D13-4): Maik se
   like rendered pages. In `serve --replay` the store is checked before `ajaxRoute` (`server.ts:341`).
 - **`tbp serve --replay <dir>`**: documents below `/<major>/typo3/` that are in the store are answered from it before
   the placeholder/501 paths.
-- **`tbp export --replay <dir>`**: the open question is navigation: static hosts ignore query strings, and core builds
-  module URLs at runtime (menu, tree `id=`, in-module links). Two candidates, decided by **G12 before any other P13
-  work**:
+- **`tbp export --replay <dir>`**: static hosts ignore query strings, and core builds module URLs at runtime (menu,
+  tree `id=`, in-module links). **G12 chose the bootstrap dispatcher** (`spikes/g12/README.md`): no worker lifecycle,
+  works with workers blocked, the only variant without a host error in every browser. The two candidates were:
   1. **Bootstrap dispatcher** (`[review]` Codex): one HTML file per document path that reads `location.search`,
      computes the key and swaps in the stored document (`document.open/write` or fetch + replace), with the existing
      fetch shim for AJAX. No worker, works on first load; needs explicit handling of form submits.
@@ -1030,9 +1030,10 @@ the TYPO3 tag and a link to the corresponding source. Trademark (D13-4): Maik se
   notification "Not saved in this demo". `[review]` No demo-state path for recorded forms: `export` has no edit-form
   save (5.3 is `serve`-only), so recorded forms save nowhere and say so.
 - `[review]` Badge: "Recorded TYPO3 backend · sample data" instead of "Prototype" in replay mode.
-- **Embedding**: the homepage embeds the export in an `<iframe>` on its own origin or path. `[review]` v13 still
-  reads `top.TYPO3` (`viewport.ts:37`) and `runtime.ts:11` checks `window.top === window`, so a cross-origin embed is
-  part of G12, as are WebKit and Firefox.
+- **Embedding** (D13-5): the homepage embeds the export in an `<iframe>` **on its own origin** (e.g. `/demo/`). v13
+  reads `top.TYPO3` (`viewport.ts:37`), which a cross-origin parent can't offer: G12 measured 0/7 cross-origin on 13.
+  The export ships an `embed.html` pattern that forwards the homepage's `window.TYPO3` to the demo iframe; with it 13
+  runs framed.
 
 ### 13.7 Tests
 
@@ -1050,17 +1051,18 @@ the TYPO3 tag and a link to the corresponding source. Trademark (D13-4): Maik se
 
 | Step | Content | Estimate |
 |---|---|---|
-| P13-0 | **G12 first**: dispatcher vs worker for 3 modules (page, list, file list) + tree clicks + one cold deep link, `/demo/` sub-path, Chromium/WebKit/Firefox, cross-origin iframe; then re-estimate | 3–4 days |
+| P13-0 | ~~G12: dispatcher vs worker~~ **done** (2026-11-20): dispatcher | 2 days (spent) |
 | P13a | profile, recorder, allow-list, keys, normalization, store + manifest, DB checksum, secret scan, Install Tool first screens (D13-3) | 7–10 days |
 | P13b | `--replay` sync of more sysexts, G7 notices, SOURCE.md, pack check | 2–3 days |
 | P13c | `serve --replay`: recorded frame and tree, answer chain, miss pages | 3–4 days |
-| P13d | `export --replay` with the G12 winner, update behaviour, honest writes | 4–5 days |
+| P13d | `export --replay` with the dispatcher (stubs, fetch shim, label modules, form submits), `embed.html`, update behaviour, honest writes | 3–4 days |
 | P13e | replay contract + link closure in `snapshot.yml`, archives, R2 | 2–3 days |
 | P13f | curated demo site `.t3d` (D13-2) | 2–3 days |
 
 `[review]` About **4–6 weeks** for A + B (first estimate 2.5–3.5 was optimistic: normalization, the answer chain and
 update behaviour were under-counted), plus 1–2 days for the Install Tool first screens (D13-3) and the curated site
-now in scope (D13-2): about **4.5–6.5 weeks**. Re-estimated after P13-0.
+now in scope (D13-2): about **4.5–6.5 weeks**. **Re-estimated after P13-0** (2026-11-20): P13a–f are 19–27
+working days, about **4–5.5 weeks** from now; the dispatcher drops the worker lifecycle from P13d.
 
 ### 13.9 Decisions by Maik (2026-11-19)
 
@@ -1070,6 +1072,7 @@ now in scope (D13-2): about **4.5–6.5 weeks**. Re-estimated after P13-0.
 | **D13-2** Demo content | Both in v1: styleguide trees and a curated `.t3d` site (13.2); P13f is part of the phase. |
 | **D13-3** Install Tool modules | Record their first screen; keys and normalization cover the Install Tool URL space (13.3). |
 | **D13-4** Trademark | No problem for Maik; factual use (13.5). |
+| **D13-5** Embedding | Same origin is allowed: the homepage embeds the demo on its own origin, so 13 can read `top.TYPO3` (G12). |
 
 ---
 
