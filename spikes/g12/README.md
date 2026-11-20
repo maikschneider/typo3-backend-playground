@@ -63,7 +63,8 @@ for P13a's recorder:
 - **Pixels**: Chromium module iframes vs the real backend recorded by G11: 14: 96/96 within 1 %; 13: 68/80, all 12
   outliers in cross-origin runs (excluded above).
 - WebKit, 13, hybrid without a worker: one full-matrix run showed 4 page tree clicks staying on `id=192` (5/9); the
-  same combinations in isolation and repeated (see below) were clean. Timing under load, not a dispatch defect.
+  same combinations alone, repeated twice (WebKit × dispatch and hybrid without a worker × both servers × top and same
+  origin: 16 runs, 144 steps), were all clean. Timing under load in the long matrix, not a dispatch defect.
 
 ## Verdict
 

@@ -3,7 +3,7 @@
 // node spikes/g12/check.ts <13|14> [--browsers chromium,webkit,firefox] [--modes dispatch,sw] [--servers node,python]
 //   [--embeds top,cross] → .cache/g12/results-v<major>.json + shots/
 import { type ChildProcess, spawn } from 'node:child_process';
-import { mkdirSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, rmSync, writeFileSync } from 'node:fs';
 import { createServer } from 'node:http';
 import type { AddressInfo } from 'node:net';
 import { join } from 'node:path';
@@ -28,7 +28,13 @@ const major = positionals[0] ?? '14';
 const cache = join(import.meta.dirname, '..', '..', '.cache', 'g12');
 const base = '/demo/';
 const prefix = `${base}${major}/typo3`;
-const index = JSON.parse(readFileSync(join(cache, 'sw', 'demo', major, '_replay', 'index.json'), 'utf8')) as Record<string, unknown>;
+// Every mode builds the same index from the same store: take it from the first checked mode that was built
+const indexFile = values.modes
+  .split(',')
+  .map((mode) => join(cache, mode, 'demo', major, '_replay', 'index.json'))
+  .find((file) => existsSync(file));
+if (!indexFile) throw new Error(`build first: node spikes/g12/build.ts ${major} <mode>`);
+const index = JSON.parse(readFileSync(indexFile, 'utf8')) as Record<string, unknown>;
 
 interface Step {
   run: string;
