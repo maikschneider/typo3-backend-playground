@@ -1,0 +1,53 @@
+import type { Major } from '../../src/paths.ts';
+import { corePackages } from '../instance.ts';
+
+/**
+ * Demo profile of the replay recording instance (PLAN.md 13.2): the sysexts a typical project installs, each adding
+ * backend modules or their content, on top of the catalog instance's packages. Listed once here; the catalog's
+ * `corePackages` stays as it is.
+ */
+const demoSysexts = [
+  'adminpanel',
+  'belog',
+  'beuser',
+  'dashboard',
+  'felogin',
+  'fluid-styled-content',
+  'form',
+  'impexp',
+  'indexed-search',
+  'info',
+  'linkvalidator',
+  'reactions',
+  'recycler',
+  'redirects',
+  'reports',
+  'rte-ckeditor',
+  'scheduler',
+  'seo',
+  'setup',
+  'tstemplate',
+  'webhooks',
+  'workspaces',
+];
+
+/** typo3/cms-* packages of the demo instance: 32 on 14 (styleguide included), 33 on 13 (+ `viewpage`). */
+export function replayPackages(major: Major): string[] {
+  const extra = major === 13 ? [...demoSysexts, 'viewpage'] : demoSysexts;
+  return [...corePackages, ...extra.filter((name) => !corePackages.includes(name))];
+}
+
+/**
+ * Pages of the walk plan (13.3): styleguide's frontend demo root, its first five subpages and the TCA demo page
+ * `elements basic`. Uids differ per instance, so they are looked up by title after the content is generated.
+ */
+export const pageTitles = { frontendRoot: 'styleguide frontend demo', tca: 'elements basic' } as const;
+
+/**
+ * Tables and columns that change by logging in and looking, not by writing: excluded from the database checksum
+ * that proves the walk wrote nothing (13.2). `cache_*` tables are always excluded.
+ */
+export const volatile: { tables: readonly string[]; columns: Readonly<Record<string, readonly string[]>> } = {
+  tables: ['be_sessions', 'fe_sessions', 'sys_log', 'sys_http_report', 'sys_lockedrecords', 'sys_registry'],
+  columns: { be_users: ['lastlogin', 'uc', 'user_settings', 'mfa'] },
+};
