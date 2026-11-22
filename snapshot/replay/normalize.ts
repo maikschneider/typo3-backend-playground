@@ -98,22 +98,27 @@ export interface Secret {
 }
 
 /** Host and credential patterns, independent of the instance. */
-const leakPatterns: [string, RegExp][] = [
+/** `[name, pattern, whether the place may be shown]`: a credential is reported by name only, a host value with context */
+const leakPatterns: [string, RegExp, boolean][] = [
   // Case-sensitive: `/typo3/module/users/management/` is a route, `/Users/<name>/` a home directory
-  ['home directory', /\/(?:Users|home)\/[A-Za-z0-9._-]+\//],
-  ['password hash', /\$(?:argon2i?d?|2y)\$/],
-  ['recording port', /127\.0\.0\.1:183\d\d/],
+  ['home directory', /\/(?:Users|home)\/[A-Za-z0-9._-]+\//, true],
+  ['password hash', /\$(?:argon2i?d?|2y)\$/, false],
+  ['recording port', /127\.0\.0\.1:183\d\d/, true],
 ];
 
 /**
- * What `text` leaks: secrets by name only (never the value), host patterns with the place they were found (a path is
- * no secret, and without it the leak can't be traced).
+ * What `text` leaks: secrets and credential patterns by name only (the error lands in terminal and CI logs), host
+ * values with the place they were found (a path is no secret, and without it the leak can't be traced).
  */
 export function findSecrets(text: string, secrets: readonly Secret[]): string[] {
   const found = secrets.filter((secret) => secret.value.length >= 8 && text.includes(secret.value)).map((s) => s.name);
-  for (const [name, pattern] of leakPatterns) {
+  for (const [name, pattern, showPlace] of leakPatterns) {
     const match = pattern.exec(text);
     if (!match) continue;
+    if (!showPlace) {
+      found.push(name);
+      continue;
+    }
     const context = text.slice(Math.max(0, match.index - 40), match.index + 80).replace(/\s+/g, ' ');
     found.push(`${name}: …${context}…`);
   }

@@ -81,7 +81,8 @@ describe('replay normalize: secret scan', () => {
     assert.deepEqual(findSecrets('<b>/Users/mas/Sites/x</b>', secrets), [
       'home directory: …<b>/Users/mas/Sites/x</b>…',
     ]);
-    assert.match(findSecrets('$argon2i$v=19$m=65536', secrets)[0] ?? '', /^password hash: /);
+    // a credential never reaches the log, not even beside its pattern's name
+    assert.deepEqual(findSecrets('x $2y$12$abcdefghijklmnopqrstuv y', secrets), ['password hash']);
     assert.match(findSecrets('http://127.0.0.1:18313/typo3', secrets)[0] ?? '', /^recording port: /);
   });
 
