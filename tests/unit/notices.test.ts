@@ -3,7 +3,14 @@ import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { after, describe, it } from 'node:test';
-import { bundledPackages, isAllowedLicense, type Registry, thirdPartyNotices } from '../../src/sync/notices.ts';
+import { replayScope } from '../../src/sync/config.ts';
+import {
+  bundledLibraries,
+  bundledPackages,
+  isAllowedLicense,
+  type Registry,
+  thirdPartyNotices,
+} from '../../src/sync/notices.ts';
 
 /** A TYPO3 checkout reduced to what the notices read. */
 function checkout(dependencies: Record<string, string>, locked: Record<string, string>, contrib: string[]): string {
@@ -132,5 +139,54 @@ describe('third-party notices', () => {
         return true;
       },
     );
+  });
+
+  describe('replay scope', () => {
+    /** rte_ckeditor vendors CKEditor 5 in `Resources/Public/Contrib/`, dashboard Chart.js as `chartjs.js` */
+    const replayCheckout = () => {
+      const dir = make(
+        { ckeditor5: '^49', 'chart.js': '^4', jquery: '^3' },
+        { ckeditor5: '49.1.0', '@ckeditor/ckeditor5-core': '49.1.0', 'chart.js': '4.4.2', jquery: '3.7.1' },
+        ['jquery.js'],
+      );
+      const files = [
+        'rte_ckeditor/Resources/Public/Contrib/@ckeditor/ckeditor5-core.js',
+        'rte_ckeditor/Resources/Public/Contrib/translations/de.js',
+        'dashboard/Resources/Public/JavaScript/Contrib/chartjs.js',
+      ];
+      for (const file of files) {
+        mkdirSync(join(dir, 'typo3/sysext', file, '..'), { recursive: true });
+        writeFileSync(join(dir, 'typo3/sysext', file), '');
+      }
+      return dir;
+    };
+    const scope = replayScope(['backend', 'rte_ckeditor', 'dashboard']);
+    const licenses = { jquery: 'MIT', 'chart.js': 'MIT' };
+    const ckeditor = 'SEE LICENSE IN LICENSE.md';
+
+    it('ships CKEditor 5 and Chart.js, found in both Contrib directories', () => {
+      assert.deepEqual(
+        bundledPackages(replayCheckout(), scope).map((pkg) => pkg.name),
+        ['@ckeditor/ckeditor5-core', 'chart.js', 'ckeditor5', 'jquery'],
+      );
+    });
+
+    it("allows GPL-2.0-or-later only there, and CKEditor's license only while npm still states it as checked", async () => {
+      const dir = replayCheckout();
+      const checked = registry({ ...licenses, ckeditor5: ckeditor, '@ckeditor/ckeditor5-core': ckeditor });
+      const libraries = await bundledLibraries(dir, checked, scope);
+      assert.deepEqual(
+        libraries.filter((library) => library.name.includes('ckeditor')).map((library) => library.license),
+        ['GPL-2.0-or-later', 'GPL-2.0-or-later'],
+      );
+      const changed = registry({
+        ...licenses,
+        ckeditor5: 'SEE LICENSE IN EULA.md',
+        '@ckeditor/ckeditor5-core': ckeditor,
+      });
+      await assert.rejects(bundledLibraries(dir, changed, scope), /ckeditor5@49\.1\.0: "SEE LICENSE IN EULA\.md"/);
+      assert.equal(isAllowedLicense('GPL-2.0-or-later'), false);
+      assert.equal(isAllowedLicense('GPL-2.0-or-later', scope.licenses), true);
+    });
   });
 });

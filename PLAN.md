@@ -1025,6 +1025,22 @@ proves it), and the store archive carries a copy so an installed package can exp
 map `chartjs` (MIT) and CodeMirror (MIT); `notShipped` becomes per mode. An export with replay ships `SOURCE.md` with
 the TYPO3 tag and a link to the corresponding source. Trademark (D13-4): Maik sees no problem for the homepage (factual use of the name, no implied endorsement).
 
+`[as-built]` P13b: `npm run sync:replay -- <13|14>…` (`snapshot/replay/assets.ts`, not a `sync --replay` flag: the
+package list is the replay profile in `snapshot/`, which `src/` can't import). It adds every profile sysext's
+`Resources/Public` to the sparse checkout of the pinned tag and writes `.cache/replay-public/v<major>/_assets/<md5(
+'/vendor/<package>/')>/`, the directory core publishes a Composer package under, so no URL mapping is needed: the
+hashes equal the recording instance's `public/_assets/` (34 packages on 13, 32 on 14, the contract fixture included;
+12.5 / 12.8 MB with the catalog's T3Icons prune, the only SVG the stores reference, `avatar-default.svg`, is kept).
+Labels need no sync: 13 inlines them, 14's `~labels/` modules are routes in the store. G7 (`NoticeScope`): the
+catalog scope stays as it was; the replay scope scans both `Resources/Public/JavaScript/Contrib/` and
+`Resources/Public/Contrib/`, ships CKEditor 5 and Chart.js, allows GPL-2.0-or-later, and maps `chartjs` and
+rte_ckeditor's `translations/`. CKEditor 5 states `SEE LICENSE IN LICENSE.md` on npm (dual GPL-2.0-or-later /
+commercial, checked): `licenseOverrides` applies GPL-2.0-or-later only while npm returns exactly that string.
+101 libraries per major. Next to the assets: `LICENSE.txt`, `THIRD-PARTY-NOTICES.md`, `SOURCE.md` (tag, commit,
+sysexts) and `manifest.json` (tag, commit, hash → package, bytes); `check.ts` serves `/_assets/` from there and
+refuses another tag than the store's. Pack check: a unit test runs `npm pack --dry-run` and fails on any `.cache/`,
+`replay-public/` or `_assets/` path. The store archive's copy of the assets moves to P13e (archives).
+
 ### 13.6 Serve and export
 
 - **Frame**: in replay mode the frame renderer (4.3) takes the demo instance's recorded `main.html`, module menu and

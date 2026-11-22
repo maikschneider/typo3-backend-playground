@@ -32,14 +32,15 @@ export function checkoutRef(dir: string): string[] {
  * Cached under `<cacheRoot>/typo3-<ref>`; an existing checkout of the same tag is reused, a branch is
  * always cloned fresh.
  */
-export function fetchRef(ref: string, cacheRoot: string): string {
+export function fetchRef(ref: string, cacheRoot: string, extraPaths: readonly string[] = []): string {
   const dir = join(cacheRoot, `typo3-${ref}`);
+  const paths = [...sparsePaths, ...extraPaths];
   if (existsSync(join(dir, '.git')) && tagsAtHead(dir).includes(ref)) {
-    git(['sparse-checkout', 'set', ...sparsePaths], dir);
+    git(['sparse-checkout', 'set', ...paths], dir);
     return dir;
   }
   rmSync(dir, { recursive: true, force: true });
   git(['clone', '--depth', '1', '--filter=blob:none', '--sparse', '--branch', ref, repositoryUrl, dir]);
-  git(['sparse-checkout', 'set', ...sparsePaths], dir);
+  git(['sparse-checkout', 'set', ...paths], dir);
   return dir;
 }

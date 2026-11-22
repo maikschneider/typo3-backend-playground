@@ -6,13 +6,14 @@ import { launchChromium } from '../../src/cli/browser.ts';
 import type { Major } from '../../src/paths.ts';
 import { requestKey } from '../../src/replay/key.ts';
 import { repoRoot } from '../instance.ts';
+import { readAssetsManifest, replayPublicDir } from './assets.ts';
 import { readManifest } from './manifest.ts';
 import type { StoreEntry } from './store.ts';
 import { type Step, Walker } from './walk.ts';
 
 /**
  * Replays a recording with no server (PLAN.md 13.7, replay contract): every request to the recording origin is
- * answered from `store/` by `requestKey`, `/_assets/` from the instance's files; then every step of `walk.json` runs
+ * answered from `store/` by `requestKey`, `/_assets/` from the synced public files (`assets.ts`); then every step of `walk.json` runs
  * again. A step passes when it opens, adds no error or failed request over the recording and its module iframe is
  * within 1 % of the recorded one (grayscale difference > 24). `node snapshot/replay/check.ts <13|14> [--dir …] [--shards 4]`
  */
@@ -24,13 +25,18 @@ const major = Number(positionals[0]) as Major;
 if (major !== 13 && major !== 14)
   throw new Error('usage: check.ts <13|14> [--dir .cache/replay/rec-v<major>] [--shards n]');
 const dir = values.dir ?? join(repoRoot, '.cache', 'replay', `rec-v${major}`);
-const publicDir = join(repoRoot, '.cache', 'replay', `v${major}`, 'public');
 const state = JSON.parse(readFileSync(join(repoRoot, '.cache', 'replay', `state-v${major}.json`), 'utf8')) as {
   url: string;
 };
 const origin = new URL(state.url).origin;
 // A store whose bodies changed after recording (or an old layout) proves nothing
 const manifest = readManifest(join(dir, 'store'));
+// `/_assets/` from the synced public files of the store's tag, not the instance: the replay needs neither
+const assets = readAssetsManifest(major, manifest.tag);
+const publicDir = replayPublicDir(major);
+console.log(
+  `assets ${assets.tag}: ${Object.keys(assets.packages).length} packages, ${(assets.bytes / 1e6).toFixed(1)} MB`,
+);
 console.log(
   `store ${manifest.tag} (${manifest.commit.slice(0, 10)}): ${manifest.entries} entries, ${manifest.contentHash.slice(0, 12)}`,
 );
