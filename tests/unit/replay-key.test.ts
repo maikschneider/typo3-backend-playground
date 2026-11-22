@@ -24,6 +24,20 @@ describe('replay keys: query', () => {
     assert.equal(canonicalQuery('b[]=2&a=1&b[]=1', []), 'a=1&b%5B%5D=2&b%5B%5D=1');
   });
 
+  it('never merges requests PHP reads differently', () => {
+    const differ = (one: string, two: string) =>
+      assert.notEqual(canonicalQuery(one, []), canonicalQuery(two, []), `${one} vs ${two}`);
+    differ('items[][uid]=1&items[][uid]=2', 'items[][uid]=2');
+    differ('id=1&id[]=2', 'id[]=2&id=1');
+    differ('a[x]=1&a[y]=2', 'a[y]=2&a[x]=1');
+    // fixed nested names overwrite like scalars, and groups of different base names are independent
+    assert.equal(
+      canonicalQuery('edit[pages][7]=new&edit[pages][7]=edit', []),
+      canonicalQuery('edit[pages][7]=edit', []),
+    );
+    assert.equal(canonicalQuery('b=1&a[x]=1&a[y]=2', []), canonicalQuery('a[x]=1&a[y]=2&b=1', []));
+  });
+
   it('keeps nested PHP names with their values', () => {
     assert.equal(
       get('/typo3/record/edit?edit[tt_content][5]=edit&token=x'),
@@ -124,6 +138,19 @@ describe('replay keys: bodies', () => {
       );
     assert.equal(key('tab=normal'), key('tab=_1'));
     assert.equal(key('tab=normal'), 'POST /typo3/clipboard/process?action=getClipboardData');
+  });
+
+  it('reads the action of a body-insensitive route like PHP: the last value', () => {
+    const key = (search: string, body: string) =>
+      requestKey('POST', '/typo3/clipboard/process', search, body, 'application/x-www-form-urlencoded');
+    assert.notEqual(
+      key('?action=getClipboardData&action=other', 'a=1'),
+      key('?action=getClipboardData&action=other', 'a=2'),
+    );
+    assert.equal(
+      key('?action=other&action=getClipboardData', 'a=1'),
+      key('?action=other&action=getClipboardData', 'a=2'),
+    );
   });
 
   it('hashes to 16 hex digits and tells bodies apart', () => {

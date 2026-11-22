@@ -19,21 +19,38 @@ export const bodyInsensitive: readonly { path: string; action: string }[] = [
 ];
 
 /**
- * Query string with PHP semantics, sorted by name: a repeated parameter keeps its last value (`id=0&id=192` is
- * `id=192`), `name[]` appends and keeps every value in order. Only bare parameter names are dropped
- * (`edit[tt_content][5]` stays whatever it contains).
+ * Name/value pairs in a canonical order that never merges two requests PHP reads differently. Pairs are grouped by
+ * base name (the part before the first `[`); PHP builds each base name independently, so groups are sorted, and the
+ * order inside a group is kept. A group whose pairs all use the same name without `[]` (`id=0&id=192`,
+ * `edit[pages][7]=…` twice) is PHP's "last value wins" and keeps only its last pair. Any other group (appends with
+ * `[]`, different keys, scalar and array mixed) stays as sent: an equivalent request written differently may miss,
+ * but never gets another request's answer.
  */
-export function canonicalQuery(search: string, dropped: readonly string[]): string {
-  const values = new Map<string, string[]>();
-  for (const [name, value] of new URLSearchParams(search)) {
+export function canonicalPairs(
+  pairs: readonly (readonly [string, string])[],
+  dropped: readonly string[],
+): [string, string][] {
+  const groups = new Map<string, [string, string][]>();
+  for (const [name, value] of pairs) {
     if (dropped.includes(name)) continue;
-    if (name.endsWith('[]')) values.set(name, [...(values.get(name) ?? []), value]);
-    else values.set(name, [value]);
+    const at = name.indexOf('[');
+    const base = at < 0 ? name : name.slice(0, at);
+    groups.set(base, [...(groups.get(base) ?? []), [name, value]]);
   }
-  const names = [...values.keys()].sort((a, b) => (a < b ? -1 : a > b ? 1 : 0));
-  const pairs: [string, string][] = [];
-  for (const name of names) for (const value of values.get(name) ?? []) pairs.push([name, value]);
-  return new URLSearchParams(pairs).toString();
+  const bases = [...groups.keys()].sort((a, b) => (a < b ? -1 : a > b ? 1 : 0));
+  const result: [string, string][] = [];
+  for (const base of bases) {
+    const group = groups.get(base) ?? [];
+    const first = group[0]?.[0] ?? '';
+    const overwrite = !first.includes('[]') && group.every(([name]) => name === first);
+    result.push(...(overwrite ? group.slice(-1) : group));
+  }
+  return result;
+}
+
+/** Query string with PHP semantics (`canonicalPairs`), without the dropped parameters. */
+export function canonicalQuery(search: string, dropped: readonly string[]): string {
+  return new URLSearchParams(canonicalPairs([...new URLSearchParams(search)], dropped)).toString();
 }
 
 /**
@@ -71,12 +88,7 @@ export function canonicalBody(body: string, contentType: string): string {
       const value = part.slice(split + 4).replace(/\r\n$/, '');
       fields.push([name, file === undefined ? value : `${file}\n${value}`]);
     }
-    const last = new Map<string, string[]>();
-    for (const [name, value] of fields) {
-      last.set(name, name.endsWith('[]') ? [...(last.get(name) ?? []), value] : [value]);
-    }
-    const names = [...last.keys()].sort((a, b) => (a < b ? -1 : a > b ? 1 : 0));
-    return JSON.stringify(names.map((name) => [name, last.get(name)]));
+    return JSON.stringify(canonicalPairs(fields, []));
   }
   return body;
 }
@@ -113,7 +125,8 @@ export function requestKey(
   let hash = '';
   if (verb !== 'GET' && verb !== 'HEAD' && body !== '') {
     const route = path.replace(/^\/typo3/, '');
-    const action = new URLSearchParams(search).get('action');
+    // the last value, as PHP reads it (and as the key keeps it)
+    const action = new URLSearchParams(search).getAll('action').at(-1);
     const insensitive = bodyInsensitive.some((entry) => entry.path === route && entry.action === action);
     if (!insensitive) hash = ` #${bodyHash(canonicalBody(body, contentType))}`;
   }
@@ -128,6 +141,7 @@ export function keyScript(): string {
   return [
     `const droppedParameters = ${JSON.stringify(droppedParameters)};`,
     `const bodyInsensitive = ${JSON.stringify(bodyInsensitive)};`,
+    canonicalPairs.toString(),
     canonicalQuery.toString(),
     canonicalBody.toString(),
     bodyHash.toString(),
