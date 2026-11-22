@@ -42,6 +42,23 @@ Screenshots, both normalized bodies on a difference and a browser trace of a fai
 
 `docs/port-trial.md` is the manual counterpart: a fresh agent with nothing but the companion skill ports the recipes.
 
+## Core module replay (phase 13, in progress)
+
+Recordings of every core module for a static demo backend (PLAN.md 13). Not wired into `serve` or `export` yet.
+
+```sh
+node snapshot/replay/boot.ts 14 --docker   # demo instance (32 sysexts, styleguide trees), left running on :18314
+node snapshot/replay/run.ts 14 --docker    # walk it, write .cache/replay/rec-v14/ (store, walk.json, shots, report.json)
+node snapshot/replay/check.ts 14           # replay every step from the store alone, compare with the recording
+node snapshot/replay/boot.ts 14 stop --docker
+```
+
+- `boot.ts` writes URL, admin password and the walk's page uids to `.cache/replay/state-v<major>.json` (0600) and saves the admin's settings before the first login.
+- `run.ts` opens every navigable module, the page modules × the demo pages, in-module links breadth-first to depth 2 over an allow-list of read routes (`snapshot/replay/walk.ts`; view toggles such as `searchBox` or `clipBoard` count as actions), and 4 page tree clicks with the page and list module. Before every step it restores the admin's settings (module state such as sorting or the search box lives there) and checksums the database; a step that wrote fails the run, and the report names the changed rows and columns.
+- The store keeps the first answer per key (what a first visit shows). A step that opens again (sudo mode, unsaved-changes dialog) drops its documents, but not its AJAX answers: the backend keeps icons in `localStorage` and never asks again.
+- `report.json` lists steps that didn't open (core redirects some modules, such as the form editor without a form), answers with status >= 400 (stored as the backend sent them) and drifted keys (a GET answered differently during the walk, CSP nonces aside).
+- `check.ts` answers every request from the store (`src/replay/key.ts`, the same keys the export will use) and `/_assets/` from the instance's files, without a server: a stored redirect becomes a page that navigates on (Chromium would send the followed request to the network), and any request that still reaches the network fails the check. A step passes when it opens, adds no error, failed request or miss, and its module iframe is within 1 % of the recording. A request the page cancels itself while the store had its answer is timing, not a failure.
+
 ## Screenshots
 
 `npm run docs:shots` builds the CLI and retakes the screenshots of the README and the website in `docs/assets/`: it creates every recipe with `tbp new` in `.cache/docs-shots/`, runs `tbp shot --frame` with the clicks of each use case, and takes the tour slides of `examples/showcase`. Run it after a TYPO3 sync that changes the look, and commit the PNGs. `port-test-real-v14.png` comes from the port test (real TYPO3): the script copies `.cache/port-test/v14-results/module-v14.png` if a port test left it, and `npm run docs:shots -- --port-test` runs `npm run port-test -- 14 --docker --recipes module` first.

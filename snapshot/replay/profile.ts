@@ -48,6 +48,21 @@ export const pageTitles = { frontendRoot: 'styleguide frontend demo', tca: 'elem
  * that proves the walk wrote nothing (13.2). `cache_*` tables are always excluded.
  */
 export const volatile: { tables: readonly string[]; columns: Readonly<Record<string, readonly string[]>> } = {
-  tables: ['be_sessions', 'fe_sessions', 'sys_log', 'sys_http_report', 'sys_lockedrecords', 'sys_registry'],
+  tables: [
+    'be_sessions',
+    'fe_sessions',
+    'sys_log',
+    'sys_http_report',
+    'sys_lockedrecords',
+    'sys_registry',
+    // The file abstraction layer indexes files and renders thumbnails when the file list shows a folder: derived from
+    // the files on disk, not written by an action (deleting or editing files goes through routes the walk never follows)
+    'sys_file',
+    'sys_file_metadata',
+    'sys_file_processedfile',
+    // Derived from the records (core refreshes it on its own, e.g. v13's reports module): a real record change shows in
+    // the record's own table
+    'sys_refindex',
+  ],
   columns: { be_users: ['lastlogin', 'uc', 'user_settings', 'mfa'] },
 };

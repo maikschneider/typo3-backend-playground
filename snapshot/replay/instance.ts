@@ -79,10 +79,43 @@ export function demoPages(instance: Instance): number[] {
  * SHA-1 per table without volatile tables and columns; compare before and after a walk. Take the first one after
  * the recorder has logged in: the first backend login creates the default dashboard (`be_dashboards`).
  */
-export function checksum(instance: Instance): Record<string, string> {
+export function checksum(instance: Instance, keep = false): Record<string, string> {
+  return JSON.parse(instance.output(checksumCommand(instance, keep ? 'keep' : ''))) as Record<string, string>;
+}
+
+/** Changed rows and columns of `tables` since the last `checksum(instance, true)`, for the report. */
+export function describeChanges(instance: Instance, tables: readonly string[]): string {
+  return instance.output(checksumCommand(instance, `diff ${tables.join(' ')}`)).trim();
+}
+
+function checksumCommand(instance: Instance, args: string): string {
   const script = join(repoRoot, 'snapshot/replay/checksum.php');
   const json = JSON.stringify(volatile).replace(/'/g, `'\\''`);
-  return JSON.parse(instance.output(`${instance.php} ${script} '${json}'`)) as Record<string, string>;
+  return `${instance.php} ${script} '${json}' ${args}`.trimEnd();
+}
+
+/**
+ * The admin's stored settings (`be_users.uc`, and `user_settings` where the column exists): core keeps module state
+ * there (search box, sorting, chosen function), so a later step would change what an earlier document looks like.
+ * `boot.ts` saves them before the first login (`var/replay-user-settings.json`); the recorder writes them back
+ * before every step, so each document is recorded as on a first visit.
+ */
+export function saveUserSettings(instance: Instance): void {
+  // base64: serialized `uc` isn't always valid UTF-8 for json_encode
+  instance.output(
+    `${instance.php} -r '$p=new PDO("sqlite:".glob("var/sqlite/*.sqlite")[0]);` +
+      `$u=$p->query("SELECT * FROM be_users WHERE admin = 1 ORDER BY uid LIMIT 1")->fetch(PDO::FETCH_ASSOC);` +
+      `if(!$u){fwrite(STDERR,"no admin");exit(1);}` +
+      `file_put_contents("var/replay-user-settings.json",json_encode(array_map(fn($v)=>$v===null?null:base64_encode((string)$v),$u)));'`,
+  );
+}
+
+export function restoreUserSettings(instance: Instance): void {
+  instance.output(
+    `${instance.php} -r '$p=new PDO("sqlite:".glob("var/sqlite/*.sqlite")[0]);` +
+      `$u=array_map(fn($v)=>$v===null?null:base64_decode($v),json_decode(file_get_contents("var/replay-user-settings.json"),true));` +
+      `foreach(["uc","user_settings"] as $c){if(array_key_exists($c,$u)){$s=$p->prepare("UPDATE be_users SET $c = ? WHERE uid = ?");$s->execute([$u[$c],$u["uid"]]);}}'`,
+  );
 }
 
 /** Tables whose checksum changed. */

@@ -957,8 +957,9 @@ they are, core assets stay unpatched, 11.2 honesty applies unchanged):
 4. Capture every completed response of the top frame and the module iframe through `context.on('response')` with the
    request body (`postDataBuffer`), not a HAR (the HAR left multipart bodies empty). Skip `/_assets/`: assets come from
    the synced sysexts (13.5), which also covers lazy imports.
-5. `[review]` **Store rules:** one entry per key, the last *completed* response wins (sudo mode; a cancelled request
-   is never stored). Redirects are stored with a rewritten `Location`. 4xx/5xx answers are stored but reported (13 had
+5. `[review]` **Store rules:** one entry per key, the first *completed* response wins (later ones carry state an
+   earlier step left behind); a step that opens again (sudo mode, unsaved-changes dialog) drops its documents, not its
+   AJAX answers (icons stay in `localStorage`); a cancelled request is never stored. Redirects are stored with a rewritten `Location`. 4xx/5xx answers are stored but reported (13 had
    17 × 400, both majors a 500 on `record/browse`); a module whose own document is 4xx/5xx is left out.
 6. `[review]` **Keys** (one shared function for recorder, `serve`, export and tests): method, path, query with PHP
    semantics (repeated parameters: last wins, as `id=194&id=192` on 13), sorted, without `token`, `bust`, cache
@@ -978,6 +979,11 @@ they are, core assets stay unpatched, 11.2 honesty applies unchanged):
    their replay first.
 10. Output: `replay/v<major>/` = `manifest.json` (TYPO3 tag and commit, profile, store schema version, content hash) +
    `index.json` (key → body file, status, headers, step) + bodies with real file extensions.
+
+**Progress** (2026-11-22): steps 1–6 and the first screens of step 9 run on both majors (`snapshot/replay/run.ts`,
+`check.ts`): 14 records 285 steps (282 opened), 13 records 226 (221 opened), database unchanged; replayed from the
+store alone without a server, 14: 282/282, 13: 221/221 within 1 % of the recording. Open:
+normalization and secret scan (7), manifest (10), "not in this demo" for Install Tool actions.
 
 ### 13.4 Where the store lives
 
