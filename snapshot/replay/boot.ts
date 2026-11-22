@@ -1,7 +1,15 @@
 import { spawnSync } from 'node:child_process';
 import { parseArgs } from 'node:util';
 import type { Major } from '../../src/paths.ts';
-import { checksum, installReplayInstance, pinnedTag, readState, replayInstance, writeState } from './instance.ts';
+import {
+  checksum,
+  installReplayInstance,
+  pinnedTag,
+  readState,
+  replayInstance,
+  saveUserSettings,
+  writeState,
+} from './instance.ts';
 
 /**
  * Boots the replay recording instance (PLAN.md 13.2) and leaves it running for the recorder:
@@ -31,6 +39,8 @@ if (positionals[1] === 'stop') {
   instance.prepare();
   instance.start();
   const pages = installReplayInstance(instance);
+  // The admin's settings before anyone logged in: the recorder restores them before every step
+  saveUserSettings(instance);
   await instance.serve();
   writeState(major, { url: instance.url, password: instance.adminPassword, tag: pinnedTag(major), pages });
   log(
