@@ -1,12 +1,36 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import { runInNewContext } from 'node:vm';
-import { bodyHash, canonicalBody, canonicalQuery, keyScript, requestKey } from '../../src/replay/key.ts';
+import {
+  bodyHash,
+  canonicalBody,
+  canonicalIconQuery,
+  canonicalQuery,
+  keyScript,
+  requestKey,
+} from '../../src/replay/key.ts';
 
 const get = (url: string) => {
   const parsed = new URL(url, 'http://127.0.0.1');
   return requestKey('GET', parsed.pathname, parsed.search, '', '');
 };
+
+describe('replay keys: icons', () => {
+  const icon = (overlay: string) =>
+    get(
+      `/typo3/ajax/icons?token=x&icon=${encodeURIComponent(`["apps-pagetree-page-default","small",${overlay},"default","inline"]`)}`,
+    );
+
+  it("treats an empty overlay as none, as core's icon cache does", () => {
+    assert.equal(icon('""'), icon('null'));
+  });
+
+  it('keeps a real overlay and every other route as sent', () => {
+    assert.notEqual(icon('"overlay-hidden"'), icon('null'));
+    assert.equal(canonicalIconQuery('/typo3/ajax/other', 'icon=%5B1%2C2%2C%22%22%5D'), 'icon=%5B1%2C2%2C%22%22%5D');
+    assert.equal(canonicalIconQuery('/typo3/ajax/icons', 'icon=not-json'), 'icon=not-json');
+  });
+});
 
 describe('replay keys: query', () => {
   it('drops tokens, cache busters, deep links and return URLs, and sorts', () => {
@@ -166,6 +190,7 @@ describe('replay keys: browser source', () => {
       ['GET', '/typo3/record/edit', '?edit[pages][7]=edit&returnUrl=%2Ftypo3', '', ''],
       ['POST', '/typo3/ajax/sudo-mode/verify', '?claim=c', '{"b":1,"a":2}', 'application/json'],
       ['POST', '/typo3/clipboard/process', '?action=getClipboardData', 'x=1', 'application/x-www-form-urlencoded'],
+      ['GET', '/typo3/ajax/icons', '?icon=%5B%22a%22%2C%22small%22%2C%22%22%2C%22default%22%2C%22inline%22%5D', '', ''],
       [
         'POST',
         '/typo3/ajax/upload',

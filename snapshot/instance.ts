@@ -54,6 +54,12 @@ export interface InstanceOptions {
   styleguide?: boolean;
   /** typo3/cms-* packages to install instead of `corePackages` (the replay demo profile, PLAN.md 13.2) */
   core?: readonly string[];
+  /**
+   * With `docker`: where the instance lives inside the container (also mounted there), instead of its host path. The
+   * replay instance uses `/var/www/html`, so what the backend shows (paths in the scheduler, system log, config) is
+   * what a hosted TYPO3 shows, and no home directory reaches a recording.
+   */
+  containerDir?: string;
 }
 
 const fixturePackages = { repository: join(repoRoot, 'snapshot/fixture/packages/*'), names: ['tbp/fixture'] };
@@ -126,8 +132,9 @@ export class Instance {
       `COMPOSER_HOME=${join(repoRoot, '.cache', 'composer')}`,
       '--volume',
       `${repoRoot}:${repoRoot}`,
+      ...(this.options.containerDir ? ['--volume', `${this.dir}:${this.options.containerDir}`] : []),
       '--workdir',
-      this.dir,
+      this.options.containerDir ?? this.dir,
       '--publish',
       `127.0.0.1:${this.options.port}:${this.options.port}`,
       '--entrypoint',

@@ -2,6 +2,7 @@ import { chmodSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import type { Major } from '../../src/paths.ts';
 import { Instance, repoRoot } from '../instance.ts';
+import { servedRoot } from './normalize.ts';
 import { pageTitles, replayPackages, volatile } from './profile.ts';
 
 /**
@@ -35,6 +36,7 @@ export function replayInstance(major: Major, docker: boolean, log: (line: string
     log,
     name: 'replay',
     core: replayPackages(major),
+    containerDir: servedRoot,
   });
 }
 

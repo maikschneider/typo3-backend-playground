@@ -64,5 +64,11 @@ export const volatile: { tables: readonly string[]; columns: Readonly<Record<str
     // the record's own table
     'sys_refindex',
   ],
-  columns: { be_users: ['lastlogin', 'uc', 'user_settings', 'mfa'] },
+  // `workspace_id`: showing a user in the user management makes core resolve and store that user's workspace
+  // (13 sets -99, "no access", for a user without one); a view, not a walk action
+  // `pages.SYS_LASTCHANGED`: the frontend sets it when it renders a page (the page preview module shows one)
+  columns: {
+    be_users: ['lastlogin', 'uc', 'user_settings', 'mfa', 'workspace_id'],
+    pages: ['SYS_LASTCHANGED'],
+  },
 };

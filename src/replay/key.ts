@@ -106,6 +106,29 @@ export function bodyHash(text: string): string {
 }
 
 /**
+ * `/typo3/ajax/icons?icon=[identifier, size, overlay, state, markup]`: an empty overlay is sent as `null` or `""`
+ * depending on the component, and core's own icon cache stores both under one key (`[…].join('_')` in `icons.ts`),
+ * so whichever comes first answers both in the browser. The key does the same: `""` becomes `null`. Any other query
+ * stays as it is.
+ */
+export function canonicalIconQuery(path: string, query: string): string {
+  if (path !== '/typo3/ajax/icons') return query;
+  const params = new URLSearchParams(query);
+  const icon = params.get('icon');
+  if (icon === null) return query;
+  let parsed: unknown;
+  try {
+    parsed = JSON.parse(icon);
+  } catch {
+    return query;
+  }
+  if (!Array.isArray(parsed) || parsed[2] !== '') return query;
+  parsed[2] = null;
+  params.set('icon', JSON.stringify(parsed));
+  return params.toString();
+}
+
+/**
  * `<METHOD> <path>[?<query>][ #<body hash>]`. `pathname` is cut at `/typo3` (`/demo/14/typo3/module/web/layout/`
  * and `/typo3/module/web/layout` give the same key), so recorder origin, `serve` prefix and export base don't matter;
  * a path without `/typo3` (`/_assets_install/…`) keeps its full path. The trailing slash goes.
@@ -121,7 +144,7 @@ export function requestKey(
   let path = at < 0 ? pathname : pathname.slice(at);
   if (path.length > 1 && path.endsWith('/')) path = path.slice(0, -1);
   const verb = method.toUpperCase();
-  const query = canonicalQuery(search, droppedParameters);
+  const query = canonicalIconQuery(path, canonicalQuery(search, droppedParameters));
   let hash = '';
   if (verb !== 'GET' && verb !== 'HEAD' && body !== '') {
     const route = path.replace(/^\/typo3/, '');
@@ -143,6 +166,7 @@ export function keyScript(): string {
     `const bodyInsensitive = ${JSON.stringify(bodyInsensitive)};`,
     canonicalPairs.toString(),
     canonicalQuery.toString(),
+    canonicalIconQuery.toString(),
     canonicalBody.toString(),
     bodyHash.toString(),
     requestKey.toString(),
