@@ -1,0 +1,153 @@
+import { createHash } from 'node:crypto';
+import { cpSync, existsSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';
+import { join, relative } from 'node:path';
+import { parseArgs } from 'node:util';
+import { isMajor, type Major } from '../../src/paths.ts';
+import { prune, replayScope } from '../../src/sync/config.ts';
+import { fetchRef, git } from '../../src/sync/fetch.ts';
+import { pinnedTag } from '../../src/sync/index.ts';
+import { thirdPartyNotices } from '../../src/sync/notices.ts';
+import { repoRoot } from '../instance.ts';
+import { replayPackages } from './profile.ts';
+
+/**
+ * Public assets of every sysext the replay instance installs (PLAN.md 13.5), for serving and exporting a recording
+ * without the instance: `.cache/replay-public/v<major>/`, never below `dist/` (which the npm package ships).
+ *
+ * Laid out as the recorded documents ask for them: `_assets/<hash>/…` holds a package's `Resources/Public/`, where
+ * `<hash>` is `md5('/vendor/<package>/')`, as core computes it for a Composer instance
+ * (`PathUtility::getAbsoluteWebPath()`). Taken from the TYPO3 checkout at the pinned tag (the instance installs the
+ * same tag), plus the contract fixture from this repository. Next to it: `LICENSE.txt`, `THIRD-PARTY-NOTICES.md`
+ * (gate G7 over every recorded sysext), `SOURCE.md` and `manifest.json`.
+ *
+ * `node snapshot/replay/assets.ts <13|14>…` (`npm run sync:replay -- 13 14`)
+ */
+
+export interface AssetsManifest {
+  schema: 1;
+  major: Major;
+  tag: string;
+  /** Commit of the TYPO3 checkout */
+  commit: string;
+  /** `_assets/` directory → Composer package */
+  packages: Record<string, string>;
+  bytes: number;
+}
+
+/** The fixture the replay instance installs next to the sysexts (`snapshot/instance.ts`, `fixturePackages`). */
+const fixture = { name: 'tbp/fixture', dir: join(repoRoot, 'snapshot/fixture/packages/tbp_fixture') };
+
+export function replayPublicDir(major: Major): string {
+  return join(repoRoot, '.cache', 'replay-public', `v${major}`);
+}
+
+/** The `_assets/` directory core publishes a Composer package's `Resources/Public/` under. */
+export function assetsHash(packageName: string): string {
+  return createHash('md5').update(`/vendor/${packageName}/`).digest('hex');
+}
+
+/** `fluid-styled-content` → `typo3/sysext/fluid_styled_content` */
+function sysextDir(source: string, name: string): string {
+  return join(source, 'typo3/sysext', name.replaceAll('-', '_'));
+}
+
+function bytesOf(dir: string): number {
+  return readdirSync(dir, { recursive: true, withFileTypes: true })
+    .filter((entry) => entry.isFile())
+    .reduce((sum, entry) => sum + statSync(join(entry.parentPath, entry.name)).size, 0);
+}
+
+export async function syncReplayAssets(major: Major, source: string, tag: string): Promise<AssetsManifest> {
+  const names = replayPackages(major);
+  // Sysexts without public files (setup on 14) publish nothing, so no recording asks for them
+  const shipped = names.filter((name) => existsSync(join(sysextDir(source, name), 'Resources/Public')));
+  for (const name of shipped) {
+    const composer = JSON.parse(readFileSync(join(sysextDir(source, name), 'composer.json'), 'utf8')) as {
+      name: string;
+    };
+    if (composer.name !== `typo3/cms-${name}`) {
+      throw new Error(`${relative(source, sysextDir(source, name))} is ${composer.name}, not typo3/cms-${name}`);
+    }
+  }
+  // License gate G7 runs first, so a rejected library leaves the previous assets in place
+  const scope = replayScope(shipped.map((name) => name.replaceAll('-', '_')));
+  const notices = await thirdPartyNotices(source, tag, undefined, scope);
+
+  const out = replayPublicDir(major);
+  rmSync(out, { recursive: true, force: true });
+  const packages: Record<string, string> = {};
+  const copy = (packageName: string, from: string, ext: string | null) => {
+    const hash = assetsHash(packageName);
+    packages[hash] = packageName;
+    const rules = prune.filter((rule) => rule.ext === ext);
+    const skipped = rules.map((rule) => join(from, rule.path));
+    const kept = rules.flatMap((rule) => (rule.keep ?? []).map((path) => join(from, path)));
+    cpSync(from, join(out, '_assets', hash), {
+      recursive: true,
+      filter: (path) =>
+        kept.some((keep) => keep === path || keep.startsWith(`${path}/`)) ||
+        !skipped.some((skip) => path === skip || path.startsWith(`${skip}/`)),
+    });
+  };
+  for (const name of shipped) {
+    copy(`typo3/cms-${name}`, join(sysextDir(source, name), 'Resources/Public'), name.replaceAll('-', '_'));
+  }
+  copy(fixture.name, join(fixture.dir, 'Resources/Public'), null);
+
+  const commit = git(['rev-parse', 'HEAD'], source);
+  cpSync(join(source, 'LICENSE.txt'), join(out, 'LICENSE.txt'));
+  writeFileSync(join(out, 'THIRD-PARTY-NOTICES.md'), notices);
+  writeFileSync(
+    join(out, 'SOURCE.md'),
+    [
+      `# Source: TYPO3 ${tag}`,
+      '',
+      `Generated by \`npm run sync:replay\`. Don't edit.`,
+      '',
+      `The files below \`_assets/\` are the \`Resources/Public/\` directories of TYPO3 CMS ${tag}, unchanged`,
+      `(GPL-2.0-or-later, see \`LICENSE.txt\`; bundled libraries in \`THIRD-PARTY-NOTICES.md\`). Corresponding source:`,
+      '',
+      `- https://github.com/TYPO3/typo3/tree/${tag} (commit ${commit})`,
+      `- Sysexts: ${shipped.join(', ')}`,
+      `- \`${fixture.name}\`: the contract fixture of typo3-backend-playground (\`snapshot/fixture/\`, GPL-2.0-or-later)`,
+      '',
+    ].join('\n'),
+  );
+  const manifest: AssetsManifest = { schema: 1, major, tag, commit, packages, bytes: bytesOf(join(out, '_assets')) };
+  writeFileSync(join(out, 'manifest.json'), `${JSON.stringify(manifest, null, 2)}\n`);
+  return manifest;
+}
+
+/** The assets manifest, refused when it was built from another tag than the store it serves. */
+export function readAssetsManifest(major: Major, tag: string): AssetsManifest {
+  const file = join(replayPublicDir(major), 'manifest.json');
+  if (!existsSync(file)) {
+    throw new Error(`no replay assets for TYPO3 ${major}: run \`npm run sync:replay -- ${major}\``);
+  }
+  const manifest = JSON.parse(readFileSync(file, 'utf8')) as AssetsManifest;
+  if (manifest.schema !== 1 || manifest.tag !== tag) {
+    throw new Error(
+      `replay assets of TYPO3 ${major} are ${manifest.tag}, the store is ${tag}: run \`npm run sync:replay -- ${major}\``,
+    );
+  }
+  return manifest;
+}
+
+if (import.meta.main) {
+  const { positionals } = parseArgs({ allowPositionals: true });
+  const majors = positionals.map(Number);
+  if (majors.length === 0 || !majors.every(isMajor)) {
+    console.error('usage: node snapshot/replay/assets.ts <13|14>…');
+    process.exit(2);
+  }
+  for (const major of majors) {
+    const tag = pinnedTag(major);
+    // Every sysext of the demo profile; the catalog's sparse set stays included
+    const paths = replayPackages(major).map((name) => `typo3/sysext/${name.replaceAll('-', '_')}/Resources/Public`);
+    const source = fetchRef(tag, join(repoRoot, '.cache'), paths);
+    const manifest = await syncReplayAssets(major, source, tag);
+    console.log(
+      `replay assets TYPO3 ${tag}: ${Object.keys(manifest.packages).length} packages, ${(manifest.bytes / 1e6).toFixed(1)} MB → ${relative(process.cwd(), replayPublicDir(major))}`,
+    );
+  }
+}

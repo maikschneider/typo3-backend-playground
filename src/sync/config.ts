@@ -42,7 +42,24 @@ export const contribPackages: Record<string, string> = {
   interact: 'interactjs',
   'tablesort.dotsep': 'tablesort',
   'tablesort.number': 'tablesort',
+  // dashboard
+  chartjs: 'chart.js',
+  // rte_ckeditor's `Contrib/translations/`: CKEditor 5's UI translations
+  translations: 'ckeditor5',
 };
+
+/**
+ * Licenses the npm registry doesn't state as SPDX, checked by hand: applied only while the registry still returns
+ * exactly `npm`, so a changed license field fails the gate again. A name ending in `*` matches by prefix.
+ */
+export const licenseOverrides: { name: string; npm: string; license: string; why: string }[] = [
+  ...['ckeditor5', '@ckeditor/ckeditor5-*'].map((name) => ({
+    name,
+    npm: 'SEE LICENSE IN LICENSE.md',
+    license: 'GPL-2.0-or-later',
+    why: 'LICENSE.md: GPL-2.0-or-later or commercial terms; core starts the editor with `licenseKey: "GPL"`',
+  })),
+];
 
 /**
  * Runtime dependencies of `Build/package.json` that live in sysexts outside `sysexts`, so they don't ship.
@@ -53,6 +70,25 @@ export const notShipped: { name: string; why: string }[] = [
   { name: '@ckeditor/*', why: 'rte_ckeditor' },
   { name: 'chart.js', why: 'dashboard' },
 ];
+
+/** Which sysexts' libraries a notice covers, and what may ship with them (the catalog, or a replay export). */
+export interface NoticeScope {
+  sysexts: readonly string[];
+  notShipped: readonly { name: string; why: string }[];
+  /** Licenses allowed on top of `allowedLicenses` */
+  licenses: readonly string[];
+}
+
+/** The catalog: three sysexts, permissive licenses only (prototypes may be under any license). */
+export const catalogScope: NoticeScope = { sysexts, notShipped, licenses: [] };
+
+/**
+ * A replay export ships every recorded sysext as TYPO3 delivers it, a GPL-2.0-or-later work like TYPO3 itself
+ * (PLAN.md 13.5): CKEditor 5 and Chart.js ship, and GPL-2.0-or-later is allowed.
+ */
+export function replayScope(replaySysexts: readonly string[]): NoticeScope {
+  return { sysexts: replaySysexts, notShipped: [], licenses: ['GPL-2.0-or-later'] };
+}
 
 /** Paths (relative to `Resources/Public/` of a sysext) that are not copied, except the files in `keep`. */
 export const prune: { ext: string; path: string; why: string; keep?: string[] }[] = [
