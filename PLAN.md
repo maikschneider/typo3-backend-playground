@@ -931,13 +931,16 @@ they are, core assets stay unpatched, 11.2 honesty applies unchanged):
 
 - Same `Instance` as 5.1 with a **demo profile**: 33 packages on 14 (32 sysexts including styleguide, + the fixture),
   34 on 13 (+ `viewpage`), listed once in `snapshot/replay/profile.ts` (the spike mutates `corePackages`; the product
-  must not).
+  must not). Done: `node snapshot/replay/boot.ts <13|14> [--docker]` leaves it running on port 18313/18314 and writes
+  URL, admin password and the walk's page uids to `.cache/replay/state-v<major>.json` (0600).
 - Demo content (D13-2): **both in v1**: styleguide's TCA and frontend demo trees (every field type, for the
   modules) and a curated site imported from a committed `.t3d` (impexp), so the homepage shows a website, not only test
   fixtures. The page list of the walk plan covers pages of both trees.
 - Before recording: empty `sys_log` (the toolbar's system information badge counts it), grant sudo mode once, freeze
   "last login" and other times that show up in markup.
 - `[review]` Checksum the database before and after the walk; a changed checksum fails the run (the walk must not write).
+  Done (`snapshot/replay/checksum.php`): one SHA-1 per table without sessions, log, CSP reports, record locks, registry
+  and `be_users` login columns; the first checksum is taken after the first login, which creates the default dashboard.
 
 ### 13.3 Recorder
 

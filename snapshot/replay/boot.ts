@@ -1,0 +1,35 @@
+import { spawnSync } from 'node:child_process';
+import { parseArgs } from 'node:util';
+import type { Major } from '../../src/paths.ts';
+import { checksum, installReplayInstance, pinnedTag, readState, replayInstance, writeState } from './instance.ts';
+
+/**
+ * Boots the replay recording instance (PLAN.md 13.2) and leaves it running for the recorder:
+ * `node snapshot/replay/boot.ts <13|14> [--docker]`, `… serve` restarts a stopped local container, `… stop` removes
+ * it. The state (URL, admin password, page uids) goes to `.cache/replay/state-v<major>.json` (0600).
+ */
+const { values, positionals } = parseArgs({
+  allowPositionals: true,
+  options: { docker: { type: 'boolean', default: false } },
+});
+const major = Number(positionals[0]) as Major;
+if (major !== 13 && major !== 14) throw new Error('usage: boot.ts <13|14> [serve|stop] [--docker]');
+const log = (line: string) => console.log(`[replay ${major}] ${line}`);
+const instance = replayInstance(major, values.docker, log);
+
+if (positionals[1] === 'stop') {
+  instance.stop();
+} else if (positionals[1] === 'serve') {
+  if (values.docker) spawnSync('docker', ['start', `probe-replay-${major}`], { stdio: 'inherit' });
+  await instance.serve();
+  log(`serving again: ${readState(major).url}`);
+} else {
+  instance.prepare();
+  instance.start();
+  const pages = installReplayInstance(instance);
+  await instance.serve();
+  writeState(major, { url: instance.url, password: instance.adminPassword, tag: pinnedTag(major), pages });
+  log(
+    `ready: ${instance.url}, pages ${pages.join(', ')}, ${Object.keys(checksum(instance)).length} tables checksummed`,
+  );
+}
