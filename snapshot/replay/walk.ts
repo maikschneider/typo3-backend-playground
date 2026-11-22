@@ -32,6 +32,8 @@ export interface ModuleInfo {
   aliases: string[];
   parent: string;
   link: string;
+  /** `@typo3/backend/tree/page-tree-element` for modules beside the page tree */
+  navigationComponentId?: string;
 }
 
 /** Page modules of the level B matrix, by identifier or alias (identifiers differ per major). */
@@ -108,6 +110,14 @@ export function moduleTargets(
     for (const id of pageIds)
       list.push({ kind: 'module', module: entry[0], params: `id=${id}`, path: path(entry[1].link) });
   }
+  // Every other module beside the page tree with the site root (it holds the TypoScript template): without a page
+  // some of them only redirect (13's TypoScript submodules land on the records overview)
+  const covered = new Set(list.filter((target) => target.params !== '').map((target) => target.module));
+  const [siteRoot] = pageIds;
+  for (const [id, module] of Object.entries(info)) {
+    if (module.link === '' || covered.has(id) || !module.navigationComponentId?.includes('page-tree')) continue;
+    list.push({ kind: 'module', module: id, params: `id=${siteRoot}`, path: path(module.link) });
+  }
   return list;
 }
 
@@ -141,11 +151,15 @@ export class Walker {
   private readonly password: string | undefined;
 
   /** `password` passes sudo mode (recording only); `mainUrl` is the recorded `/typo3/main` document. */
-  constructor(page: Page, mainUrl: string, shots: string, password?: string) {
+  /** Prefix of the screenshot names, so walkers running side by side don't overwrite each other's shots */
+  private readonly shotPrefix: string;
+
+  constructor(page: Page, mainUrl: string, shots: string, password?: string, shotPrefix = '') {
     this.page = page;
     this.mainUrl = mainUrl;
     this.shots = shots;
     this.password = password;
+    this.shotPrefix = shotPrefix;
     page.on('pageerror', (error) => this.errors.push(`pageerror ${error.message.slice(0, 200)}`));
     page.on('console', (message) => {
       if (message.type() === 'error') this.errors.push(`console ${message.text().slice(0, 200)}`);
@@ -163,6 +177,7 @@ export class Walker {
   async run(action: Action): Promise<Step> {
     const key = actionKey(action);
     this.onStep(key);
+    if (action.kind === 'module') await this.coldStart();
     let opened = await this.perform(action);
     if (!opened) {
       // Core's module router sometimes stops reacting (seen on 13): reload the frame and retry once
@@ -276,6 +291,23 @@ export class Walker {
     }
   }
 
+  /**
+   * Every module step starts like a visitor's first click: browser storage empty (the menu appends the last page from
+   * it, core caches icons in it under a key that merges variants), the backend loaded again; the login cookie stays.
+   * So a module step records and replays the same requests whatever ran before it, which a visitor of the static demo
+   * needs, and which lets the check replay in parallel slices.
+   */
+  private async coldStart(): Promise<void> {
+    await this.page
+      .evaluate(() => {
+        localStorage.clear();
+        sessionStorage.clear();
+      })
+      .catch(() => {});
+    await this.reload();
+    this.reset();
+  }
+
   private async reload(): Promise<void> {
     // With a same-origin referrer, or ReferrerEnforcer answers a refresh page
     await this.page.goto(this.mainUrl, { waitUntil: 'networkidle', referer: this.mainUrl }).catch(() => {});
@@ -289,7 +321,7 @@ export class Walker {
           .count()
           .catch(() => 0)
       : 0;
-    const shot = `${String(this.steps.length + 1).padStart(3, '0')}.png`;
+    const shot = `${this.shotPrefix}${String(this.steps.length + 1).padStart(3, '0')}.png`;
     // The module iframe only: the top frame's toolbar has live counters
     await this.page
       .locator('iframe[name="list_frame"]')
@@ -323,22 +355,55 @@ export class Walker {
     this.failed = [];
   }
 
+  /**
+   * Waits until the step is done: network idle and a fixed 800 ms (the navigation reaches the module iframe after the
+   * network went quiet once), then the iframe's DOM unchanged for 500 ms (at most 5 s: components that load more,
+   * such as CodeMirror replacing textareas, finish later), then network idle again for what that started. The DOM
+   * check alone is not enough: it can watch the previous document and finish before the new one loads.
+   */
   private async settle(): Promise<void> {
     await this.page.waitForLoadState('networkidle', { timeout: 15_000 }).catch(() => {});
     await this.page.waitForTimeout(800);
+    await (this.frame() ?? this.page.mainFrame())
+      .evaluate(
+        () =>
+          new Promise<void>((done) => {
+            const finish = () => {
+              observer.disconnect();
+              clearTimeout(limit);
+              clearTimeout(quiet);
+              done();
+            };
+            let quiet = setTimeout(finish, 500);
+            const limit = setTimeout(finish, 5000);
+            const observer = new MutationObserver(() => {
+              clearTimeout(quiet);
+              quiet = setTimeout(finish, 500);
+            });
+            observer.observe(document, { subtree: true, childList: true, attributes: true, characterData: true });
+          }),
+      )
+      .catch(() => {});
+    await this.page.waitForLoadState('networkidle', { timeout: 15_000 }).catch(() => {});
   }
 }
 
 /**
  * Whether the module iframe at `url` shows the module at `path` (with `id`). The Install Tool modules (Admin Tools →
  * Maintenance, Settings, Upgrade, Environment) render in the Install Tool's own URL space:
- * `/?__typo3_install&install[controller]=maintenance&install[context]=backend` for `/typo3/module/system/maintenance`.
+ * `/?__typo3_install&install[controller]=maintenance&install[context]=backend` for `/typo3/module/system/maintenance`
+ * on 14, `/typo3/install.php?install[controller]=maintenance&…` for `/typo3/module/tools/maintenance` on 13.
  */
 export function opens(url: string, path: string, id: string | null): boolean {
   if (url === '' || !url.startsWith('http')) return false;
   const parsed = new URL(url);
-  if (parsed.searchParams.has('__typo3_install')) {
-    return path === `/typo3/module/system/${parsed.searchParams.get('install[controller]')}`;
+  // 14: `/?__typo3_install&install[controller]=…`, 13: `/typo3/install.php?install[controller]=…`; the module lives in
+  // `system` on 14 and in `tools` on 13
+  if (parsed.searchParams.has('__typo3_install') || parsed.pathname.endsWith('/install.php')) {
+    const controller = parsed.searchParams.get('install[controller]');
+    return (
+      controller !== null && /^\/typo3\/module\/(?:system|tools)\/[a-z]+$/.test(path) && path.endsWith(`/${controller}`)
+    );
   }
   return trim(parsed.pathname) === path && (id === null || parsed.searchParams.getAll('id').at(-1) === id);
 }

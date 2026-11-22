@@ -3,6 +3,7 @@ import { mkdirSync, rmSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import type { BrowserContext, Response } from 'playwright-core';
 import { requestKey } from '../../src/replay/key.ts';
+import type { StoreNormalizer } from './normalize.ts';
 
 /**
  * Response store of the replay recorder (PLAN.md 13.3, steps 4–5): every completed response of the recording
@@ -25,6 +26,17 @@ export interface StoreEntry {
   /** Walk step that requested it last */
   step: string;
 }
+
+/** The request behind an entry, kept for `save`: the key is computed again from its normalized form. */
+interface RawRequest {
+  method: string;
+  url: URL;
+  body: string;
+  contentType: string;
+}
+
+/** Bodies of these types are text and get normalized; anything else (images, fonts) is stored as recorded. */
+const textTypes = /html|json|javascript|css|svg|xml|text\//;
 
 const extensions: [RegExp, string][] = [
   [/html/, 'html'],
@@ -50,6 +62,7 @@ export class Store {
   private readonly order = new Map<string, number>();
   /** Keys answered as a frame document (not AJAX: `/typo3/ajax/icons` is `text/html` too) */
   private readonly documents = new Set<string>();
+  private readonly requests = new Map<string, RawRequest>();
   private arrived = 0;
   private pending: Promise<void>[] = [];
   private readonly origin: string;
@@ -77,13 +90,13 @@ export class Store {
     // ReferrerEnforcer's refresh page (request without a same-origin referrer) must never replace the real document
     if (url.search.includes('referrer-refresh=') || body?.includes('referrer-refresh=')) return;
     const headers = await response.allHeaders();
-    const key = requestKey(
-      request.method(),
-      url.pathname,
-      url.search,
-      request.postDataBuffer()?.toString('utf8') ?? '',
-      (await request.allHeaders())['content-type'] ?? '',
-    );
+    const raw: RawRequest = {
+      method: request.method(),
+      url,
+      body: request.postDataBuffer()?.toString('utf8') ?? '',
+      contentType: (await request.allHeaders())['content-type'] ?? '',
+    };
+    const key = requestKey(raw.method, url.pathname, url.search, raw.body, raw.contentType);
     const type = headers['content-type'] ?? '';
     let file: string | null = null;
     if (body && body.length > 0) {
@@ -102,6 +115,7 @@ export class Store {
     if (earlier !== undefined && earlier < arrival) return;
     this.order.set(key, arrival);
     this.entries.set(key, entry);
+    this.requests.set(key, raw);
     if (request.resourceType() === 'document') this.documents.add(key);
     else this.documents.delete(key);
   }
@@ -132,17 +146,56 @@ export class Store {
     return [...this.entries.values()].filter((entry) => entry.status >= 400);
   }
 
-  /** Writes `index.json` (sorted by key) and the bodies still referenced by an entry into `dir` (emptied first). */
-  async save(dir: string): Promise<void> {
+  /**
+   * Writes `index.json` (sorted by key) and the bodies into `dir` (emptied first), normalized by `normalizer`: URLs,
+   * request bodies and text bodies, and every key computed again from the normalized request. Two entries that
+   * normalize to the same key fail (better a miss than a wrong answer). Returns the written entries.
+   */
+  async save(dir: string, normalizer: StoreNormalizer): Promise<StoreEntry[]> {
     await this.settle();
+    const raw = [...this.entries.values()].sort((a, b) => (a.key < b.key ? -1 : a.key > b.key ? 1 : 0));
+    const text = (entry: StoreEntry) =>
+      entry.file && textTypes.test(entry.type) ? (this.bodies.get(entry.file)?.toString('latin1') ?? null) : null;
+    // Learn in a fixed order, so the same recording always gets the same placeholders
+    for (const entry of raw) {
+      const request = this.requests.get(entry.key);
+      normalizer.learn(`${request?.url.href ?? ''}\n${request?.body ?? ''}\n${entry.location ?? ''}`);
+      const body = text(entry);
+      if (body) normalizer.learn(body);
+    }
+    const written = new Map<string, StoreEntry>();
+    const files = new Map<string, Buffer>();
+    for (const entry of raw) {
+      const request = this.requests.get(entry.key);
+      if (!request) throw new Error(`no request for ${entry.key}`);
+      const url = new URL(normalizer.apply(request.url.href.replace(request.url.origin, '')), request.url.origin);
+      const key = requestKey(
+        request.method,
+        url.pathname,
+        url.search,
+        normalizer.apply(request.body),
+        request.contentType,
+      );
+      const before = written.get(key);
+      if (before) throw new Error(`two requests normalize to the same key ${key}: ${before.url} and ${entry.url}`);
+      let file = entry.file;
+      const body = text(entry);
+      const content =
+        body !== null ? Buffer.from(normalizer.apply(body), 'latin1') : file ? this.bodies.get(file) : undefined;
+      if (file && content) {
+        file = `${createHash('sha1').update(content).digest('hex')}.${file.split('.').pop()}`;
+        files.set(file, content);
+      }
+      const normalized: StoreEntry = { ...entry, key, url: normalizer.apply(entry.url), file };
+      if (entry.location) normalized.location = normalizer.apply(entry.location);
+      written.set(key, normalized);
+    }
     rmSync(dir, { recursive: true, force: true });
     mkdirSync(join(dir, 'bodies'), { recursive: true });
-    const entries = [...this.entries.values()].sort((a, b) => (a.key < b.key ? -1 : a.key > b.key ? 1 : 0));
-    for (const file of new Set(entries.map((entry) => entry.file))) {
-      const body = file ? this.bodies.get(file) : undefined;
-      if (file && body) writeFileSync(join(dir, 'bodies', file), body);
-    }
+    for (const [file, content] of files) writeFileSync(join(dir, 'bodies', file), content);
+    const entries = [...written.values()].sort((a, b) => (a.key < b.key ? -1 : a.key > b.key ? 1 : 0));
     writeFileSync(join(dir, 'index.json'), `${JSON.stringify(entries, null, 1)}\n`);
+    return entries;
   }
 }
 

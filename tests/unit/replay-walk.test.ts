@@ -53,6 +53,10 @@ describe('replay walk: did it open?', () => {
     const url = `${origin}/?__typo3_install&install%5Bcontroller%5D=maintenance&install%5Bcontext%5D=backend`;
     assert.ok(opens(url, '/typo3/module/system/maintenance', null));
     assert.ok(!opens(url, '/typo3/module/system/settings', null));
+    const v13 = `${origin}/typo3/install.php?install%5Bcontroller%5D=maintenance&install%5Bcontext%5D=backend`;
+    assert.ok(opens(v13, '/typo3/module/tools/maintenance', null));
+    assert.ok(!opens(v13, '/typo3/module/tools/upgrade', null));
+    assert.ok(!opens(v13, '/typo3/module/web/maintenance', null));
   });
 });
 
@@ -82,6 +86,26 @@ describe('replay walk: targets', () => {
     },
     web_ts: { name: 'web_ts', aliases: [], parent: 'site', link: '/typo3/module/web/typoscript' },
   };
+  const tree = '@typo3/backend/tree/page-tree-element';
+
+  it('adds the site root for every other module beside the page tree', () => {
+    const withTree: Record<string, ModuleInfo> = {
+      ...info,
+      web_layout: { ...(info.web_layout as ModuleInfo), navigationComponentId: tree },
+      constants: {
+        name: 'constants',
+        aliases: [],
+        parent: 'web_ts',
+        link: '/typo3/module/web/typoscript/constant-editor',
+        navigationComponentId: tree,
+      },
+      dashboard: { name: 'dashboard', aliases: [], parent: '', link: '/typo3/module/dashboard' },
+    };
+    const extra = moduleTargets(withTree, [192, 7])
+      .map(actionKey)
+      .filter((key) => !/^(web_layout|records|web_info_overview|web_ts)/.test(key));
+    assert.deepEqual(extra, ['constants', 'dashboard', 'constants@id=192']);
+  });
 
   it('opens every navigable module, then each page module per page, resolved through aliases', () => {
     const targets = moduleTargets(info, [192, 7]);

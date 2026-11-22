@@ -1,4 +1,4 @@
-import { existsSync, mkdirSync, readFileSync, realpathSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readFileSync, realpathSync, rmSync, writeFileSync } from 'node:fs';
 import { extname, join } from 'node:path';
 import { parseArgs } from 'node:util';
 import type { Page } from 'playwright-core';
@@ -6,6 +6,7 @@ import { launchChromium } from '../../src/cli/browser.ts';
 import type { Major } from '../../src/paths.ts';
 import { requestKey } from '../../src/replay/key.ts';
 import { repoRoot } from '../instance.ts';
+import { readManifest } from './manifest.ts';
 import type { StoreEntry } from './store.ts';
 import { type Step, Walker } from './walk.ts';
 
@@ -13,17 +14,26 @@ import { type Step, Walker } from './walk.ts';
  * Replays a recording with no server (PLAN.md 13.7, replay contract): every request to the recording origin is
  * answered from `store/` by `requestKey`, `/_assets/` from the instance's files; then every step of `walk.json` runs
  * again. A step passes when it opens, adds no error or failed request over the recording and its module iframe is
- * within 1 % of the recorded one (grayscale difference > 24). `node snapshot/replay/check.ts <13|14> [--dir …]`
+ * within 1 % of the recorded one (grayscale difference > 24). `node snapshot/replay/check.ts <13|14> [--dir …] [--shards 4]`
  */
-const { values, positionals } = parseArgs({ allowPositionals: true, options: { dir: { type: 'string' } } });
+const { values, positionals } = parseArgs({
+  allowPositionals: true,
+  options: { dir: { type: 'string' }, shards: { type: 'string', default: '4' } },
+});
 const major = Number(positionals[0]) as Major;
-if (major !== 13 && major !== 14) throw new Error('usage: check.ts <13|14> [--dir .cache/replay/rec-v<major>]');
+if (major !== 13 && major !== 14)
+  throw new Error('usage: check.ts <13|14> [--dir .cache/replay/rec-v<major>] [--shards n]');
 const dir = values.dir ?? join(repoRoot, '.cache', 'replay', `rec-v${major}`);
 const publicDir = join(repoRoot, '.cache', 'replay', `v${major}`, 'public');
 const state = JSON.parse(readFileSync(join(repoRoot, '.cache', 'replay', `state-v${major}.json`), 'utf8')) as {
   url: string;
 };
 const origin = new URL(state.url).origin;
+// A store whose bodies changed after recording (or an old layout) proves nothing
+const manifest = readManifest(join(dir, 'store'));
+console.log(
+  `store ${manifest.tag} (${manifest.commit.slice(0, 10)}): ${manifest.entries} entries, ${manifest.contentHash.slice(0, 12)}`,
+);
 const entries = new Map(
   (JSON.parse(readFileSync(join(dir, 'store', 'index.json'), 'utf8')) as StoreEntry[]).map((entry) => [
     entry.key,
@@ -43,12 +53,51 @@ const types: Record<string, string> = {
   '.html': 'text/html',
 };
 
+/** Parallel browser contexts: the replay needs no server and every step opens its own module, so steps are independent */
+const shardCount = Math.max(1, Number(values.shards));
+/** Every miss of every shard (each shard attributes its own to its steps) */
 const misses: string[] = [];
 /** Requests that followed a redirect outside the route (must stay empty) */
 const leaks: string[] = [];
+type Result = { key: string; ok: boolean; why: string[]; pixels: number | null; shots: [string, string] };
+const opened = walk.steps.filter((step) => step.opened);
+const results: Result[] = new Array(opened.length);
+const shots = join(dir, 'replay-shots');
+rmSync(shots, { recursive: true, force: true });
+mkdirSync(shots, { recursive: true });
 const browser = await launchChromium();
-const results: { key: string; ok: boolean; why: string[]; pixels: number | null; shots: [string, string] }[] = [];
 try {
+  await Promise.all(shards(opened, shardCount).map(([first, steps], shard) => replay(shard, first, steps)));
+} finally {
+  await browser.close();
+}
+
+/**
+ * Splits the steps into `count` contiguous parts of about equal length that each start with a module step: link and
+ * tree steps build on the module the step before them opened. Returns `[position of the first step, steps]`.
+ */
+function shards(steps: Step[], count: number): [number, Step[]][] {
+  const starts = steps.flatMap((step, index) => (index === 0 || step.action.kind === 'module' ? [index] : []));
+  const parts: [number, Step[]][] = [];
+  let first = 0;
+  for (let part = 1; part <= count; part++) {
+    const target = Math.round((steps.length * part) / count);
+    const end = part === count ? steps.length : (starts.find((start) => start >= target) ?? steps.length);
+    if (end > first) parts.push([first, steps.slice(first, end)]);
+    first = Math.max(first, end);
+  }
+  return parts;
+}
+
+/** Replays `steps` (starting at position `first` of the opened steps) in a browser context of its own. */
+async function replay(shard: number, first: number, steps: Step[]): Promise<void> {
+  if (steps.length === 0) return;
+  /** This shard's misses, in order: `slice(before)` attributes them to the step that caused them */
+  const own: string[] = [];
+  const miss = (key: string) => {
+    own.push(key);
+    misses.push(key);
+  };
   const context = await browser.newContext({ viewport: { width: 1400, height: 900 } });
   await context.route(
     (url) => url.origin === origin,
@@ -72,7 +121,7 @@ try {
       );
       let entry = entries.get(key);
       if (!entry) {
-        misses.push(key);
+        miss(key);
         return route.abort('failed');
       }
       // Chromium follows a fulfilled redirect without asking the route again: it would reach the network (the live
@@ -92,7 +141,7 @@ try {
           const nextKey = requestKey('GET', next.pathname, next.search, '', '');
           entry = entries.get(nextKey);
           if (!entry) {
-            misses.push(nextKey);
+            miss(nextKey);
             return route.abort('failed');
           }
         }
@@ -109,13 +158,10 @@ try {
   const page = await context.newPage();
   const mainUrl = new URL(walk.mainUrl, origin).href;
   await page.goto(mainUrl, { waitUntil: 'networkidle', referer: mainUrl });
-  const shots = join(dir, 'replay-shots');
-  mkdirSync(shots, { recursive: true });
-  const walker = new Walker(page, mainUrl, shots);
+  const walker = new Walker(page, mainUrl, shots, undefined, `${shard + 1}-`);
   const diffPage = await context.newPage();
-  for (const recorded of walk.steps) {
-    if (!recorded.opened) continue;
-    const before = misses.length;
+  for (const [offset, recorded] of steps.entries()) {
+    const before = own.length;
     const replayed = await walker.run(recorded.action);
     const why: string[] = [];
     if (!replayed.opened) why.push(`did not open (${replayed.url})`);
@@ -129,27 +175,27 @@ try {
     why.push(...extra(replayed.errors, recorded.errors), ...extra(failed, recorded.failed.map(untoken)));
     // A miss counts unless the same request failed in the recording too (core aborts some icon requests itself)
     const failedThen = recorded.failed.map((line) => keyOfFailed(line));
-    const newMisses = misses.slice(before).filter((key) => !failedThen.includes(key));
+    const newMisses = own.slice(before).filter((key) => !failedThen.includes(key));
     why.push(...newMisses.map((key) => `miss ${key}`));
     // the replay's failed line for such a miss is the browser's view of the same request
-    for (const key of misses.slice(before).filter((key) => failedThen.includes(key))) {
+    for (const key of own.slice(before).filter((key) => failedThen.includes(key))) {
       const index = why.findIndex((line) => keyOfFailed(line) === key);
       if (index >= 0) why.splice(index, 1);
     }
     const pixels = await ratio(diffPage, join(dir, 'shots', recorded.shot), join(shots, replayed.shot));
     if (pixels === null || pixels > 0.01)
       why.push(`pixels ${pixels === null ? 'n/a' : `${(pixels * 100).toFixed(2)} %`}`);
-    results.push({
+    results[first + offset] = {
       key: recorded.key,
       ok: why.length === 0,
       why: [...new Set(why)],
       pixels,
       shots: [recorded.shot, replayed.shot],
-    });
+    };
   }
-} finally {
-  await browser.close();
+  await context.close();
 }
+
 const passed = results.filter((result) => result.ok).length;
 console.log(
   `TYPO3 ${major}: ${passed}/${results.length} recorded steps replay clean, ${new Set(misses).size} distinct misses`,

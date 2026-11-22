@@ -981,9 +981,25 @@ they are, core assets stay unpatched, 11.2 honesty applies unchanged):
    `index.json` (key → body file, status, headers, step) + bodies with real file extensions.
 
 **Progress** (2026-11-22): steps 1–6 and the first screens of step 9 run on both majors (`snapshot/replay/run.ts`,
-`check.ts`): 14 records 285 steps (282 opened), 13 records 226 (221 opened), database unchanged; replayed from the
-store alone without a server, 14: 282/282, 13: 221/221 within 1 % of the recording. Open:
-normalization and secret scan (7), manifest (10), "not in this demo" for Install Tool actions.
+`check.ts`): 14 records 280 steps (273 opened), 13 records 227 (223 opened), database unchanged; replayed from the
+store alone without a server, 14: 273/273, 13: 223/223 within 1 % of the recording. Both majors record and replay side
+by side in about 24 minutes (was about 50 one after the other).
+`[as-built]` Step 7 and 10 (`snapshot/replay/normalize.ts`, `manifest.ts`): the store is normalized when it is
+written, not served documents in catalog form. Origin out (plain, JSON-escaped, URL-encoded), instance directory →
+`/var/www/html`, `token`/`formToken` values → `playground`, HMACs and walk-time `uniqid()` values (also
+`StringUtility::getUniqueId()`'s form without the dot) → one counter per value for the whole store, in the same
+format; keys are computed again from the normalized request and a collision fails the run; `walk.json` gets the same
+mapping, so the replay asks for what the store holds. Secret scan after normalization: admin password, encryption key,
+Install Tool password hash, every session cookie, home directories, password hashes, the recording port; a hit deletes
+the store and fails the run. `manifest.json`: schema, tag, `typo3/cms-core` commit, profile, step counts, entries,
+bytes, SHA-256 over index and bodies; `check.ts` refuses a store whose content changed. The Install Tool actions'
+"not in this demo" answer moves to the answer chain (13.6, P13c/d), where every miss gets its answer.
+`[as-built]` Order independence: every module step starts cold (browser storage cleared, backend reloaded, login
+kept), as a visitor's first click does, so a step's requests don't depend on the steps before it; `check.ts` replays
+in 4 browser contexts (`--shards`), each slice starting at a module step. Replay instances live under
+`/var/www/html` inside the container, so the recording shows the path the demo serves. Every module beside the page
+tree also opens with the site root (13's TypoScript submodules only redirect without a page). Icon keys treat an
+empty overlay as none, as core's icon cache does.
 
 ### 13.4 Where the store lives
 

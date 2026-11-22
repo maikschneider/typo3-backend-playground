@@ -1,4 +1,4 @@
-import { mkdirSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { parseArgs } from 'node:util';
 import { launchChromium } from '../../src/cli/browser.ts';
@@ -15,6 +15,9 @@ import {
   replayInstance,
   restoreUserSettings,
 } from './instance.ts';
+import { coreCommit, writeManifest } from './manifest.ts';
+import { findSecrets, type Secret, StoreNormalizer } from './normalize.ts';
+import { replayPackages } from './profile.ts';
 import { Store } from './store.ts';
 import { type Action, diverse, idParam, moduleInfo, moduleTargets, type Step, treeModules, Walker } from './walk.ts';
 
@@ -47,6 +50,7 @@ clearLog(instance);
 // Fresh settings, as boot.ts saved them (fails on an instance booted before settings were saved: boot again)
 restoreUserSettings(instance);
 
+const from = new Date();
 const browser = await launchChromium();
 try {
   const context = await browser.newContext({ viewport: { width: 1400, height: 900 } });
@@ -124,11 +128,36 @@ try {
   }
 
   await store.settle();
+  // Session cookies are secrets too: nothing in the store may carry them
+  const secrets: Secret[] = [
+    { name: 'admin password', value: state.password },
+    ...instanceSecrets(),
+    ...(await context.cookies()).map((cookie) => ({ name: `cookie ${cookie.name}`, value: cookie.value })),
+  ];
   await context.close();
-  await store.save(join(out, 'store'));
+  const storeDir = join(out, 'store');
+  const normalizer = new StoreNormalizer({ origin, root: instance.dir, from, to: new Date() });
+  const entries = await store.save(storeDir, normalizer);
+  // The walk's links carry the same values as the store: the replay must ask for the normalized ones
   writeFileSync(
     join(out, 'walk.json'),
-    `${JSON.stringify({ mainUrl: short(mainUrl), steps: walker.steps }, null, 1)}\n`,
+    normalizer.apply(`${JSON.stringify({ mainUrl: short(mainUrl), steps: walker.steps }, null, 1)}\n`),
+  );
+  const leaks = scan(storeDir, secrets);
+  if (leaks.length > 0) {
+    rmSync(storeDir, { recursive: true, force: true });
+    throw new Error(`secrets or host values in the store (store deleted):\n  ${leaks.join('\n  ')}`);
+  }
+  const manifest = writeManifest(storeDir, {
+    major,
+    tag: state.tag,
+    commit: coreCommit(instance),
+    packages: replayPackages(major),
+    steps: { total: walker.steps.length, opened: walker.steps.filter((step) => step.opened).length },
+    entries: entries.length,
+  });
+  console.log(
+    `store: ${manifest.entries} entries, ${(manifest.bytes / 1e6).toFixed(1)} MB, ${manifest.contentHash.slice(0, 12)}`,
   );
   const report = {
     steps: walker.steps.length,
@@ -164,4 +193,22 @@ function trim(path: string): string {
 
 function short(url: string): string {
   return url.replace(/^https?:\/\/[^/]+/, '');
+}
+
+/** Encryption key and Install Tool password hash of the instance (`config/system/settings.php`). */
+function instanceSecrets(): Secret[] {
+  const settings = readFileSync(join(instance.dir, 'config/system/settings.php'), 'utf8');
+  return ['encryptionKey', 'installToolPassword'].flatMap((name) => {
+    const value = new RegExp(`'${name}' => '([^']+)'`).exec(settings)?.[1];
+    if (!value) throw new Error(`settings.php has no ${name}`);
+    return [{ name, value }];
+  });
+}
+
+/** `file: secret name` for every secret or host value in the store's index and bodies. */
+function scan(storeDir: string, secrets: readonly Secret[]): string[] {
+  const files = ['index.json', ...readdirSync(join(storeDir, 'bodies')).map((file) => join('bodies', file))];
+  return files.flatMap((file) =>
+    findSecrets(readFileSync(join(storeDir, file), 'latin1'), secrets).map((name) => `${file}: ${name}`),
+  );
 }

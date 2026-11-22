@@ -49,13 +49,15 @@ Recordings of every core module for a static demo backend (PLAN.md 13). Not wire
 ```sh
 node snapshot/replay/boot.ts 14 --docker   # demo instance (32 sysexts, styleguide trees), left running on :18314
 node snapshot/replay/run.ts 14 --docker    # walk it, write .cache/replay/rec-v14/ (store, walk.json, shots, report.json)
-node snapshot/replay/check.ts 14           # replay every step from the store alone, compare with the recording
+node snapshot/replay/check.ts 14           # replay every step from the store alone (4 contexts, --shards), compare with the recording
 node snapshot/replay/boot.ts 14 stop --docker
 ```
 
 - `boot.ts` writes URL, admin password and the walk's page uids to `.cache/replay/state-v<major>.json` (0600) and saves the admin's settings before the first login.
 - `run.ts` opens every navigable module, the page modules × the demo pages, in-module links breadth-first to depth 2 over an allow-list of read routes (`snapshot/replay/walk.ts`; view toggles such as `searchBox` or `clipBoard` count as actions), and 4 page tree clicks with the page and list module. Before every step it restores the admin's settings (module state such as sorting or the search box lives there) and checksums the database; a step that wrote fails the run, and the report names the changed rows and columns.
 - The store keeps the first answer per key (what a first visit shows). A step that opens again (sudo mode, unsaved-changes dialog) drops its documents, but not its AJAX answers: the backend keeps icons in `localStorage` and never asks again.
+- The store is written normalized (`snapshot/replay/normalize.ts`): no origin, instance path `/var/www/html`, tokens `playground`, HMACs and `uniqid()` values as per-value counters, keys computed again. A secret scan (admin password, encryption key, Install Tool hash, session cookies, home paths, password hashes) then deletes the store and fails the run on a hit. `store/manifest.json` holds tag, core commit, profile and a content hash that `check.ts` verifies.
+- Every module step starts cold (browser storage cleared, backend reloaded, login kept), so it records and replays the same requests whatever ran before it. Both majors can record at the same time; one recording stays serial (the checksum and the admin's settings are per step). The instance runs under `/var/www/html` inside the container.
 - `report.json` lists steps that didn't open (core redirects some modules, such as the form editor without a form), answers with status >= 400 (stored as the backend sent them) and drifted keys (a GET answered differently during the walk, CSP nonces aside).
 - `check.ts` answers every request from the store (`src/replay/key.ts`, the same keys the export will use) and `/_assets/` from the instance's files, without a server: a stored redirect becomes a page that navigates on (Chromium would send the followed request to the network), and any request that still reaches the network fails the check. A step passes when it opens, adds no error, failed request or miss, and its module iframe is within 1 % of the recording. A request the page cancels itself while the store had its answer is timing, not a failure.
 
