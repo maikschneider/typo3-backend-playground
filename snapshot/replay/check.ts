@@ -160,13 +160,13 @@ if (leaks.length > 0) {
   console.error(
     `${leaks.length} requests went past the store to the network:\n  ${[...new Set(leaks)].slice(0, 10).join('\n  ')}`,
   );
-  process.exitCode = 1;
 }
 writeFileSync(
   join(dir, 'check.json'),
-  `${JSON.stringify({ passed, total: results.length, results, misses: [...new Set(misses)] }, null, 1)}\n`,
+  `${JSON.stringify({ passed, total: results.length, results, misses: [...new Set(misses)], leaks: [...new Set(leaks)] }, null, 1)}\n`,
 );
-process.exitCode = passed === results.length ? 0 : 1;
+// A leak fails the check even when every step passed: the live server may have answered what the store lacks
+process.exitCode = passed === results.length && leaks.length === 0 ? 0 : 1;
 
 /** `GET /typo3/ajax/icons?token=…&icon=… net::ERR_ABORTED` (a walker failure line) → its request key, or '' */
 function keyOfFailed(line: string): string {
