@@ -8,6 +8,7 @@ import { isMajor, type Major, typo3Dir } from '../paths.ts';
 import { findLabelDomains, labelModule } from '../project/label-domains.ts';
 import type { Project } from '../project/project.ts';
 import { readXlf } from '../project/xlf.ts';
+import { type ReplayAnswer, ReplaySource } from '../replay/source.ts';
 import { iconRequest } from '../shell/icon-registry.ts';
 import { localUrl, parseEditRequest, type RecordValues, recordsOf, renderEditForm } from './edit-form.ts';
 import { coreAjaxResponse, frameModel, renderFrame, startModule, systemInformationMenu } from './frame.ts';
@@ -42,6 +43,11 @@ export interface ServerOptions {
    * core's `BackendModuleValidator` (it checks `Sec-Fetch-Dest`). Off: module URLs render standalone.
    */
   frame?: boolean;
+  /**
+   * A recorded backend (`<dir>/v<major>/{store,public}`, PLAN.md 13.6): core modules, frame and page tree answer
+   * from the recording instead of placeholders. Implies `frame`.
+   */
+  replay?: string;
   log: (message: string) => void;
 }
 
@@ -77,20 +83,43 @@ function sendFile(response: ServerResponse, root: string, relativePath: string):
   createReadStream(file).pipe(response);
 }
 
+function sendAnswer(response: ServerResponse, answer: ReplayAnswer): void {
+  const headers: Record<string, string> = { 'content-type': answer.type, 'cache-control': 'no-store' };
+  if (answer.location) headers.location = answer.location;
+  response.writeHead(answer.status, headers);
+  response.end(answer.body);
+}
+
 function send(response: ServerResponse, status: number, type: string, body: string): void {
   response.writeHead(status, { 'content-type': type, 'cache-control': 'no-store' });
   response.end(body);
 }
 
-async function readBody(request: IncomingMessage): Promise<unknown> {
+/** The raw request body, read once: the replay keys on it, mocks get it decoded. */
+const rawBodies = new WeakMap<IncomingMessage, Buffer>();
+
+async function rawBody(request: IncomingMessage): Promise<Buffer> {
+  const read = rawBodies.get(request);
+  if (read) return read;
   const chunks: Buffer[] = [];
   for await (const chunk of request) chunks.push(chunk as Buffer);
-  return decodeBody(request.headers['content-type'] ?? '', new Uint8Array(Buffer.concat(chunks)));
+  const body = Buffer.concat(chunks);
+  rawBodies.set(request, body);
+  return body;
+}
+
+async function readBody(request: IncomingMessage): Promise<unknown> {
+  return decodeBody(request.headers['content-type'] ?? '', new Uint8Array(await rawBody(request)));
 }
 
 const reloadClient = `new EventSource('/_playground/events').addEventListener('reload', () => location.reload());\n`;
 
 export async function startServer(project: Project, options: ServerOptions): Promise<PlaygroundServer> {
+  if (options.replay) options = { ...options, frame: true };
+  const replays = new Map<Major, ReplaySource>();
+  if (options.replay) {
+    for (const major of project.config().typo3) replays.set(major, new ReplaySource(options.replay, major));
+  }
   const clients = new Set<ServerResponse>();
   // The demo state of each TYPO3 version lives until the server stops (PLAN.md 11.7)
   const states = new Map<Major, DemoState>();
@@ -286,6 +315,96 @@ export async function startServer(project: Project, options: ServerOptions): Pro
     sendFile(response, join(typo3Dir(major), 'labels'), `${domain}.js`);
   }
 
+  /**
+   * Replay mode, everything below `/<major>/` (PLAN.md 13.6, "who answers what"): (1) the prototype's modules and
+   * AJAX routes, (2) the recording, (3) the playground's icons, (4) writes → "not saved in this demo", (5) a miss →
+   * "not in this demo".
+   */
+  async function replayRoute(
+    major: Major,
+    source: ReplaySource,
+    path: string,
+    request: IncomingMessage,
+    response: ServerResponse,
+  ) {
+    const url = new URL(request.url ?? '/', 'http://playground');
+    const prefix = `/${major}/`;
+    const method = request.method ?? 'GET';
+    if (path.startsWith('/_assets/')) {
+      const file = source.assetFile(path);
+      if (!file) throw new HttpError(404, `Not in the synced assets: ${path}`);
+      response.writeHead(200, { 'content-type': mimeTypes[extname(file)] ?? 'application/octet-stream' });
+      createReadStream(file).pipe(response);
+      return;
+    }
+    const route = path.replace(/^\/typo3(?=\/|$)/, '');
+    if (path.startsWith('/typo3/ajax/')) {
+      const ajaxPath = route.slice('/ajax'.length);
+      if ((await project.ajaxRoutes()).some((candidate) => candidate.path === ajaxPath)) {
+        return ajaxRoute(major, ajaxPath, request, response);
+      }
+    }
+    if (path.startsWith('/typo3/module/')) {
+      const own = (await project.modules()).find(
+        (module) => module.path.replace(/\/$/, '') === route.replace(/\/$/, ''),
+      );
+      if (own) return moduleRoute(major, route, request, response);
+    }
+    if (path === '/' && url.search === '') {
+      response.writeHead(303, { location: `${prefix}typo3/` });
+      response.end();
+      return;
+    }
+    if (path === '/typo3' || path === '/typo3/' || path === '/typo3/main') {
+      const frame = source.frame(prefix, url.searchParams.get('redirect'), url.searchParams.get('redirectParams'));
+      if (!frame) throw new HttpError(404, `The TYPO3 ${major} recording has no backend frame`);
+      return sendAnswer(response, frame);
+    }
+    const body = method === 'GET' || method === 'HEAD' ? '' : (await rawBody(request)).toString('utf8');
+    const contentType = request.headers['content-type'] ?? '';
+    const answer = source.answer(method, path, url.search, body, contentType, prefix);
+    if (answer) {
+      // A module opened as a document (address bar, reload) goes to the frame, as core's `BackendModuleValidator` does
+      const module =
+        request.headers['sec-fetch-dest'] === 'document' ? source.moduleAt(prefix, `${prefix}${path.slice(1)}`) : null;
+      if (module) {
+        const query = new URLSearchParams(url.search);
+        query.delete('token');
+        const target = new URLSearchParams({ redirect: module });
+        if (query.size > 0) target.set('redirectParams', query.toString());
+        response.writeHead(303, { location: `${prefix}typo3/main?${target}` });
+        response.end();
+        return;
+      }
+      return sendAnswer(response, answer);
+    }
+    if (route === '/ajax/icons') {
+      return coreAjaxRoute(major, 'icons', url, await readBody(request), response);
+    }
+    const ajax = path.startsWith('/typo3/ajax/');
+    const write = method !== 'GET' && method !== 'HEAD';
+    options.log(`replay (TYPO3 ${major}): ${write ? 'not saved' : 'not recorded'}: ${method} ${path}${url.search}`);
+    if (ajax || request.headers['sec-fetch-dest'] === 'empty') {
+      const message = write ? 'Not saved in this demo' : 'Not in this demo';
+      send(response, write ? 501 : 404, 'application/json; charset=utf-8', JSON.stringify({ error: message }));
+      return;
+    }
+    const context = await pageContext(project, major);
+    const title = write ? 'Not saved' : 'Not in this demo';
+    const page = await renderPlaceholderPage(
+      context,
+      { identifier: 'replay_miss', title, iconIdentifier: null, path: route },
+      { dev: options.dev },
+      write
+        ? { heading: 'Not saved in this demo', text: 'This backend is a recording: nothing you change is saved.' }
+        : {
+            heading: 'This screen is not in the demo',
+            text: 'The demo shows a recording of a real TYPO3 backend. This screen was not recorded.',
+          },
+    );
+    send(response, write ? 501 : 404, 'text/html; charset=utf-8', page.html);
+  }
+
   async function indexPage(response: ServerResponse) {
     const config = project.config();
     const modules = await project.modules();
@@ -331,6 +450,14 @@ export async function startServer(project: Project, options: ServerOptions): Pro
       if (!extension) throw new HttpError(404, `Unknown extension ${ext[1]}`);
       return sendFile(response, join(extension.dir, 'Resources/Public'), ext[2] ?? '');
     }
+    const replayed = /^\/(\d+)(\/.*)?$/.exec(path);
+    const source = replayed ? replays.get(Number(replayed[1]) as Major) : undefined;
+    if (replayed && source) return replayRoute(source.major, source, replayed[2] ?? '/', request, response);
+    // A root-relative URL a recorded page builds itself (the page preview's frontend link): the major of the page
+    // that asked
+    const referer = replays.size > 0 ? /^\/(\d+)\//.exec(new URL(request.headers.referer ?? '/', url).pathname) : null;
+    const asking = referer ? replays.get(Number(referer[1]) as Major) : undefined;
+    if (asking && !path.startsWith('/_playground/')) return replayRoute(asking.major, asking, path, request, response);
     const backend = /^\/(\d+)\/typo3(\/.*)$/.exec(path);
     if (backend) {
       const major = Number(backend[1]);

@@ -348,16 +348,26 @@ export async function renderModulePage(context: PageContext, module: Module, opt
 }
 
 /** A core module the playground can't run: its title and icon in core's module layout, plus a notice. */
+/** What a placeholder page says: a core module without PHP, or (replay) a screen the recording doesn't hold. */
+export interface PlaceholderNotice {
+  heading: string;
+  text: string;
+}
+
 export async function renderPlaceholderPage(
   context: PageContext,
   module: { identifier: string; title: string; iconIdentifier: string | null; path: string },
   options: { dev: boolean },
+  notice: PlaceholderNotice = {
+    heading: `${module.title} isn't available in the playground`,
+    text: 'The playground runs the modules of your prototype. Core modules need PHP, so this is a placeholder.',
+  },
 ) {
   const source = `<f:layout name="Module" />
 <f:section name="Content">
 <h1>{title}</h1>
-<f:be.infobox title="{title} isn't available in the playground" state="-1">
-<p>The playground runs the modules of your prototype. Core modules need PHP, so this is a placeholder.</p>
+<f:be.infobox title="{heading}" state="-1">
+<p>{text}</p>
 </f:be.infobox>
 </f:section>`;
   return renderPage(
@@ -367,7 +377,7 @@ export async function renderPlaceholderPage(
       navigationComponent: '',
       template: { source, file: `(placeholder of ${module.identifier})` },
       privateDir: null,
-      page: { template: '', title: module.title, variables: { title: module.title } },
+      page: { template: '', title: module.title, variables: { title: module.title, ...notice } },
       pageFile: `(placeholder of ${module.identifier})`,
     },
     options,

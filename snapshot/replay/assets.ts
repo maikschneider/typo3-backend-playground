@@ -3,6 +3,7 @@ import { cpSync, existsSync, readdirSync, readFileSync, rmSync, statSync, writeF
 import { join, relative } from 'node:path';
 import { parseArgs } from 'node:util';
 import { isMajor, type Major } from '../../src/paths.ts';
+import type { AssetsManifest } from '../../src/replay/manifest.ts';
 import { prune, replayScope } from '../../src/sync/config.ts';
 import { fetchRef, git } from '../../src/sync/fetch.ts';
 import { pinnedTag } from '../../src/sync/index.ts';
@@ -22,17 +23,6 @@ import { replayPackages } from './profile.ts';
  *
  * `node snapshot/replay/assets.ts <13|14>…` (`npm run sync:replay -- 13 14`)
  */
-
-export interface AssetsManifest {
-  schema: 1;
-  major: Major;
-  tag: string;
-  /** Commit of the TYPO3 checkout */
-  commit: string;
-  /** `_assets/` directory → Composer package */
-  packages: Record<string, string>;
-  bytes: number;
-}
 
 /** The fixture the replay instance installs next to the sysexts (`snapshot/instance.ts`, `fixturePackages`). */
 const fixture = { name: 'tbp/fixture', dir: join(repoRoot, 'snapshot/fixture/packages/tbp_fixture') };
@@ -115,21 +105,6 @@ export async function syncReplayAssets(major: Major, source: string, tag: string
   );
   const manifest: AssetsManifest = { schema: 1, major, tag, commit, packages, bytes: bytesOf(join(out, '_assets')) };
   writeFileSync(join(out, 'manifest.json'), `${JSON.stringify(manifest, null, 2)}\n`);
-  return manifest;
-}
-
-/** The assets manifest, refused when it was built from another tag than the store it serves. */
-export function readAssetsManifest(major: Major, tag: string): AssetsManifest {
-  const file = join(replayPublicDir(major), 'manifest.json');
-  if (!existsSync(file)) {
-    throw new Error(`no replay assets for TYPO3 ${major}: run \`npm run sync:replay -- ${major}\``);
-  }
-  const manifest = JSON.parse(readFileSync(file, 'utf8')) as AssetsManifest;
-  if (manifest.schema !== 1 || manifest.tag !== tag) {
-    throw new Error(
-      `replay assets of TYPO3 ${major} are ${manifest.tag}, the store is ${tag}: run \`npm run sync:replay -- ${major}\``,
-    );
-  }
   return manifest;
 }
 

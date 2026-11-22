@@ -154,12 +154,16 @@ export class Walker {
   /** Prefix of the screenshot names, so walkers running side by side don't overwrite each other's shots */
   private readonly shotPrefix: string;
 
-  constructor(page: Page, mainUrl: string, shots: string, password?: string, shotPrefix = '') {
+  /** URL path the backend lives below (`/14` in `serve --replay`), empty for the recording instance */
+  private readonly base: string;
+
+  constructor(page: Page, mainUrl: string, shots: string, password?: string, shotPrefix = '', base = '') {
     this.page = page;
     this.mainUrl = mainUrl;
     this.shots = shots;
     this.password = password;
     this.shotPrefix = shotPrefix;
+    this.base = base;
     page.on('pageerror', (error) => this.errors.push(`pageerror ${error.message.slice(0, 200)}`));
     page.on('console', (message) => {
       if (message.type() === 'error') this.errors.push(`console ${message.text().slice(0, 200)}`);
@@ -215,7 +219,7 @@ export class Walker {
     if (action.kind === 'link') {
       const frame = this.frame();
       if (!frame) return false;
-      const href = new URL(action.href, new URL(this.mainUrl).origin).href;
+      const href = new URL(`${this.base}${action.href}`, new URL(this.mainUrl).origin).href;
       await frame
         .evaluate((link) => {
           location.href = link;
@@ -250,7 +254,7 @@ export class Walker {
   }
 
   private at(path: string, id: string | null): boolean {
-    return opens(this.frame()?.url() ?? '', path, id);
+    return opens(this.frame()?.url() ?? '', path, id, this.base);
   }
 
   private async open(target: Extract<Action, { kind: 'module' }>): Promise<void> {
@@ -394,9 +398,13 @@ export class Walker {
  * `/?__typo3_install&install[controller]=maintenance&install[context]=backend` for `/typo3/module/system/maintenance`
  * on 14, `/typo3/install.php?install[controller]=maintenance&…` for `/typo3/module/tools/maintenance` on 13.
  */
-export function opens(url: string, path: string, id: string | null): boolean {
+export function opens(url: string, path: string, id: string | null, base = ''): boolean {
   if (url === '' || !url.startsWith('http')) return false;
   const parsed = new URL(url);
+  if (base !== '') {
+    if (!parsed.pathname.startsWith(`${base}/`)) return false;
+    parsed.pathname = parsed.pathname.slice(base.length);
+  }
   // 14: `/?__typo3_install&install[controller]=…`, 13: `/typo3/install.php?install[controller]=…`; the module lives in
   // `system` on 14 and in `tools` on 13
   if (parsed.searchParams.has('__typo3_install') || parsed.pathname.endsWith('/install.php')) {

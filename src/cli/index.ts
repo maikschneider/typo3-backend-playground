@@ -26,9 +26,11 @@ Usage: typo3-backend-playground <command> [options]   (alias: tbp)
 Commands:
   new <dir> --recipe <name> --ext <vendor/ext_key> [--typo3 13,14]
       Create a prototype project from a recipe (${listRecipes().join(', ')}).
-  serve [--port 8080] [--host 127.0.0.1] [--frame]
+  serve [--port 8080] [--host 127.0.0.1] [--frame] [--replay <dir>]
       Serve the project in the current directory; reloads the browser on file changes.
       --frame opens modules inside the backend frame at /<13|14>/typo3/. Standalone is the default.
+      --replay <dir> answers core modules, frame and page tree from a recorded TYPO3 backend
+      (<dir>/v<13|14>/store and public, see docs/maintaining.md) instead of placeholders; implies --frame.
   shot <module-id|path> [--typo3 13,14] [--frame] [--click <selector>]... [--fill <selector>=<value>]...
        [--check <selector>]... [--wait <selector>]... [--color-scheme light,dark] [--viewport 1400x900] [--out shots]
       One screenshot per TYPO3 version. Exits non-zero on console errors or a missing --wait selector.
@@ -123,6 +125,7 @@ Only keys and identifiers were renamed: rewrite the recipe's labels (module titl
         port: { type: 'string', default: '8080' },
         host: { type: 'string', default: '127.0.0.1' },
         frame: { type: 'boolean', default: false },
+        replay: { type: 'string' },
       },
     });
     const project = Project.find(process.cwd());
@@ -131,12 +134,13 @@ Only keys and identifiers were renamed: rewrite the recipe's labels (module titl
       host: values.host,
       dev: true,
       frame: values.frame,
+      ...(values.replay ? { replay: resolve(values.replay) } : {}),
       log: (message) => console.log(message),
     });
     const modules = await project.modules();
     console.log(`Serving ${project.root} at ${server.url}`);
     for (const major of project.config().typo3) {
-      if (values.frame) console.log(`  TYPO3 ${major} backend: ${server.url}/${major}/typo3/`);
+      if (values.frame || values.replay) console.log(`  TYPO3 ${major} backend: ${server.url}/${major}/typo3/`);
       for (const module of modules) console.log(`  TYPO3 ${major}: ${server.url}/${major}/typo3${module.path}`);
     }
     await new Promise<void>((done) => {
