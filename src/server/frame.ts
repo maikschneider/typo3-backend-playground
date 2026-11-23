@@ -1,13 +1,22 @@
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { adapterFor, catalogFile, colorSchemeAttributes, coreFileExists } from '../adapters/index.ts';
+import { escapeHtml } from '../html.ts';
 import { type ElementNode, find, findAll, type HtmlNode, hasClass, parseHtml, serializeHtml } from '../html-tree.ts';
 import type { Major } from '../paths.ts';
+import { type ImportMap, mergeImportMaps } from '../project/importmap.ts';
 import type { Module, Project } from '../project/project.ts';
 import { ProjectError } from '../project/project.ts';
 import { type MenuModule, type ModuleInformation, moduleMenu } from '../shell/module-menu.ts';
 import { type CoreAjaxData, coreAjaxJson, type PageTreeNode } from './core-ajax.ts';
-import { importMap, moduleTitle, type PageContext, scriptJson, topFrameLabels } from './module-page.ts';
+import {
+  importMap,
+  moduleTitle,
+  type PageContext,
+  prototypeImportMap,
+  scriptJson,
+  topFrameLabels,
+} from './module-page.ts';
 
 /**
  * The backend frame (PLAN.md 4): the `/typo3/main` document the snapshot job recorded in real TYPO3, with the
@@ -30,6 +39,9 @@ function snapshotOnly(identifier: string): boolean {
  * one (`updateBrowserState()` in `module/router.ts`), and core JS appends `&…` to tree URLs.
  */
 export function withToken(url: string): string {
+  // Only the URL's own query counts: not a fragment, not a nested `returnUrl`'s (that one is encoded)
+  const query = (url.split('#')[0] ?? '').split('?')[1] ?? '';
+  if (new URLSearchParams(query).has('token')) return url;
   return `${url}${url.includes('?') ? '&' : '?'}token=playground`;
 }
 
@@ -127,13 +139,16 @@ function insertAt(list: MenuModule[], entry: MenuModule, position: unknown, alia
   else list.splice(before !== null ? index : index + 1, 0, entry);
 }
 
-/** Recorded core modules (without snapshot-only ones) plus the prototype's `Modules.php`. */
-export async function frameModel(context: PageContext): Promise<FrameModel> {
+/**
+ * Recorded core modules plus the prototype's `Modules.php`. The catalog's frame drops the snapshot-only modules; a
+ * replay frame (`nav`, its links below `/<major>/`) keeps every recorded module: they all answer from the recording.
+ */
+export async function frameModel(context: PageContext, nav?: ElementNode): Promise<FrameModel> {
   const { major } = context;
-  const recorded = parseModuleMenu(menuNav(recordedFrame(major)));
+  const recorded = parseModuleMenu(nav ?? menuNav(recordedFrame(major)));
   const information: Record<string, ModuleInformation> = {};
   for (const [identifier, entry] of Object.entries(recorded.information)) {
-    if (snapshotOnly(identifier) || snapshotOnly(entry.parent)) continue;
+    if (!nav && (snapshotOnly(identifier) || snapshotOnly(entry.parent))) continue;
     information[identifier] = entry;
   }
   const keep = (modules: MenuModule[]): MenuModule[] =>
@@ -438,4 +453,108 @@ export function coreAjaxResponse(
   major: Major,
 ): unknown | undefined {
   return coreAjaxJson(identifier, query, coreAjaxData(project, major));
+}
+
+/**
+ * `serve --replay`: the recorded `/typo3/main` (its URLs already below `/<major>/`) with the prototype's modules in
+ * the menu and its JavaScript modules in the import map, the project's site name, and the router at `redirect`
+ * (identifier or alias, core's `BackendController`) with `redirectParams`; unknown modules open the recorded start.
+ * Only those places change: the rest of the recorded document stays byte for byte as core sent it.
+ */
+export async function renderReplayFrame(
+  context: PageContext,
+  html: string,
+  redirect: string | null,
+  redirectParams: string | null,
+  options: { dev: boolean } = { dev: false },
+): Promise<string> {
+  const { major } = context;
+  const { start, end, nav } = recordedNav(html, major);
+  const model = await frameModel(context, nav);
+  const information = Object.fromEntries(
+    Object.entries(model.information).map(([id, entry]) => [
+      id,
+      { ...entry, link: entry.link === '' ? '' : withToken(entry.link) },
+    ]),
+  );
+  const menu = moduleMenu(withTokens(model.menu), information, {
+    label: nav.attributes.get('aria-label') ?? '',
+    icon: (identifier) =>
+      model.icons.get(identifier) ?? context.icons.markup(identifier, 'medium', null, 'default', null, true),
+  });
+  let page = html.slice(0, start) + menu + html.slice(end);
+
+  const importMapTag = /(<script\b[^>]*\btype="importmap"[^>]*>)([\s\S]*?)(<\/script>)/;
+  if (!importMapTag.test(page)) throw new Error(`The TYPO3 ${major} recording's frame has no import map`);
+  page = page.replace(importMapTag, (_match, open: string, json: string, close: string) => {
+    const recorded = JSON.parse(json) as ImportMap & Record<string, unknown>;
+    // `scopes` or `integrity` of a future recording stay as they are
+    const merged = { ...recorded, imports: mergeImportMaps(recorded, prototypeImportMap(context)).imports };
+    return open + scriptJson(merged) + close;
+  });
+
+  const target = redirect
+    ? (model.information[redirect] ??
+      Object.values(model.information).find((entry) => entry.aliases.includes(redirect)))
+    : undefined;
+  if (target && target.link !== '') {
+    const parameters = new URLSearchParams(redirectParams ?? '');
+    parameters.delete('token');
+    const endpoint = withToken(`${target.link.split('?')[0]}${parameters.size > 0 ? `?${parameters}` : ''}`);
+    // Function replacers: identifiers and paths come from the project's `Modules.php`, `$&` must stay literal
+    page = page.replace(/<typo3-backend-module-router\b[^>]*>/, (tag) =>
+      tag
+        .replace(/(\smodule=")[^"]*"/, (_match, attribute: string) => `${attribute}${escapeHtml(target.name)}"`)
+        .replace(/(\sendpoint=")[^"]*"/, (_match, attribute: string) => `${attribute}${escapeHtml(endpoint)}"`),
+    );
+  }
+  if (options.dev) {
+    page = page.replace(/<\/body>/i, () => '<script type="module" src="/_playground/reload.js"></script></body>');
+  }
+  return withSitename(page, 'text/html', context.project.config().name);
+}
+
+/** The recorded `<nav data-modulemenu>`: where it sits in the document, and parsed. */
+function recordedNav(html: string, major: Major): { start: number; end: number; nav: ElementNode } {
+  const start = html.search(/<nav\b[^>]*\sdata-modulemenu(?=[\s>=])/);
+  const close = start < 0 ? -1 : html.indexOf('</nav>', start);
+  if (close < 0) throw new Error(`The TYPO3 ${major} recording's frame has no <nav data-modulemenu>`);
+  const end = close + '</nav>'.length;
+  return { start, end, nav: menuNav(parseHtml(html.slice(start, end))) };
+}
+
+/** The frame model of a replay frame: every recorded module plus the prototype's (`moduleRoute` finds them there). */
+export async function replayFrameModel(context: PageContext, html: string): Promise<FrameModel> {
+  return frameModel(context, recordedNav(html, context.major).nav);
+}
+
+/**
+ * The recording's site name (frame title, page tree root, breadcrumbs) → the project's: TYPO3 shows
+ * `$GLOBALS['TYPO3_CONF_VARS']['SYS']['sitename']` wherever the backend names the installation. Escaped for where it
+ * stands: JSON answers and inline scripts get a JSON string body (`<` as `\u003c`), an HTML attribute holding JSON
+ * (`data-modules-information`, `&quot;…&quot;`) that body HTML-escaped, any other HTML the name HTML-escaped.
+ * Function replacers keep `$&` and friends in a name literal.
+ */
+export function withSitename(text: string, type: string, name: string): string {
+  if (name === recordedSitename || !text.includes(recordedSitename)) return text;
+  const json = JSON.stringify(name).slice(1, -1).replaceAll('<', '\\u003c');
+  if (type.includes('json')) return text.replaceAll(recordedSitename, () => json);
+  if (!type.includes('html')) return text;
+  const html = escapeHtml(name);
+  const htmlJson = escapeHtml(json);
+  const pattern = new RegExp(
+    `(<script\\b[^>]*>)([\\s\\S]*?)(</script>)|(=")([^"]*)(")|${recordedSitename.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}`,
+    'g',
+  );
+  return text.replace(
+    pattern,
+    (match, open?: string, script?: string, close?: string, eq?: string, value?: string, quote?: string) => {
+      if (open !== undefined) return open + (script ?? '').replaceAll(recordedSitename, () => json) + close;
+      if (eq !== undefined) {
+        const replacement = /^\s*[[{]/.test(value ?? '') ? htmlJson : html;
+        return eq + (value ?? '').replaceAll(recordedSitename, () => replacement) + quote;
+      }
+      return match === recordedSitename ? html : match;
+    },
+  );
 }

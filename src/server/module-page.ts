@@ -66,7 +66,12 @@ export async function pageContext(project: Project, major: Major): Promise<PageC
 
 export function importMap(context: PageContext): ImportMap {
   const core = JSON.parse(readFileSync(join(typo3Dir(context.major), 'importmap.json'), 'utf8')) as ImportMap;
-  const prototype = composeImportMap(
+  return mergeImportMaps(core, prototypeImportMap(context));
+}
+
+/** The import map of the prototype's extensions alone (`/_ext/…`). */
+export function prototypeImportMap(context: PageContext): ImportMap {
+  return composeImportMap(
     context.extensions.map((extension) => ({
       extKey: extension.extKey,
       file: join(extension.dir, 'Configuration/JavaScriptModules.php'),
@@ -74,7 +79,6 @@ export function importMap(context: PageContext): ImportMap {
     })),
     context.resolver,
   );
-  return mergeImportMaps(core, prototype);
 }
 
 /**
