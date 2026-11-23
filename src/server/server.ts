@@ -118,7 +118,18 @@ export async function startServer(project: Project, options: ServerOptions): Pro
   if (options.replay) options = { ...options, frame: true };
   const replays = new Map<Major, ReplaySource>();
   if (options.replay) {
-    for (const major of project.config().typo3) replays.set(major, new ReplaySource(options.replay, major));
+    // A bundle may hold some of the project's majors; the others keep their placeholders, none at all is an error
+    for (const major of project.config().typo3) {
+      if (!ReplaySource.exists(options.replay, major)) continue;
+      replays.set(major, new ReplaySource(options.replay, major));
+    }
+    if (replays.size === 0) {
+      throw new Error(
+        `${options.replay} holds no recording of TYPO3 ${project.config().typo3.join(' or ')} (expected v<major>/store/manifest.json)`,
+      );
+    }
+    const missing = project.config().typo3.filter((major) => !replays.has(major));
+    if (missing.length > 0) options.log(`replay: no recording of TYPO3 ${missing.join(', ')} in ${options.replay}`);
   }
   const clients = new Set<ServerResponse>();
   // The demo state of each TYPO3 version lives until the server stops (PLAN.md 11.7)

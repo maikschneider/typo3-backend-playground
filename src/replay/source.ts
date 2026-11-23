@@ -78,6 +78,11 @@ export class ReplaySource {
   private readonly publicDir: string;
   private readonly entries: Map<string, StoreEntry>;
 
+  /** Whether `dir` has a store for `major` (`v<major>/store/manifest.json`). */
+  static exists(dir: string, major: Major): boolean {
+    return existsSync(join(dir, `v${major}`, 'store', 'manifest.json'));
+  }
+
   constructor(dir: string, major: Major) {
     this.major = major;
     this.storeDir = join(dir, `v${major}`, 'store');

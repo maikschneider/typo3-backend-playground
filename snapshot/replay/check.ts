@@ -98,6 +98,9 @@ async function startReplayServer(bundle: string) {
   // A project as `tbp new` creates it: the recording answers everything its one module doesn't
   const project = join(mkdtempSync(join(tmpdir(), 'tbp-replay-check-')), 'project');
   createProject({ target: project, recipe: 'module', extension: { vendor: 'tbp', extKey: 'replay_check' } });
+  // Only the checked major: the bundle may hold just this one (`npm run replay:bundle -- 14`)
+  const config = JSON.parse(readFileSync(join(project, 'playground.json'), 'utf8')) as Record<string, unknown>;
+  writeFileSync(join(project, 'playground.json'), JSON.stringify({ ...config, typo3: [major] }));
   return startServer(new Project(project), {
     port: 0,
     host: '127.0.0.1',

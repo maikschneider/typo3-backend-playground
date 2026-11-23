@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { after, before, describe, it } from 'node:test';
@@ -39,6 +39,7 @@ describe('replay: served text', () => {
 
 describe('replay: serve --replay', () => {
   let server: PlaygroundServer;
+  let projectDir = '';
   const dirs: string[] = [];
   const frame = `<html><body><nav data-modules-information="{&quot;web_layout&quot;:{&quot;name&quot;:&quot;web_layout&quot;,&quot;aliases&quot;:[&quot;page&quot;],&quot;link&quot;:&quot;\\/typo3\\/module\\/web\\/layout&quot;},&quot;dashboard&quot;:{&quot;name&quot;:&quot;dashboard&quot;,&quot;aliases&quot;:[],&quot;link&quot;:&quot;\\/typo3\\/module\\/dashboard&quot;}}"></nav>
 <typo3-backend-module-router
@@ -51,6 +52,7 @@ describe('replay: serve --replay', () => {
     const scratch = mkdtempSync(join(tmpdir(), 'tbp-replay-project-'));
     dirs.push(bundle, scratch);
     const project = join(scratch, 'project');
+    projectDir = project;
     createProject({ target: project, recipe: 'module', extension: { vendor: 'tbp', extKey: 'replay_test' } });
     const store = join(bundle, 'v14', 'store');
     mkdirSync(join(store, 'bodies'), { recursive: true });
@@ -100,9 +102,7 @@ describe('replay: serve --replay', () => {
       join(assets, 'manifest.json'),
       JSON.stringify({ schema: 1, major: 14, tag: 'v14.3.12', commit: 'c', packages: {}, bytes: 6 }),
     );
-    // the recipe lists both majors; this bundle holds 14 only
-    const config = JSON.parse(readFileSync(join(project, 'playground.json'), 'utf8')) as Record<string, unknown>;
-    writeFileSync(join(project, 'playground.json'), JSON.stringify({ ...config, typo3: [14] }));
+    // the recipe lists 13 and 14, the bundle holds 14 only: 13 keeps its placeholders
     server = await startServer(new Project(project), {
       port: 0,
       host: '127.0.0.1',
@@ -144,6 +144,18 @@ describe('replay: serve --replay', () => {
     assert.match(
       deep.text,
       /module="web_layout"\s+endpoint="\/14\/typo3\/module\/web\/layout\?id=1&amp;token=playground"/,
+    );
+  });
+
+  it('keeps placeholders for a major the bundle lacks, and refuses a bundle without any', async () => {
+    const page = await fetchText('/13/typo3/module/web/layout');
+    assert.equal(page.status, 200);
+    assert.match(page.text, /available in the playground/);
+    const empty = mkdtempSync(join(tmpdir(), 'tbp-replay-empty-'));
+    dirs.push(empty);
+    await assert.rejects(
+      startServer(new Project(projectDir), { port: 0, host: '127.0.0.1', dev: false, replay: empty, log: () => {} }),
+      /holds no recording of TYPO3 13 or 14/,
     );
   });
 
