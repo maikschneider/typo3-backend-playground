@@ -41,6 +41,7 @@
     "sync": "node src/sync/index.ts",
     "sync:bot": "node scripts/sync-bot.ts",
     "sync:replay": "node snapshot/replay/assets.ts",
+    "replay:bundle": "node snapshot/replay/bundle.ts",
     "snapshot": "node snapshot/run.ts",
     "port-test": "node snapshot/port-test.ts",
     "release": "node scripts/release.ts",

@@ -3,7 +3,10 @@ import { mkdirSync, rmSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import type { BrowserContext, Response } from 'playwright-core';
 import { requestKey } from '../../src/replay/key.ts';
+import type { StoreEntry } from '../../src/replay/source.ts';
 import type { StoreNormalizer } from './normalize.ts';
+
+export type { StoreEntry };
 
 /**
  * Response store of the replay recorder (PLAN.md 13.3, steps 4–5): every completed response of the recording
@@ -13,19 +16,6 @@ import type { StoreNormalizer } from './normalize.ts';
  * `forget` first, so the sudo dialog never stays in the store. Cancelled requests are never stored. `/_assets/` is
  * skipped: assets come from the synced sysexts (13.5), which also covers lazy imports.
  */
-export interface StoreEntry {
-  key: string;
-  /** Origin-relative URL of the last request with this key (tokens included, for reports only) */
-  url: string;
-  status: number;
-  type: string;
-  /** Origin-relative redirect target */
-  location?: string;
-  /** Body file below `bodies/` (shared by identical bodies), null for redirects and empty answers */
-  file: string | null;
-  /** Walk step that requested it last */
-  step: string;
-}
 
 /** The request behind an entry, kept for `save`: the key is computed again from its normalized form. */
 interface RawRequest {

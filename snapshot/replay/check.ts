@@ -1,13 +1,17 @@
-import { existsSync, mkdirSync, readFileSync, realpathSync, rmSync, writeFileSync } from 'node:fs';
-import { extname, join } from 'node:path';
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, realpathSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { extname, join, resolve } from 'node:path';
 import { parseArgs } from 'node:util';
 import type { Page } from 'playwright-core';
 import { launchChromium } from '../../src/cli/browser.ts';
+import { createProject } from '../../src/cli/new.ts';
 import type { Major } from '../../src/paths.ts';
+import { Project } from '../../src/project/project.ts';
 import { requestKey } from '../../src/replay/key.ts';
+import { readAssetsManifest, readManifest } from '../../src/replay/manifest.ts';
+import { startServer } from '../../src/server/server.ts';
 import { repoRoot } from '../instance.ts';
-import { readAssetsManifest, replayPublicDir } from './assets.ts';
-import { readManifest } from './manifest.ts';
+import { replayPublicDir } from './assets.ts';
 import type { StoreEntry } from './store.ts';
 import { type Step, Walker } from './walk.ts';
 
@@ -16,14 +20,22 @@ import { type Step, Walker } from './walk.ts';
  * answered from `store/` by `requestKey`, `/_assets/` from the synced public files (`assets.ts`); then every step of `walk.json` runs
  * again. A step passes when it opens, adds no error or failed request over the recording and its module iframe is
  * within 1 % of the recorded one (grayscale difference > 24). `node snapshot/replay/check.ts <13|14> [--dir …] [--shards 4]`
+ *
+ * `--serve <bundle>` (`npm run replay:bundle`): the same steps through `tbp serve --replay <bundle>` instead, below
+ * `/<major>/` as a visitor gets it: the server's URL rewriting, answer chain and frame are what is checked; any
+ * 404/501 the server sends is a miss.
  */
 const { values, positionals } = parseArgs({
   allowPositionals: true,
-  options: { dir: { type: 'string' }, shards: { type: 'string', default: '4' } },
+  options: {
+    dir: { type: 'string' },
+    shards: { type: 'string', default: '4' },
+    serve: { type: 'string' },
+  },
 });
 const major = Number(positionals[0]) as Major;
 if (major !== 13 && major !== 14)
-  throw new Error('usage: check.ts <13|14> [--dir .cache/replay/rec-v<major>] [--shards n]');
+  throw new Error('usage: check.ts <13|14> [--dir .cache/replay/rec-v<major>] [--shards n] [--serve <bundle>]');
 const dir = values.dir ?? join(repoRoot, '.cache', 'replay', `rec-v${major}`);
 const state = JSON.parse(readFileSync(join(repoRoot, '.cache', 'replay', `state-v${major}.json`), 'utf8')) as {
   url: string;
@@ -32,8 +44,8 @@ const origin = new URL(state.url).origin;
 // A store whose bodies changed after recording (or an old layout) proves nothing
 const manifest = readManifest(join(dir, 'store'));
 // `/_assets/` from the synced public files of the store's tag, not the instance: the replay needs neither
-const assets = readAssetsManifest(major, manifest.tag);
 const publicDir = replayPublicDir(major);
+const assets = readAssetsManifest(publicDir, major, manifest.tag);
 console.log(
   `assets ${assets.tag}: ${Object.keys(assets.packages).length} packages, ${(assets.bytes / 1e6).toFixed(1)} MB`,
 );
@@ -72,10 +84,35 @@ const shots = join(dir, 'replay-shots');
 rmSync(shots, { recursive: true, force: true });
 mkdirSync(shots, { recursive: true });
 const browser = await launchChromium();
+/** `--serve`: the playground server over a scratch project without modules, and the base the backend lives below */
+const served = values.serve ? await startReplayServer(values.serve) : null;
+const base = served ? `/${major}` : '';
 try {
   await Promise.all(shards(opened, shardCount).map(([first, steps], shard) => replay(shard, first, steps)));
 } finally {
   await browser.close();
+  await served?.close();
+}
+
+async function startReplayServer(bundle: string) {
+  // A project as `tbp new` creates it: the recording answers everything its one module doesn't
+  const project = join(mkdtempSync(join(tmpdir(), 'tbp-replay-check-')), 'project');
+  createProject({ target: project, recipe: 'module', extension: { vendor: 'tbp', extKey: 'replay_check' } });
+  // Only the checked major: the bundle may hold just this one (`npm run replay:bundle -- 14`)
+  const config = JSON.parse(readFileSync(join(project, 'playground.json'), 'utf8')) as Record<string, unknown>;
+  writeFileSync(join(project, 'playground.json'), JSON.stringify({ ...config, typo3: [major] }));
+  return startServer(new Project(project), {
+    port: 0,
+    host: '127.0.0.1',
+    dev: false,
+    replay: resolve(bundle),
+    log: () => {},
+  });
+}
+
+/** A line of the served replay as the recording wrote it: paths without the `/<major>` base. */
+function unbase(line: string): string {
+  return base === '' ? line : line.replaceAll(`${base}/`, '/');
 }
 
 /**
@@ -105,66 +142,92 @@ async function replay(shard: number, first: number, steps: Step[]): Promise<void
     misses.push(key);
   };
   const context = await browser.newContext({ viewport: { width: 1400, height: 900 } });
-  await context.route(
-    (url) => url.origin === origin,
-    async (route) => {
-      const request = route.request();
+  if (served) {
+    // Every answer comes from the server; a 404/501 below the base (or outside it: a URL the rewriting missed) is a
+    // request the replay can't answer
+    const serverOrigin = new URL(served.url).origin;
+    context.on('response', async (response) => {
+      const request = response.request();
       const url = new URL(request.url());
-      if (url.pathname.startsWith('/_assets/')) {
-        const file = join(publicDir, decodeURIComponent(url.pathname));
-        if (!existsSync(file)) return route.fulfill({ status: 404 });
-        return route.fulfill({
-          body: readFileSync(realpathSync(file)),
-          contentType: types[extname(file)] ?? 'application/octet-stream',
-        });
-      }
-      const key = requestKey(
-        request.method(),
-        url.pathname,
-        url.search,
-        request.postDataBuffer()?.toString('utf8') ?? '',
-        (await request.allHeaders())['content-type'] ?? '',
+      if (url.origin !== serverOrigin || (response.status() !== 404 && response.status() !== 501)) return;
+      if (url.pathname.startsWith(`${base}/_assets/`)) return;
+      const pathname = url.pathname.startsWith(`${base}/`) ? url.pathname.slice(base.length) : url.pathname;
+      miss(
+        requestKey(
+          request.method(),
+          pathname,
+          url.search,
+          request.postDataBuffer()?.toString('utf8') ?? '',
+          (await request.allHeaders())['content-type'] ?? '',
+        ),
       );
-      let entry = entries.get(key);
-      if (!entry) {
-        miss(key);
-        return route.abort('failed');
-      }
-      // Chromium follows a fulfilled redirect without asking the route again: it would reach the network (the live
-      // instance, if it still runs). A document gets a page that navigates on, which goes through the route like any
-      // static host; an AJAX request gets the target's answer directly.
-      if (entry.location) {
-        const target = new URL(entry.location, origin);
-        if (request.resourceType() === 'document') {
+    });
+    context.on('request', (request) => {
+      const url = new URL(request.url());
+      if (url.protocol.startsWith('http') && url.origin !== serverOrigin) leaks.push(request.url());
+    });
+  } else {
+    await context.route(
+      (url) => url.origin === origin,
+      async (route) => {
+        const request = route.request();
+        const url = new URL(request.url());
+        if (url.pathname.startsWith('/_assets/')) {
+          const file = join(publicDir, decodeURIComponent(url.pathname));
+          if (!existsSync(file)) return route.fulfill({ status: 404 });
           return route.fulfill({
-            status: 200,
-            contentType: 'text/html',
-            body: `<!doctype html><script>location.replace(${JSON.stringify(target.href)})</script>`,
+            body: readFileSync(realpathSync(file)),
+            contentType: types[extname(file)] ?? 'application/octet-stream',
           });
         }
-        for (let hops = 0; entry?.location && hops < 5; hops++) {
-          const next = new URL(entry.location, origin);
-          const nextKey = requestKey('GET', next.pathname, next.search, '', '');
-          entry = entries.get(nextKey);
-          if (!entry) {
-            miss(nextKey);
-            return route.abort('failed');
-          }
+        const key = requestKey(
+          request.method(),
+          url.pathname,
+          url.search,
+          request.postDataBuffer()?.toString('utf8') ?? '',
+          (await request.allHeaders())['content-type'] ?? '',
+        );
+        let entry = entries.get(key);
+        if (!entry) {
+          miss(key);
+          return route.abort('failed');
         }
-        if (!entry || entry.location) return route.abort('failed');
-      }
-      const body = entry.file ? readFileSync(join(dir, 'store', 'bodies', entry.file)) : undefined;
-      return route.fulfill({ status: entry.status, headers: { 'content-type': entry.type }, body });
-    },
-  );
-  // Anything that got past the route above would reach the network: count it, the replay must not need a server
-  context.on('request', (request) => {
-    if (new URL(request.url()).origin === origin && request.redirectedFrom()) leaks.push(request.url());
-  });
+        // Chromium follows a fulfilled redirect without asking the route again: it would reach the network (the live
+        // instance, if it still runs). A document gets a page that navigates on, which goes through the route like any
+        // static host; an AJAX request gets the target's answer directly.
+        if (entry.location) {
+          const target = new URL(entry.location, origin);
+          if (request.resourceType() === 'document') {
+            return route.fulfill({
+              status: 200,
+              contentType: 'text/html',
+              body: `<!doctype html><script>location.replace(${JSON.stringify(target.href)})</script>`,
+            });
+          }
+          for (let hops = 0; entry?.location && hops < 5; hops++) {
+            const next = new URL(entry.location, origin);
+            const nextKey = requestKey('GET', next.pathname, next.search, '', '');
+            entry = entries.get(nextKey);
+            if (!entry) {
+              miss(nextKey);
+              return route.abort('failed');
+            }
+          }
+          if (!entry || entry.location) return route.abort('failed');
+        }
+        const body = entry.file ? readFileSync(join(dir, 'store', 'bodies', entry.file)) : undefined;
+        return route.fulfill({ status: entry.status, headers: { 'content-type': entry.type }, body });
+      },
+    );
+    // Anything that got past the route above would reach the network: count it, the replay must not need a server
+    context.on('request', (request) => {
+      if (new URL(request.url()).origin === origin && request.redirectedFrom()) leaks.push(request.url());
+    });
+  }
   const page = await context.newPage();
-  const mainUrl = new URL(walk.mainUrl, origin).href;
+  const mainUrl = new URL(`${base}${walk.mainUrl}`, served?.url ?? origin).href;
   await page.goto(mainUrl, { waitUntil: 'networkidle', referer: mainUrl });
-  const walker = new Walker(page, mainUrl, shots, undefined, `${shard + 1}-`);
+  const walker = new Walker(page, mainUrl, shots, undefined, `${shard + 1}-`, base);
   const diffPage = await context.newPage();
   for (const [offset, recorded] of steps.entries()) {
     const before = own.length;
@@ -177,8 +240,8 @@ async function replay(shard: number, first: number, steps: Step[]): Promise<void
     const answerable = (line: string) =>
       / \/_assets\/\S+ net::ERR_ABORTED$/.test(line) ||
       (line.endsWith(' net::ERR_ABORTED') && entries.has(keyOfFailed(line)));
-    const failed = replayed.failed.map(untoken).filter((line) => !answerable(line));
-    why.push(...extra(replayed.errors, recorded.errors), ...extra(failed, recorded.failed.map(untoken)));
+    const failed = replayed.failed.map((line) => untoken(unbase(line))).filter((line) => !answerable(line));
+    why.push(...extra(replayed.errors.map(unbase), recorded.errors), ...extra(failed, recorded.failed.map(untoken)));
     // A miss counts unless the same request failed in the recording too (core aborts some icon requests itself)
     const failedThen = recorded.failed.map((line) => keyOfFailed(line));
     const newMisses = own.slice(before).filter((key) => !failedThen.includes(key));

@@ -1076,6 +1076,20 @@ refuses another tag than the store's. Pack check: a unit test runs `npm pack --d
   The export ships an `embed.html` pattern that forwards the homepage's `window.TYPO3` to the demo iframe; with it 13
   runs framed.
 
+`[as-built]` P13c, part 1 (`src/replay/source.ts`, `server.ts` `replayRoute`): `tbp serve --replay <bundle>` reads
+`<bundle>/v<major>/{store,public}` (`npm run replay:bundle`, the layout the P13e archives will have) and checks both
+manifests. Everything below `/<major>/` goes through the chain above; stored HTML and JSON get their root-relative
+URLs moved below `/<major>/` (`servedText()`, the G12 rewrite: plain, `&quot;`- and JSON-escaped, `/typo3…`,
+`/_assets/`, `/_assets_install/`, `fileadmin`, `typo3temp`, 14's `/?__typo3_install`), so both majors share one
+origin. The frame is the recorded `/typo3/main`; `redirect`/`redirectParams` set the router's module and endpoint
+(identifier or alias), and a module URL opened as a document redirects there, as core does. A root-relative URL a
+recorded page builds itself (13's page preview → `/styleguide-demo-192/`) is answered for the major in its referrer.
+Misses: a write is 501 "Not saved in this demo" (JSON for AJAX, a module page for a form), a read 404 "Not in this
+demo"; core notifications for them come with the export runtime (P13d). Proof: `check.ts <major> --serve <bundle>`
+runs the walk through the real server below `/<major>/` (no route interception; every 404/501 is a miss, every request
+to another origin a leak): 13: 223/223, 14: 273/273. Open for part 2: prototype modules in the recorded menu and
+import map, badge "Recorded TYPO3 backend · sample data", site name.
+
 ### 13.7 Tests
 
 - **Replay contract** (`snapshot.yml`, weekly + pin change, both majors): the spike harness made permanent. Each step

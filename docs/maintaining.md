@@ -44,15 +44,19 @@ Screenshots, both normalized bodies on a difference and a browser trace of a fai
 
 ## Core module replay (phase 13, in progress)
 
-Recordings of every core module for a static demo backend (PLAN.md 13). Not wired into `serve` or `export` yet.
+Recordings of every core module for a static demo backend (PLAN.md 13). `serve --replay` answers from them; `export` doesn't yet.
 
 ```sh
 node snapshot/replay/boot.ts 14 --docker   # demo instance (32 sysexts, styleguide trees), left running on :18314
 node snapshot/replay/run.ts 14 --docker    # walk it, write .cache/replay/rec-v14/ (store, walk.json, shots, report.json)
 npm run sync:replay -- 14                  # public assets of every recorded sysext → .cache/replay-public/v14/ (G7 notices, SOURCE.md)
 node snapshot/replay/check.ts 14           # replay every step from the store and those assets alone (4 contexts, --shards), compare with the recording
+npm run replay:bundle -- 14                # store + assets side by side → .cache/replay-bundle/v14/ (what serve --replay reads)
+node snapshot/replay/check.ts 14 --serve .cache/replay-bundle   # the same steps through tbp serve --replay, below /14/
 node snapshot/replay/boot.ts 14 stop --docker
 ```
+
+To look at it: `tbp serve --replay ~/Sites/typo3-backend-playground/.cache/replay-bundle` in a project, then `/14/typo3/`.
 
 - `boot.ts` writes URL, admin password and the walk's page uids to `.cache/replay/state-v<major>.json` (0600) and saves the admin's settings before the first login.
 - `run.ts` opens every navigable module, the page modules × the demo pages, in-module links breadth-first to depth 2 over an allow-list of read routes (`snapshot/replay/walk.ts`; view toggles such as `searchBox` or `clipBoard` count as actions), and 4 page tree clicks with the page and list module. Before every step it restores the admin's settings (module state such as sorting or the search box lives there) and checksums the database; a step that wrote fails the run, and the report names the changed rows and columns.
@@ -60,6 +64,7 @@ node snapshot/replay/boot.ts 14 stop --docker
 - The store is written normalized (`snapshot/replay/normalize.ts`): no origin, instance path `/var/www/html`, tokens `playground`, HMACs and `uniqid()` values as per-value counters, keys computed again. A secret scan (admin password, encryption key, Install Tool hash, session cookies, home paths, password hashes) then deletes the store and fails the run on a hit. `store/manifest.json` holds tag, core commit, profile and a content hash that `check.ts` verifies.
 - Every module step starts cold (browser storage cleared, backend reloaded, login kept), so it records and replays the same requests whatever ran before it. Both majors can record at the same time; one recording stays serial (the checksum and the admin's settings are per step). The instance runs under `/var/www/html` inside the container.
 - `npm run sync:replay` copies `Resources/Public/` of every sysext the demo instance installs (plus the contract fixture) from the TYPO3 checkout at the pin to `.cache/replay-public/v<major>/_assets/<md5('/vendor/<package>/')>/`, the directories core publishes them under, so the recorded documents' URLs resolve without the instance. Gate G7 runs over all of them first: GPL-2.0-or-later is allowed there (a replay export is a GPL work like TYPO3), CKEditor 5's `SEE LICENSE IN LICENSE.md` counts as GPL-2.0-or-later only while npm still states exactly that (`licenseOverrides`). `check.ts` refuses assets of another tag than the store.
+- `serve --replay <bundle>` answers everything below `/<major>/` in this order: the project's own modules and AJAX routes, the recording (its root-relative URLs moved below `/<major>/`), the playground's icons, then "Not saved in this demo" (501) for a write and "not in this demo" (404, a module page for documents) for anything else. `/<major>/typo3/main?redirect=…` opens the recorded frame at that module; a module URL opened in the address bar goes there too. A root-relative URL a recorded page builds itself (the page preview's frontend link) is answered for the major in its referrer.
 - `report.json` lists steps that didn't open (core redirects some modules, such as the form editor without a form), answers with status >= 400 (stored as the backend sent them) and drifted keys (a GET answered differently during the walk, CSP nonces aside).
 - `check.ts` answers every request from the store (`src/replay/key.ts`, the same keys the export will use) and `/_assets/` from the instance's files, without a server: a stored redirect becomes a page that navigates on (Chromium would send the followed request to the network), and any request that still reaches the network fails the check. A step passes when it opens, adds no error, failed request or miss, and its module iframe is within 1 % of the recording. A request the page cancels itself while the store had its answer is timing, not a failure.
 
