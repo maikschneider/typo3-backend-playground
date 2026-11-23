@@ -10,7 +10,9 @@ import { coreAjaxData, frameModel, renderFrame, startModule, systemInformationMe
 import { initialState, mockFile } from '../server/mocks.ts';
 import { pageContext, renderModulePage, renderPlaceholderPage, scriptJson } from '../server/module-page.ts';
 import { browserModules } from './browser-modules.ts';
+import { embedPage, embedScript } from './embed.ts';
 import { normalizeBase, rebase } from './rebase.ts';
+import { exportReplay, replayStubScript, stubPage } from './replay.ts';
 import { runtimeScript } from './runtime.ts';
 import { readScenario, scenarioNames } from './scenario.ts';
 
@@ -24,6 +26,8 @@ export interface ExportOptions {
   /** URL path the site is served from, `/` or `/sub/path/` */
   base: string;
   majors: Major[];
+  /** `--replay <bundle>`: the recorded backend (`npm run replay:bundle` layout) instead of placeholder modules */
+  replay?: string;
 }
 
 export interface ExportResult {
@@ -56,6 +60,7 @@ export interface CoreData {
 }
 
 const defaultBadge = 'Prototype · sample data';
+const replayBadge = 'Recorded TYPO3 backend · sample data';
 
 /** Refuses to empty a folder that isn't an earlier export, or that holds the project. */
 function prepareOut(out: string, project: Project): void {
@@ -80,7 +85,7 @@ export async function exportSite(project: Project, options: ExportOptions): Prom
   prepareOut(out, project);
   let files = 0;
   const warnings: string[] = [];
-  const write = (path: string, content: string) => {
+  const write = (path: string, content: string | Buffer) => {
     const file = join(out, path);
     mkdirSync(dirname(file), { recursive: true });
     writeFileSync(file, content);
@@ -90,15 +95,15 @@ export async function exportSite(project: Project, options: ExportOptions): Prom
     cpSync(from, join(out, to), { recursive: true });
     files += countFiles(from);
   };
-  const tag = (major: Major, module?: string) =>
+  const tag = (major: Major, module?: string, replay?: 'frame' | 'document') =>
     `<script src="${base}_playground/runtime.js" data-base="${escapeHtml(base)}" data-major="${major}"${
       module ? ` data-module="${escapeHtml(module)}"` : ''
-    }></script>`;
+    }${replay ? ` data-replay="${replay}"` : ''}></script>`;
   const labelDomains = new Map<Major, string[]>();
   const page = (major: Major, html: string, module?: string) =>
     withLabelFiles(rebase(html, base), labelDomains.get(major) ?? []).replace(
       /<head\b[^>]*>/i,
-      (head) => `${head}\n${tag(major, module)}`,
+      (head) => `${head}\n${tag(major, module, options.replay && module ? 'document' : undefined)}`,
     );
 
   const extensions = await project.extensions();
@@ -122,6 +127,7 @@ export async function exportSite(project: Project, options: ExportOptions): Prom
     if (!config.typo3.includes(major)) throw new ProjectError(`TYPO3 ${major} is not in playground.json "typo3"`);
     const context = await pageContext(project, major);
     const model = await frameModel(context);
+    const frameSettings = JSON.parse(catalogFile(major, 'frame/settings.json')) as { ajaxUrls: Record<string, string> };
     const dist = typo3Dir(major);
     copy(join(dist, 'public'), `_t3/${major}/public`);
     if (existsSync(join(dist, 'labels'))) copy(join(dist, 'labels'), `_t3/${major}/labels`);
@@ -143,24 +149,42 @@ export async function exportSite(project: Project, options: ExportOptions): Prom
       );
     }
 
-    const start = startModule(model, project, null);
-    const frame = await renderFrame(context, model, start, `/${major}/typo3${start.path}`, { dev: false });
-    write(`${major}/typo3/index.html`, page(major, frame));
-    write(`${major}/typo3/main/index.html`, page(major, frame));
-    write(`${major}/typo3/state-tracker/index.html`, '');
-    // Core's Persistent storage can load the user settings with a synchronous XMLHttpRequest, which the fetch shim
-    // can't answer; a file answers it with no settings, like `tbp serve` does.
-    const frameSettings = JSON.parse(catalogFile(major, 'frame/settings.json')) as { ajaxUrls: Record<string, string> };
-    const userSettings = frameSettings.ajaxUrls.usersettings_process?.split('?')[0];
-    for (const path of [userSettings, `/${major}/typo3/ajax/_core/usersettings_process`]) {
-      if (path) write(path.slice(1), '{}');
-    }
-    for (const module of model.modules) {
-      const rendered = module.prototype
-        ? await renderModulePage(context, module.prototype, { dev: false })
-        : await renderPlaceholderPage(context, module, { dev: false });
-      warnings.push(...rendered.warnings.map((warning) => `TYPO3 ${major}: ${warning}`));
-      write(`${major}/typo3${module.path}/index.html`, page(major, rendered.html, module.identifier));
+    if (options.replay) {
+      // The recorded backend: frame, core modules and their AJAX from the recording, the prototype's pages rendered
+      const replayed = await exportReplay(major, {
+        project,
+        context,
+        bundle: options.replay,
+        base,
+        write,
+        copy,
+        runtimeTag: (kind) => tag(major, undefined, kind),
+      });
+      for (const module of replayed.prototypes) {
+        if (!module.prototype) continue;
+        const rendered = await renderModulePage(context, module.prototype, { dev: false });
+        warnings.push(...rendered.warnings.map((warning) => `TYPO3 ${major}: ${warning}`));
+        write(`${major}/typo3${module.path}/index.html`, page(major, rendered.html, module.identifier));
+      }
+    } else {
+      const start = startModule(model, project, null);
+      const frame = await renderFrame(context, model, start, `/${major}/typo3${start.path}`, { dev: false });
+      write(`${major}/typo3/index.html`, page(major, frame));
+      write(`${major}/typo3/main/index.html`, page(major, frame));
+      write(`${major}/typo3/state-tracker/index.html`, '');
+      // Core's Persistent storage can load the user settings with a synchronous XMLHttpRequest, which the fetch shim
+      // can't answer; a file answers it with no settings, like `tbp serve` does.
+      const userSettings = frameSettings.ajaxUrls.usersettings_process?.split('?')[0];
+      for (const path of [userSettings, `/${major}/typo3/ajax/_core/usersettings_process`]) {
+        if (path) write(path.slice(1), '{}');
+      }
+      for (const module of model.modules) {
+        const rendered = module.prototype
+          ? await renderModulePage(context, module.prototype, { dev: false })
+          : await renderPlaceholderPage(context, module, { dev: false });
+        warnings.push(...rendered.warnings.map((warning) => `TYPO3 ${major}: ${warning}`));
+        write(`${major}/typo3${module.path}/index.html`, page(major, rendered.html, module.identifier));
+      }
     }
 
     const data = coreAjaxData(project, major);
@@ -197,14 +221,23 @@ export async function exportSite(project: Project, options: ExportOptions): Prom
   const site: SiteConfig = {
     name: config.name,
     majors: options.majors,
-    badge: config.badge ?? defaultBadge,
+    badge: config.badge ?? (options.replay ? replayBadge : defaultBadge),
     scenarios,
   };
   write('_playground/site.json', `${JSON.stringify(site, null, 2)}\n`);
   write('_playground/runtime.js', runtimeScript);
-  for (const [path, code] of browserModules(['client/mock-layer.js', 'client/presenter.js'])) {
+  const clients = ['client/mock-layer.js', 'client/presenter.js'];
+  if (options.replay) {
+    write('_playground/replay-stub.js', replayStubScript());
+    // Every address the recording lacks (or a host without the stub's folder) lands on the dispatcher too
+    write('404.html', stubPage(base));
+    clients.push('client/replay-layer.js');
+  }
+  for (const [path, code] of browserModules(clients)) {
     write(`_playground/lib/${path}`, code);
   }
+  write('_playground/embed.js', embedScript);
+  write('embed.html', embedPage(site, base));
   write('index.html', landingPage(site, base));
   return { files, warnings };
 }
@@ -259,6 +292,7 @@ function landingPage(site: SiteConfig, base: string): string {
 <h1>${escapeHtml(site.name)}</h1>
 ${badge}
 ${versions}
+<p>To put it on a page of this origin: <a href="${escapeHtml(base)}embed.html">embed.html</a> (TYPO3 13 needs the same origin).</p>
 <p><small>A click dummy built with typo3-backend-playground: the real TYPO3 backend CSS and JavaScript with sample data, no PHP behind it. TYPO3 is GPL-2.0-or-later, see the license and notices next to the core assets (<code>_t3/&lt;version&gt;/</code>).</small></p>
 </body>
 </html>

@@ -6,7 +6,8 @@ import { mimeTypes, type PlaygroundServer, requestPath } from '../server/server.
 
 /**
  * A plain static file server for exported sites (`tbp export --serve`, `tbp shot --scenario`): files below `base`,
- * `index.html` for a directory URL, a redirect to the trailing slash like GitHub Pages, nothing else.
+ * `index.html` for a directory URL, a redirect to the trailing slash and `404.html` for a missing file like GitHub
+ * Pages, nothing else.
  */
 export async function serveStatic(
   dir: string,
@@ -34,6 +35,13 @@ export async function serveStatic(
     }
     const target = inside && statSync(file).isDirectory() ? join(file, 'index.html') : file;
     if (!inside || target === null || !existsSync(target) || !statSync(target).isFile()) {
+      // GitHub Pages answers a missing file with the site's `404.html` (`export --replay` dispatches from there)
+      const fallback = join(root, '404.html');
+      if (path.startsWith(base) && existsSync(fallback)) {
+        response.writeHead(404, { 'content-type': 'text/html; charset=utf-8' });
+        createReadStream(fallback).pipe(response);
+        return;
+      }
       response.writeHead(404, { 'content-type': 'text/plain; charset=utf-8' });
       response.end(`Not found: ${path}`);
       return;

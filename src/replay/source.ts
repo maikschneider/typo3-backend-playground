@@ -38,20 +38,27 @@ const rewritten = /html|json/;
 
 /**
  * Root-relative backend URLs → below `prefix` (`/14/`), plain, HTML-escaped (`&quot;`) and JSON-escaped (`\/`), as
- * the G12 spike proved for the whole walk: `/typo3…`, `/_assets/`, `/_assets_install/`, `/fileadmin/`, `/typo3temp/`
- * and 14's Install Tool at `/?__typo3_install`. Only after a delimiter, so a path inside another path stays.
+ * the G12 spike proved for the whole walk: `/typo3…`, `/_assets/`, `/fileadmin/`, `/typo3temp/`, 14's Install Tool at
+ * `/?__typo3_install`, and the recorded frontend pages (`frontend`: first path segments, 13's page preview opens
+ * `/styleguide-demo-192/`). Only after a delimiter, so a path inside another path stays.
+ *
+ * `/_assets_install/<hash>/` becomes `/_assets/<hash>/`: the Install Tool publishes the same packages under the same
+ * hash a second time (byte-identical), and only the synced `_assets` hold the files nobody loaded while recording.
  */
-export function servedText(text: string, prefix: string): string {
+export function servedText(text: string, prefix: string, frontend: readonly string[] = []): string {
   const escaped = prefix.replaceAll('/', '\\/');
+  const roots = frontend.map((root) => root.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|');
+  const plain = new RegExp(
+    String.raw`(?<=^|["'(=\s,;]|\\u0022|&quot;)\/(_assets_install\/|(?=typo3(?:[/?"'\s#&]|$)|(?:_assets|fileadmin|typo3temp)\/|\?__typo3_install${roots ? `|(?:${roots})(?:[/?"'s#&]|$)` : ''}))`,
+    'g',
+  );
+  const json = new RegExp(
+    String.raw`(?<="|&quot;|\\u0022)\\\/(_assets_install\\\/|(?=typo3(?:\\\/|["?])|(?:_assets|fileadmin|typo3temp)\\\/|\?__typo3_install${roots ? String.raw`|(?:${roots})(?:\\\/|["?])` : ''}))`,
+    'g',
+  );
   return text
-    .replace(
-      /(?<=^|["'(=\s,;]|\\u0022|&quot;)\/(?=typo3(?:[/?"'\s#&]|$)|(?:_assets(?:_install)?|fileadmin|typo3temp)\/|\?__typo3_install)/g,
-      prefix,
-    )
-    .replace(
-      /(?<="|&quot;|\\u0022)\\\/(?=typo3(?:\\\/|["?])|(?:_assets(?:_install)?|fileadmin|typo3temp)\\\/|\?__typo3_install)/g,
-      escaped,
-    );
+    .replace(plain, (_match, install?: string) => (install ? `${prefix}_assets/` : prefix))
+    .replace(json, (_match, install?: string) => (install ? `${escaped}_assets\\/` : escaped));
 }
 
 interface ModuleLink {
@@ -77,6 +84,8 @@ export class ReplaySource {
   private readonly storeDir: string;
   private readonly publicDir: string;
   private readonly entries: Map<string, StoreEntry>;
+  /** First path segments of the recorded frontend pages (`styleguide-demo-192`) */
+  readonly frontend: string[];
 
   /** Whether `dir` has a store for `major` (`v<major>/store/manifest.json`). */
   static exists(dir: string, major: Major): boolean {
@@ -97,6 +106,14 @@ export class ReplaySource {
     this.assets = readAssetsManifest(this.publicDir, major, this.manifest.tag);
     const index = JSON.parse(readFileSync(join(this.storeDir, 'index.json'), 'utf8')) as StoreEntry[];
     this.entries = new Map(index.map((entry) => [entry.key, entry]));
+    // Recorded frontend pages (outside `/typo3`, not the Install Tool): their URLs move below the prefix too
+    this.frontend = [
+      ...new Set(
+        index
+          .filter((entry) => entry.type.includes('html') && /^GET \/(?!typo3\b|\?|_assets)[^/?\s]+/.test(entry.key))
+          .map((entry) => /^GET \/([^/?\s]+)/.exec(entry.key)?.[1] ?? ''),
+      ),
+    ].filter((root) => root !== '');
   }
 
   /** The stored entry for a request below the prefix (`pathname` without it), or null. */
@@ -119,9 +136,11 @@ export class ReplaySource {
 
   served(entry: StoreEntry, prefix: string): ReplayAnswer {
     const raw = entry.file ? readFileSync(join(this.storeDir, 'bodies', entry.file)) : Buffer.alloc(0);
-    const body = rewritten.test(entry.type) ? Buffer.from(servedText(raw.toString('utf8'), prefix), 'utf8') : raw;
+    const body = rewritten.test(entry.type)
+      ? Buffer.from(servedText(raw.toString('utf8'), prefix, this.frontend), 'utf8')
+      : raw;
     const answer: ReplayAnswer = { status: entry.status, type: entry.type, body };
-    if (entry.location) answer.location = servedText(entry.location, prefix);
+    if (entry.location) answer.location = servedText(entry.location, prefix, this.frontend);
     return answer;
   }
 

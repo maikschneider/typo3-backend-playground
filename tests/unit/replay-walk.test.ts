@@ -57,6 +57,9 @@ describe('replay walk: did it open?', () => {
     assert.ok(opens(v13, '/typo3/module/tools/maintenance', null));
     assert.ok(!opens(v13, '/typo3/module/tools/upgrade', null));
     assert.ok(!opens(v13, '/typo3/module/web/maintenance', null));
+    // a static host's folder for install.php, below the export's base
+    const exported = `${origin}/demo/13/typo3/install.php/?install%5Bcontroller%5D=maintenance&install%5Bcontext%5D=backend`;
+    assert.ok(opens(exported, '/typo3/module/tools/maintenance', null, '/demo/13'));
   });
 });
 

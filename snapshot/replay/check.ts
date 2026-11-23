@@ -5,6 +5,8 @@ import { parseArgs } from 'node:util';
 import type { Page } from 'playwright-core';
 import { launchChromium } from '../../src/cli/browser.ts';
 import { createProject } from '../../src/cli/new.ts';
+import { exportSite } from '../../src/export/export.ts';
+import { serveStatic } from '../../src/export/static-server.ts';
 import type { Major } from '../../src/paths.ts';
 import { Project } from '../../src/project/project.ts';
 import { requestKey } from '../../src/replay/key.ts';
@@ -25,6 +27,10 @@ import { type Step, Walker } from './walk.ts';
  * `--serve <bundle>` (`npm run replay:bundle`): the same steps through `tbp serve --replay <bundle>` instead, below
  * `/<major>/` as a visitor gets it: the server's URL rewriting, answer chain and frame are what is checked; any
  * 404/501 the server sends is a miss.
+ *
+ * `--export <bundle>`: the same steps through `tbp export --replay <bundle> --base /demo/` on a static file server
+ * (GitHub Pages' rules: `index.html` per folder, `404.html`): the dispatcher stubs and `runtime.js` answer, a miss is
+ * what they report as not recorded, or a 404/501 of the host.
  */
 const { values, positionals } = parseArgs({
   allowPositionals: true,
@@ -32,11 +38,14 @@ const { values, positionals } = parseArgs({
     dir: { type: 'string' },
     shards: { type: 'string', default: '4' },
     serve: { type: 'string' },
+    export: { type: 'string' },
   },
 });
 const major = Number(positionals[0]) as Major;
 if (major !== 13 && major !== 14)
-  throw new Error('usage: check.ts <13|14> [--dir .cache/replay/rec-v<major>] [--shards n] [--serve <bundle>]');
+  throw new Error(
+    'usage: check.ts <13|14> [--dir .cache/replay/rec-v<major>] [--shards n] [--serve <bundle> | --export <bundle>]',
+  );
 const dir = values.dir ?? join(repoRoot, '.cache', 'replay', `rec-v${major}`);
 const state = JSON.parse(readFileSync(join(repoRoot, '.cache', 'replay', `state-v${major}.json`), 'utf8')) as {
   url: string;
@@ -85,19 +94,28 @@ const shots = join(dir, 'replay-shots');
 rmSync(shots, { recursive: true, force: true });
 mkdirSync(shots, { recursive: true });
 const browser = await launchChromium();
-/** `--serve`: the playground server over a scratch project without modules, and the base the backend lives below */
-const served = values.serve ? await startReplayServer(values.serve) : null;
-const base = served ? `/${major}` : '';
+/** Scratch projects and exports of `--serve`/`--export`, removed at the end */
+const scratch: string[] = [];
+/** `--serve`/`--export`: the server over a scratch project with one module, and the base the backend lives below */
+const served = values.serve
+  ? await startReplayServer(values.serve)
+  : values.export
+    ? await startReplayExport(values.export)
+    : null;
+const base = values.serve ? `/${major}` : values.export ? `/demo/${major}` : '';
 try {
   await Promise.all(shards(opened, shardCount).map(([first, steps], shard) => replay(shard, first, steps)));
 } finally {
   await browser.close();
   await served?.close();
+  for (const dir of scratch) rmSync(dir, { recursive: true, force: true });
 }
 
-async function startReplayServer(bundle: string) {
-  // A project as `tbp new` creates it: the recording answers everything its one module doesn't
-  const project = join(mkdtempSync(join(tmpdir(), 'tbp-replay-check-')), 'project');
+/** A project as `tbp new` creates it, for the checked major only, named as the recorded site. */
+function scratchProject(): string {
+  const dir = mkdtempSync(join(tmpdir(), 'tbp-replay-check-'));
+  scratch.push(dir);
+  const project = join(dir, 'project');
   createProject({ target: project, recipe: 'module', extension: { vendor: 'tbp', extKey: 'replay_check' } });
   // Only the checked major: the bundle may hold just this one (`npm run replay:bundle -- 14`)
   const config = JSON.parse(readFileSync(join(project, 'playground.json'), 'utf8')) as Record<string, unknown>;
@@ -106,13 +124,25 @@ async function startReplayServer(bundle: string) {
     join(project, 'playground.json'),
     JSON.stringify({ ...config, name: recordedSitename, typo3: [major] }),
   );
-  return startServer(new Project(project), {
+  return project;
+}
+
+async function startReplayServer(bundle: string) {
+  // The recording answers everything the project's one module doesn't
+  return startServer(new Project(scratchProject()), {
     port: 0,
     host: '127.0.0.1',
     dev: false,
     replay: resolve(bundle),
     log: () => {},
   });
+}
+
+async function startReplayExport(bundle: string) {
+  const project = scratchProject();
+  const out = join(project, '..', 'site');
+  await exportSite(new Project(project), { out, base: '/demo/', majors: [major], replay: resolve(bundle) });
+  return serveStatic(out, '/demo/', { port: 0, host: '127.0.0.1' });
 }
 
 /** A line of the served replay as the recording wrote it: paths without the `/<major>` base. */
@@ -170,6 +200,23 @@ async function replay(shard: number, first: number, steps: Step[]): Promise<void
     context.on('request', (request) => {
       const url = new URL(request.url());
       if (url.protocol.startsWith('http') && url.origin !== serverOrigin) leaks.push(request.url());
+    });
+    // The export's badge sits over the module iframe on narrow menus: an overlay the shots don't compare
+    if (values.export) {
+      await context.addInitScript(() => {
+        const hide = () => {
+          const style = document.createElement('style');
+          style.textContent = 'tbp-presenter{display:none!important}';
+          (document.head ?? document.documentElement).append(style);
+        };
+        if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', hide);
+        else hide();
+      });
+    }
+    // The export answers in the browser: its dispatcher and runtime report what the recording lacks
+    context.on('console', (message) => {
+      const found = /^\[tbp replay\] not (?:recorded|saved): (.*)$/.exec(message.text());
+      if (found?.[1]) miss(found[1]);
     });
   } else {
     await context.route(
@@ -243,7 +290,7 @@ async function replay(shard: number, first: number, steps: Step[]): Promise<void
     // A request the page cancelled itself (next navigation) is timing, not a gap, when the replay had the answer: an
     // asset from disk, or a stored answer
     const answerable = (line: string) =>
-      / \/_assets\/\S+ net::ERR_ABORTED$/.test(line) ||
+      / \/_(?:assets|replay)\/\S+ net::ERR_ABORTED$/.test(line) ||
       (line.endsWith(' net::ERR_ABORTED') && entries.has(keyOfFailed(line)));
     const failed = replayed.failed.map((line) => untoken(unbase(line))).filter((line) => !answerable(line));
     why.push(...extra(replayed.errors.map(unbase), recorded.errors), ...extra(failed, recorded.failed.map(untoken)));

@@ -40,10 +40,11 @@ Commands:
       --color-scheme takes one screenshot per scheme (auto, light, dark) and adds it to the file name.
   shot --scenario <name> [--typo3 13,14] [--color-scheme light,dark] [--viewport 1400x900] [--out shots]
       One screenshot per step of playground/scenarios/<name>.json (slides), taken from an export.
-  export [--typo3 13,14] [--base /] [--out site] [--serve] [--port 8080] [--host 127.0.0.1]
+  export [--typo3 13,14] [--base /] [--out site] [--replay <bundle>] [--serve] [--port 8080] [--host 127.0.0.1]
       Writes a static click dummy: the backend frame, every module page, core assets and the mocks,
       answered in the browser. Runs from any static web server; --base is the URL path it is served
-      from (e.g. /my-repo/ on GitHub Pages). --serve serves it afterwards.
+      from (e.g. /my-repo/ on GitHub Pages). --serve serves it afterwards. --replay <bundle> exports
+      a recorded TYPO3 backend (core modules, page tree) with the project's modules in it.
   smoke [--typo3 13,14]
       Checks the bundled core assets: imports every core module, runs modal, notification, icon and
       wizard, and expects a clean console. Needs no project.
@@ -222,12 +223,18 @@ Only keys and identifiers were renamed: rewrite the recipe's labels (module titl
         serve: { type: 'boolean', default: false },
         port: { type: 'string', default: '8080' },
         host: { type: 'string', default: '127.0.0.1' },
+        replay: { type: 'string' },
       },
     });
     const project = Project.find(process.cwd());
     const majorList = values.typo3 ? parseMajors(values.typo3) : project.config().typo3;
     const base = normalizeBase(values.base);
-    const result = await exportSite(project, { out: resolve(values.out), base, majors: majorList });
+    const result = await exportSite(project, {
+      out: resolve(values.out),
+      base,
+      majors: majorList,
+      replay: values.replay ? resolve(values.replay) : undefined,
+    });
     for (const warning of result.warnings) console.log(`warning: ${warning}`);
     console.log(`Exported ${result.files} files to ${values.out} (base ${base})`);
     if (!values.serve) return 0;

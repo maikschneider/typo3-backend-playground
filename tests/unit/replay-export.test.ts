@@ -1,0 +1,197 @@
+import assert from 'node:assert/strict';
+import { existsSync, mkdtempSync, readFileSync, rmSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { after, before, describe, it } from 'node:test';
+import { runInNewContext } from 'node:vm';
+import { createProject } from '../../src/cli/new.ts';
+import { exportSite } from '../../src/export/export.ts';
+import { replayStubScript } from '../../src/export/replay.ts';
+import { Project } from '../../src/project/project.ts';
+import { requestKey } from '../../src/replay/key.ts';
+import { get, writeReplayBundle } from './replay-bundle.ts';
+
+describe('replay: export --replay', () => {
+  const dirs: string[] = [];
+  let site = '';
+  let name = '';
+  let own: { identifier: string; path: string } | undefined;
+
+  before(async () => {
+    const bundle = mkdtempSync(join(tmpdir(), 'tbp-export-bundle-'));
+    const scratch = mkdtempSync(join(tmpdir(), 'tbp-export-project-'));
+    dirs.push(bundle, scratch);
+    writeReplayBundle(
+      bundle,
+      [
+        {
+          key: get('/typo3/language/domain/en/abc/core.common'),
+          url: '/typo3/language/domain/en/abc/core.common',
+          status: 200,
+          type: 'text/javascript',
+          file: 'labels.js',
+          step: 'a',
+        },
+        {
+          key: get('/?__typo3_install&install[action]=labels&install[domain]=core.core&install[bust]=1'),
+          url: '/?__typo3_install&install[action]=labels&install[domain]=core.core&install[bust]=1',
+          status: 200,
+          type: 'text/javascript',
+          file: 'install-labels.js',
+          step: 'a',
+        },
+        {
+          key: get('/?__typo3_install&install[controller]=maintenance&install[context]=backend'),
+          url: '/?__typo3_install&install[controller]=maintenance&install[context]=backend',
+          status: 200,
+          type: 'text/html',
+          file: 'install.html',
+          step: 'a',
+        },
+        {
+          key: get('/_assets_install/x/app.css'),
+          url: '/_assets_install/x/app.css',
+          status: 200,
+          type: 'text/css',
+          file: 'app.css',
+          step: 'a',
+        },
+      ],
+      {
+        'labels.js': 'export default {"a":"b"};',
+        'install-labels.js': 'export default {"c":"d"};',
+        'app.css': 'body{}',
+        'install.html':
+          '<html><head><script type="importmap">{"imports":{"@typo3/install/":"/_assets_install/i/JavaScript/","~labels/core.core":"/?__typo3_install&install[action]=labels&install[domain]=core.core&install[bust]=1","~labels/core.misc":"/?__typo3_install&install[action]=labels&install[domain]=core.misc"}}</script></head></html>',
+      },
+    );
+    const project = join(scratch, 'project');
+    createProject({ target: project, recipe: 'module', extension: { vendor: 'tbp', extKey: 'export_test' } });
+    [own] = await new Project(project).modules();
+    name = new Project(project).config().name;
+    site = join(scratch, 'site');
+    await exportSite(new Project(project), { out: site, base: '/demo/', majors: [14], replay: bundle });
+  });
+
+  after(() => {
+    for (const dir of dirs) rmSync(dir, { recursive: true, force: true });
+  });
+
+  const read = (path: string) => readFileSync(join(site, path), 'utf8');
+  const index = () =>
+    JSON.parse(read('14/_replay/index.json')) as Record<string, [string | null, number, string, string?]>;
+
+  it('writes the recorded frame with the prototype, the runtime and the replay badge', () => {
+    const frame = read('14/typo3/main/index.html');
+    assert.equal(frame, read('14/typo3/index.html'));
+    assert.match(
+      frame,
+      /<script src="\/demo\/_playground\/runtime\.js" data-base="\/demo\/" data-major="14" data-replay="frame">/,
+    );
+    assert.match(frame, /href="\/demo\/14\/typo3\/module\/web\/layout\?token=playground"/);
+    assert.match(frame, new RegExp(`href="/demo/14/typo3${own?.path}/\\?token=playground"`));
+    assert.doesNotMatch(frame, /TYPO3 playground snapshot/);
+    const settings = JSON.parse(read('_playground/site.json')) as { badge: string };
+    assert.equal(settings.badge, 'Recorded TYPO3 backend · sample data');
+    // the prototype's page is rendered, the core module's comes from the recording
+    assert.ok(existsSync(join(site, `14/typo3${own?.path}/index.html`)));
+    assert.match(read(`14/typo3${own?.path}/index.html`), /data-module="[^"]+" data-replay="document"/);
+  });
+
+  it('stores every answer with its URLs below the base and a stub at every document path', () => {
+    const entries = index();
+    const [file, status, type] = entries[get('/typo3/module/web/layout?id=1')] ?? [];
+    assert.deepEqual([status, type], [200, 'text/html; charset=utf-8']);
+    assert.match(file ?? '', /^bodies\/[0-9a-f]{20}\.html$/);
+    assert.equal(
+      read(`14/_replay/${file}`),
+      '<img src="/demo/14/_assets/h/icon.svg"><a href="/demo/14/typo3/record/edit">',
+    );
+    const [tree] = entries[get('/typo3/ajax/page/tree/fetchData')] ?? [];
+    assert.deepEqual(JSON.parse(read(`14/_replay/${tree}`)), [{ identifier: '0', name }]);
+    assert.deepEqual(entries[get('/typo3/module/old')]?.slice(1), [
+      303,
+      'text/html',
+      '/demo/14/typo3/module/web/layout?id=1',
+    ]);
+    assert.match(read('14/typo3/module/web/layout/index.html'), /src="\/demo\/_playground\/replay-stub\.js"/);
+    assert.equal(read('404.html'), read('14/typo3/module/web/layout/index.html'));
+    assert.equal(read('14/_assets/h/icon.svg'), '<svg/>');
+    assert.ok(!existsSync(join(site, '14/_assets_install')), 'Install Tool files come from _assets');
+    const modules = JSON.parse(read('14/_replay/modules.json')) as Record<string, string>;
+    assert.equal(modules['/typo3/module/web/layout'], 'web_layout');
+    assert.equal(modules[`/typo3${own?.path}`.replace(/\/$/, '')], own?.identifier);
+  });
+
+  it('gives each label domain a file and an import map entry', () => {
+    assert.equal(read('14/_replay/labels/backend/core.common.js'), 'export default {"a":"b"};');
+    const frame = read('14/typo3/main/index.html');
+    const map = JSON.parse(/<script type="importmap"[^>]*>(.*?)<\/script>/s.exec(frame)?.[1] ?? '{}') as {
+      imports: Record<string, string>;
+    };
+    assert.equal(map.imports['@typo3/core/'], '/demo/14/_assets/h/JavaScript/');
+    assert.ok(
+      Object.values(map.imports).some((url) => url.startsWith('/demo/_ext/')),
+      JSON.stringify(map.imports),
+    );
+  });
+
+  it('ships a dispatcher that computes the recorder’s keys', () => {
+    const written: string[] = [];
+    let replaced = '';
+    const index: Record<string, [string, number, string]> = {
+      [requestKey('GET', '/typo3/module/web/layout', '?id=1', '', '')]: ['bodies/x.html', 200, 'text/html'],
+    };
+    const run = (pathname: string, search: string, top = true) =>
+      new Promise<void>((done) => {
+        const window: Record<string, unknown> = {};
+        window.top = top ? window : {};
+        window.parent = top ? window : { document: { querySelector: () => ({}) } };
+        runInNewContext(replayStubScript(), {
+          URLSearchParams,
+          console: { warn: (line: string) => written.push(line) },
+          window,
+          document: {
+            currentScript: { dataset: { base: '/demo/' } },
+            open: () => {},
+            write: (html: string) => written.push(html),
+            close: () => done(),
+          },
+          location: {
+            pathname,
+            search,
+            replace: (url: string) => {
+              replaced = url;
+              done();
+            },
+          },
+          fetch: async (url: string, init?: RequestInit) => {
+            fetched.push([url.replace(/^.*\/_replay\//, ''), init?.cache ?? 'default']);
+            return {
+              ok: true,
+              json: async () => (url.endsWith('modules.json') ? { '/typo3/module/web/layout': 'web_layout' } : index),
+              text: async () => `<html>${url}</html>`,
+            };
+          },
+        });
+      });
+    const fetched: [string, string][] = [];
+    return (async () => {
+      await run('/demo/14/typo3/module/web/layout/', '?token=abc&id=1');
+      assert.equal(replaced, '/demo/14/typo3/main/?redirect=web_layout&redirectParams=id%3D1');
+      await run('/demo/14/typo3/module/web/layout/', '?token=abc&id=1', false);
+      assert.deepEqual(written.at(-1), '<html>/demo/14/_replay/bodies/x.html</html>');
+      await run('/demo/14/typo3/module/web/layout/', '?id=2', false);
+      assert.match(written.at(-2) ?? '', /^\[tbp replay\] not recorded: GET \/typo3\/module\/web\/layout\?id=2$/);
+      assert.match(written.at(-1) ?? '', /Not in this demo/);
+      await run('/demo/14/', '');
+      assert.equal(replaced, '/demo/14/typo3/');
+      // after a new export: the index revalidates, the hash-named bodies may come from the cache
+      assert.deepEqual(Object.fromEntries(fetched), {
+        'modules.json': 'no-cache',
+        'index.json': 'no-cache',
+        'bodies/x.html': 'default',
+      });
+    })();
+  });
+});

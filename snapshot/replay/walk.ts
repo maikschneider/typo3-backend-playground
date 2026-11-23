@@ -407,7 +407,8 @@ export function opens(url: string, path: string, id: string | null, base = ''): 
   }
   // 14: `/?__typo3_install&install[controller]=…`, 13: `/typo3/install.php?install[controller]=…`; the module lives in
   // `system` on 14 and in `tools` on 13
-  if (parsed.searchParams.has('__typo3_install') || parsed.pathname.endsWith('/install.php')) {
+  // (a static host serves `install.php/` with a trailing slash)
+  if (parsed.searchParams.has('__typo3_install') || trim(parsed.pathname).endsWith('/install.php')) {
     const controller = parsed.searchParams.get('install[controller]');
     return (
       controller !== null && /^\/typo3\/module\/(?:system|tools)\/[a-z]+$/.test(path) && path.endsWith(`/${controller}`)
