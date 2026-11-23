@@ -9,6 +9,7 @@ import type { Major } from '../../src/paths.ts';
 import { Project } from '../../src/project/project.ts';
 import { requestKey } from '../../src/replay/key.ts';
 import { readAssetsManifest, readManifest } from '../../src/replay/manifest.ts';
+import { recordedSitename } from '../../src/server/frame.ts';
 import { startServer } from '../../src/server/server.ts';
 import { repoRoot } from '../instance.ts';
 import { replayPublicDir } from './assets.ts';
@@ -100,7 +101,11 @@ async function startReplayServer(bundle: string) {
   createProject({ target: project, recipe: 'module', extension: { vendor: 'tbp', extKey: 'replay_check' } });
   // Only the checked major: the bundle may hold just this one (`npm run replay:bundle -- 14`)
   const config = JSON.parse(readFileSync(join(project, 'playground.json'), 'utf8')) as Record<string, unknown>;
-  writeFileSync(join(project, 'playground.json'), JSON.stringify({ ...config, typo3: [major] }));
+  // The recorded site name: the server writes the project's name where TYPO3 shows it, the shots must stay comparable
+  writeFileSync(
+    join(project, 'playground.json'),
+    JSON.stringify({ ...config, name: recordedSitename, typo3: [major] }),
+  );
   return startServer(new Project(project), {
     port: 0,
     host: '127.0.0.1',

@@ -11,7 +11,15 @@ import { readXlf } from '../project/xlf.ts';
 import { type ReplayAnswer, ReplaySource } from '../replay/source.ts';
 import { iconRequest } from '../shell/icon-registry.ts';
 import { localUrl, parseEditRequest, type RecordValues, recordsOf, renderEditForm } from './edit-form.ts';
-import { coreAjaxResponse, frameModel, renderFrame, startModule, systemInformationMenu } from './frame.ts';
+import {
+  coreAjaxResponse,
+  frameModel,
+  renderFrame,
+  renderReplayFrame,
+  startModule,
+  systemInformationMenu,
+  withSitename,
+} from './frame.ts';
 import { type DemoState, decodeBody, mockBody } from './mock-response.ts';
 import { initialState, type MockRequest, runMock } from './mocks.ts';
 import { pageContext, renderModulePage, renderPlaceholderPage } from './module-page.ts';
@@ -351,7 +359,11 @@ export async function startServer(project: Project, options: ServerOptions): Pro
     const route = path.replace(/^\/typo3(?=\/|$)/, '');
     if (path.startsWith('/typo3/ajax/')) {
       const ajaxPath = route.slice('/ajax'.length);
-      if ((await project.ajaxRoutes()).some((candidate) => candidate.path === ajaxPath)) {
+      // The prototype's own routes, and the core routes its rendered pages call on the playground (`_core/<id>`)
+      if (
+        ajaxPath.startsWith(coreAjaxPrefix) ||
+        (await project.ajaxRoutes()).some((candidate) => candidate.path === ajaxPath)
+      ) {
         return ajaxRoute(major, ajaxPath, request, response);
       }
     }
@@ -367,9 +379,15 @@ export async function startServer(project: Project, options: ServerOptions): Pro
       return;
     }
     if (path === '/typo3' || path === '/typo3/' || path === '/typo3/main') {
-      const frame = source.frame(prefix, url.searchParams.get('redirect'), url.searchParams.get('redirectParams'));
+      const frame = source.frame(prefix);
       if (!frame) throw new HttpError(404, `The TYPO3 ${major} recording has no backend frame`);
-      return sendAnswer(response, frame);
+      const html = await renderReplayFrame(
+        await pageContext(project, major),
+        frame.body.toString('utf8'),
+        url.searchParams.get('redirect'),
+        url.searchParams.get('redirectParams'),
+      );
+      return send(response, 200, 'text/html; charset=utf-8', html);
     }
     const body = method === 'GET' || method === 'HEAD' ? '' : (await rawBody(request)).toString('utf8');
     const contentType = request.headers['content-type'] ?? '';
@@ -387,10 +405,14 @@ export async function startServer(project: Project, options: ServerOptions): Pro
         response.end();
         return;
       }
+      if (/html|json/.test(answer.type)) {
+        const text = withSitename(answer.body.toString('utf8'), answer.type, project.config().name);
+        return sendAnswer(response, { ...answer, body: Buffer.from(text, 'utf8') });
+      }
       return sendAnswer(response, answer);
     }
     if (route === '/ajax/icons') {
-      return coreAjaxRoute(major, 'icons', url, await readBody(request), response);
+      return coreAjaxRoute(major, 'icons', url, method === 'GET' ? null : await readBody(request), response);
     }
     const ajax = path.startsWith('/typo3/ajax/');
     const write = method !== 'GET' && method !== 'HEAD';

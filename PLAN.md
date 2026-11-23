@@ -1087,8 +1087,16 @@ recorded page builds itself (13's page preview → `/styleguide-demo-192/`) is a
 Misses: a write is 501 "Not saved in this demo" (JSON for AJAX, a module page for a form), a read 404 "Not in this
 demo"; core notifications for them come with the export runtime (P13d). Proof: `check.ts <major> --serve <bundle>`
 runs the walk through the real server below `/<major>/` (no route interception; every 404/501 is a miss, every request
-to another origin a leak): 13: 223/223, 14: 273/273. Open for part 2: prototype modules in the recorded menu and
-import map, badge "Recorded TYPO3 backend · sample data", site name.
+to another origin a leak): 13: 223/223, 14: 273/273.
+`[as-built]` P13c, part 2 (`renderReplayFrame()`): the recorded frame keeps every byte except three places. The menu
+is parsed from the recorded `<nav data-modulemenu>` into the same model as the catalog frame (`frameModel(context,
+nav)`, which keeps every recorded module, styleguide included), the prototype's `Modules.php` merges in (parent group,
+`position`), and `moduleMenu()` renders it again: against both recordings without a prototype it gives the same items,
+links, titles, icons, groups and order (13: 38, 14: 31). The prototype's import map (`/_ext/…`) joins the recorded
+one; `redirect` resolves prototype modules too. The recording's site name becomes the project's in every HTML/JSON
+answer (frame, page tree root, breadcrumbs); `check.ts --serve` keeps the recorded name so shots stay comparable.
+Core routes the prototype's own pages call on the playground (`/ajax/_core/<id>`) stay with the playground. The badge
+"Recorded TYPO3 backend · sample data" belongs to the export (11.2 badges exist only there): P13d.
 
 ### 13.7 Tests
 

@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { after, before, describe, it } from 'node:test';
@@ -41,7 +41,38 @@ describe('replay: serve --replay', () => {
   let server: PlaygroundServer;
   let projectDir = '';
   const dirs: string[] = [];
-  const frame = `<html><body><nav data-modules-information="{&quot;web_layout&quot;:{&quot;name&quot;:&quot;web_layout&quot;,&quot;aliases&quot;:[&quot;page&quot;],&quot;link&quot;:&quot;\\/typo3\\/module\\/web\\/layout&quot;},&quot;dashboard&quot;:{&quot;name&quot;:&quot;dashboard&quot;,&quot;aliases&quot;:[],&quot;link&quot;:&quot;\\/typo3\\/module\\/dashboard&quot;}}"></nav>
+  const information = {
+    dashboard: {
+      name: 'dashboard',
+      aliases: [],
+      parent: '',
+      link: '/typo3/module/dashboard',
+      navigationComponentId: '',
+    },
+    web: {
+      name: 'web',
+      aliases: [],
+      parent: '',
+      link: '',
+      navigationComponentId: '@typo3/backend/tree/page-tree-element',
+    },
+    web_layout: {
+      name: 'web_layout',
+      aliases: ['page'],
+      parent: 'web',
+      link: '/typo3/module/web/layout',
+      navigationComponentId: '@typo3/backend/tree/page-tree-element',
+    },
+  };
+  // Escaped as core's Fluid writes it: JSON with `\/`, then HTML-escaped
+  const attribute = JSON.stringify(information).replaceAll('/', '\\/').replaceAll('"', '&quot;');
+  const frame = `<html><head><title>TYPO3 playground snapshot</title>
+<script type="importmap">{"imports":{"@typo3/core/":"/_assets/h/JavaScript/"}}</script></head><body>
+<nav data-modulemenu aria-label="Modules" data-modules-information="${attribute}"><ul>
+<li><a class="modulemenu-action" data-modulemenu-identifier="dashboard" href="/typo3/module/dashboard?token=playground" title="Dashboard"><span data-identifier="module-dashboard"></span></a></li>
+<li class="modulemenu-group"><button class="modulemenu-action" data-modulemenu-identifier="web" title="Web"></button><ul>
+<li><a class="modulemenu-action" data-modulemenu-identifier="web_layout" href="/typo3/module/web/layout?token=playground" title="Page"></a></li>
+</ul></li></ul></nav>
 <typo3-backend-module-router
   module="dashboard"
   endpoint="/typo3/module/dashboard?token=playground"
@@ -71,6 +102,14 @@ describe('replay: serve --replay', () => {
         step: 'a',
       },
       {
+        key: get('/typo3/ajax/page/tree/fetchData'),
+        url: '/typo3/ajax/page/tree/fetchData',
+        status: 200,
+        type: 'application/json; charset=utf-8',
+        file: 'tree.json',
+        step: 'a',
+      },
+      {
         key: get('/typo3/module/old'),
         url: '/typo3/module/old',
         status: 303,
@@ -82,6 +121,7 @@ describe('replay: serve --replay', () => {
     ];
     writeFileSync(join(store, 'bodies', 'main.html'), frame);
     writeFileSync(join(store, 'bodies', 'layout.html'), '<img src="/_assets/h/icon.svg"><a href="/typo3/record/edit">');
+    writeFileSync(join(store, 'bodies', 'tree.json'), '[{"identifier":"0","name":"TYPO3 playground snapshot"}]');
     writeFileSync(join(store, 'index.json'), JSON.stringify(entries));
     const manifest = {
       schema: 1,
@@ -168,6 +208,39 @@ describe('replay: serve --replay', () => {
     assert.deepEqual([start.status, start.location], [303, '/14/typo3/']);
   });
 
+  it("puts the project's modules, JavaScript and site name into the recorded frame", async () => {
+    const [own] = await new Project(projectDir).modules();
+    assert.ok(own);
+    const page = await fetchText('/14/typo3/main');
+    // the recorded modules stay, below /14/, the prototype's joins its parent group
+    assert.match(
+      page.text,
+      /data-modulemenu-identifier="web_layout"[^>]*>|href="\/14\/typo3\/module\/web\/layout\?token=playground"/,
+    );
+    const web = page.text.slice(page.text.indexOf('id="modulemenu-group-web"'));
+    assert.match(
+      web,
+      new RegExp(`href="/14/typo3${own.path}\\?token=playground" data-moduleroute-identifier="${own.identifier}"`),
+    );
+    const map = JSON.parse(/<script type="importmap">(.*?)<\/script>/s.exec(page.text)?.[1] ?? '{}') as {
+      imports: Record<string, string>;
+    };
+    assert.equal(map.imports['@typo3/core/'], '/14/_assets/h/JavaScript/');
+    assert.ok(
+      Object.values(map.imports).some((url) => url.startsWith('/_ext/')),
+      JSON.stringify(map.imports),
+    );
+    assert.doesNotMatch(page.text, /TYPO3 playground snapshot/);
+    const tree = await fetchText('/14/typo3/ajax/page/tree/fetchData');
+    const name = (JSON.parse(readFileSync(join(projectDir, 'playground.json'), 'utf8')) as { name: string }).name;
+    assert.deepEqual(JSON.parse(tree.text), [{ identifier: '0', name }]);
+    const deep = await fetchText(`/14/typo3/main?redirect=${own.identifier}`);
+    assert.match(
+      deep.text,
+      new RegExp(`module="${own.identifier}"\\s+endpoint="/14/typo3${own.path}\\?token=playground"`),
+    );
+  });
+
   it('sends a module opened as a document to the frame', async () => {
     const page = await fetchText('/14/typo3/module/web/layout?token=playground&id=1', {
       headers: { 'sec-fetch-dest': 'document' },
@@ -194,6 +267,13 @@ describe('replay: serve --replay', () => {
     assert.deepEqual([write.status, JSON.parse(write.text)], [501, { error: 'Not saved in this demo' }]);
     const read = await fetchText('/14/typo3/ajax/record/tree/fetchData?id=9');
     assert.deepEqual([read.status, JSON.parse(read.text)], [404, { error: 'Not in this demo' }]);
+  });
+
+  it("answers the core routes the prototype's pages call on the playground (`_core/<id>`)", async () => {
+    const icon = encodeURIComponent(JSON.stringify(['apps-pagetree-root', 'small', '', 'default', 'inline']));
+    const answer = await fetchText(`/14/typo3/ajax/_core/icons?icon=${icon}`);
+    assert.equal(answer.status, 200);
+    assert.match(answer.text, /apps-pagetree-root/);
   });
 
   it("answers icons the recording lacks from the playground's icon registry", async () => {

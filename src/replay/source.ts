@@ -125,41 +125,15 @@ export class ReplaySource {
     return answer;
   }
 
-  /**
-   * `/typo3/main`, as core's `BackendController` renders it for `redirect` (module identifier or alias) and
-   * `redirectParams`: the recorded frame with the router pointing at that module. Unknown modules open the recorded
-   * start module.
-   */
-  frame(prefix: string, redirect: string | null, redirectParams: string | null): ReplayAnswer | null {
+  /** The recorded `/typo3/main` (URLs below `prefix`): `renderReplayFrame()` adds the project and the redirect. */
+  frame(prefix: string): ReplayAnswer | null {
     const entry = this.entries.get('GET /typo3/main');
-    if (!entry) return null;
-    const answer = this.served(entry, prefix);
-    const html = answer.body.toString('utf8');
-    const module = redirect ? this.module(html, redirect) : null;
-    if (!module) return answer;
-    const parameters = new URLSearchParams(redirectParams ?? '');
-    parameters.delete('token');
-    parameters.set('token', 'playground');
-    const endpoint = `${module.link.split('?')[0]}?${parameters}`;
-    const router = html.replace(/<typo3-backend-module-router\b[^>]*>/, (tag) =>
-      tag
-        .replace(/(\smodule=")[^"]*"/, `$1${module.name}"`)
-        .replace(/(\sendpoint=")[^"]*"/, `$1${endpoint.replaceAll('&', '&amp;')}"`),
-    );
-    return { ...answer, body: Buffer.from(router, 'utf8') };
-  }
-
-  /** The frame's module information for an identifier or alias (`data-modules-information`, links below the prefix). */
-  private module(html: string, identifier: string): ModuleLink | null {
-    const information = modulesInformation(html);
-    const found =
-      information[identifier] ?? Object.values(information).find((entry) => entry.aliases.includes(identifier));
-    return found && found.link !== '' ? found : null;
+    return entry ? this.served(entry, prefix) : null;
   }
 
   /** The identifier of the module whose link is `pathname` (below the prefix): deep links open it in the frame. */
   moduleAt(prefix: string, pathname: string): string | null {
-    const frame = this.frame(prefix, null, null);
+    const frame = this.frame(prefix);
     if (!frame) return null;
     const trim = (path: string) => (path.split('?')[0] ?? '').replace(/\/$/, '');
     const found = Object.values(modulesInformation(frame.body.toString('utf8'))).find(
