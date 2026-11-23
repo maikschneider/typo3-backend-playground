@@ -1,0 +1,128 @@
+name: Replay
+
+# Replay contract (PLAN.md 13.7), per major: records the demo backend (snapshot/replay/boot.ts + run.ts, --docker:
+# the instance at /var/www/html, the path the normalizer writes, as in a local recording; with host PHP the runner's
+# long path wraps differently in the recording than in the replay),
+# then replays the same walk three ways against that recording — from the store (check.ts), through
+# `tbp serve --replay` (--serve) and as a static `tbp export --replay` site (--export). A step must open what it
+# asked for, add no console error or failed request over the recording and stay within 1 % pixels. Then the link
+# closure report (links.ts, a report, not a gate) and budget R2 (budget.ts). The store archive
+# replay-v<major>.tar.gz is the artifact `tbp export --replay <archive>` reads; publishing it goes through the
+# release gate (D13-1).
+#
+# Runs weekly, by hand, from sync.yml after a pin change, and on PRs that touch the replay code (~45 min per major).
+
+on:
+  schedule:
+    - cron: "11 4 * * 1"
+  pull_request:
+    paths:
+      - "snapshot/replay/**"
+      - "src/replay/**"
+      - "src/export/replay.ts"
+      - "src/export/runtime.ts"
+      - "src/export/static-server.ts"
+      - "src/client/replay-layer.ts"
+      - "src/server/frame.ts"
+      - "src/export/export.ts"
+      - "src/cli/index.ts"
+      - "snapshot/instance.ts"
+      - "typo3-versions.json"
+      - "package-lock.json"
+      - ".github/workflows/replay.yml"
+  workflow_dispatch:
+  workflow_call:
+    inputs:
+      ref:
+        description: "Commit to record and check (the pin commit)"
+        type: string
+        required: true
+
+permissions:
+  contents: read
+
+# `bash` (not the default `bash -e`) adds pipefail: `budget.ts | tee` must fail when budget.ts does
+defaults:
+  run:
+    shell: bash
+
+concurrency:
+  # A manual run doesn't cancel the weekly one on main
+  group: replay-${{ inputs.ref || github.ref }}-${{ github.event_name }}
+  cancel-in-progress: true
+
+jobs:
+  contract:
+    name: Replay contract TYPO3 ${{ matrix.typo3 }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    strategy:
+      fail-fast: false
+      matrix:
+        typo3: [13, 14]
+    env:
+      MAJOR: ${{ matrix.typo3 }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ inputs.ref || '' }}
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm run chromium -- --with-deps
+      # The installed core: serve and export refuse a recording of another tag
+      - run: npm run sync "$MAJOR"
+      - name: Boot the recording instance
+        run: node snapshot/replay/boot.ts "$MAJOR" --docker
+      - name: Record
+        id: record
+        run: node snapshot/replay/run.ts "$MAJOR" --docker
+      - name: Sync the recorded sysexts' assets
+        id: assets
+        run: npm run sync:replay -- "$MAJOR"
+      - name: Replay from the store
+        id: store
+        run: node snapshot/replay/check.ts "$MAJOR" --shards 2
+      # Only a complete recording becomes a bundle: the store check may fail, the recording itself may not
+      - name: Bundle and archive
+        id: bundle
+        if: ${{ !cancelled() && steps.record.outcome == 'success' && steps.assets.outcome == 'success' }}
+        run: npm run replay:bundle -- "$MAJOR" --archive .cache/replay-archives
+      # Each check runs even when another failed: the summary shows all three
+      - name: Replay through tbp serve --replay
+        id: serve
+        if: ${{ !cancelled() && steps.bundle.outcome == 'success' }}
+        run: node snapshot/replay/check.ts "$MAJOR" --serve .cache/replay-bundle
+      # From the archive folder, as a user downloads the artifacts: openReplayBundle is part of the contract
+      - name: Replay as a static tbp export --replay
+        id: export
+        if: ${{ !cancelled() && steps.bundle.outcome == 'success' }}
+        run: node snapshot/replay/check.ts "$MAJOR" --export .cache/replay-archives
+      - name: Link closure report
+        if: ${{ !cancelled() && steps.bundle.outcome == 'success' }}
+        run: node snapshot/replay/links.ts "$MAJOR" | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: Budget R2
+        if: ${{ !cancelled() && steps.bundle.outcome == 'success' }}
+        run: node snapshot/replay/budget.ts "$MAJOR" --bundle .cache/replay-archives | tee -a "$GITHUB_STEP_SUMMARY"
+      # The archive `--replay` reads: only when serve and export replayed it clean
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: ${{ !cancelled() && steps.serve.outcome == 'success' && steps.export.outcome == 'success' }}
+        with:
+          name: replay-v${{ matrix.typo3 }}
+          path: .cache/replay-archives/replay-v${{ matrix.typo3 }}.tar.gz
+          compression-level: 0
+          retention-days: 30
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: replay-results-v${{ matrix.typo3 }}
+          path: |
+            .cache/replay/rec-v${{ matrix.typo3 }}/*.json
+            .cache/replay/rec-v${{ matrix.typo3 }}/shots
+            .cache/replay/rec-v${{ matrix.typo3 }}/replay-shots-*
+            .cache/replay/budget.json
+          retention-days: 14
+          if-no-files-found: ignore

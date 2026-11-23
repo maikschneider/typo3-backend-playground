@@ -1,5 +1,6 @@
-import { mkdirSync, writeFileSync } from 'node:fs';
+import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { typo3Dir } from '../../src/paths.ts';
 import { requestKey } from '../../src/replay/key.ts';
 import { contentHash } from '../../src/replay/manifest.ts';
 import type { StoreEntry } from '../../src/replay/source.ts';
@@ -46,7 +47,8 @@ export const information = {
 // Escaped as core's Fluid writes it: JSON with `\/`, then HTML-escaped
 const attribute = JSON.stringify(information).replaceAll('/', '\\/').replaceAll('"', '&quot;');
 export const frame = `<html><head><title>TYPO3 playground snapshot</title>
-<script type="importmap" nonce="abc">{"imports":{"@typo3/core/":"/_assets/h/JavaScript/"}}</script></head><body>
+<script type="importmap" nonce="abc">{"imports":{"@typo3/core/":"/_assets/h/JavaScript/"}}</script>
+<script nonce="abc">TYPO3.settings = {"ajaxUrls":{"usersettings_process":"\\/typo3\\/ajax\\/usersettings\\/process?token=playground"}};</script></head><body>
 <nav data-modulemenu aria-label="Modules" data-modules-information="${attribute}"><ul>
 <li><a class="modulemenu-action" data-modulemenu-identifier="dashboard" href="/typo3/module/dashboard?token=playground" title="Dashboard"><span data-identifier="module-dashboard"></span></a></li>
 <li><a class="modulemenu-action" data-modulemenu-identifier="styleguide" href="/typo3/module/styleguide?token=playground" title="Styleguide"></a></li>
@@ -58,10 +60,15 @@ module="dashboard"
 endpoint="/typo3/module/dashboard?token=playground"
 ></typo3-backend-module-router></body></html>`;
 
+/** The tag of the installed core (`dist/typo3/v14`, read when used): a recording of another tag is refused */
+export const installedTag = (): string =>
+  (JSON.parse(readFileSync(join(typo3Dir(14), 'manifest.json'), 'utf8')) as { tag: string }).tag;
+
 export function writeReplayBundle(
   bundle: string,
   extra: StoreEntry[] = [],
   bodies: Record<string, string | Buffer> = {},
+  tag = installedTag(),
 ): void {
   const store = join(bundle, 'v14', 'store');
   mkdirSync(join(store, 'bodies'), { recursive: true });
@@ -106,7 +113,7 @@ export function writeReplayBundle(
   const manifest = {
     schema: 1,
     major: 14,
-    tag: 'v14.3.12',
+    tag,
     commit: 'c',
     packages: [],
     steps: { total: 1, opened: 1 },
@@ -120,6 +127,6 @@ export function writeReplayBundle(
   writeFileSync(join(assets, '_assets', 'h', 'icon.svg'), '<svg/>');
   writeFileSync(
     join(assets, 'manifest.json'),
-    JSON.stringify({ schema: 1, major: 14, tag: 'v14.3.12', commit: 'c', packages: {}, bytes: 6 }),
+    JSON.stringify({ schema: 1, major: 14, tag, commit: 'c', packages: {}, bytes: 6 }),
   );
 }

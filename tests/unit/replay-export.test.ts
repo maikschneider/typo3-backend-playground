@@ -253,6 +253,10 @@ describe('replay: export --replay', () => {
   it('answers a missing file below the base with 404.html, as GitHub Pages does', async () => {
     const server = await serveStatic(site, '/demo/', { port: 0, host: '127.0.0.1' });
     try {
+      // core's synchronous user settings request, which runtime.js can't answer: a file with no settings
+      const settings = await fetch(`${server.url}/demo/14/typo3/ajax/usersettings/process?action=getAll`);
+      assert.equal(settings.status, 200);
+      assert.deepEqual(await settings.json(), {});
       const missing = await fetch(`${server.url}/demo/14/typo3/module/nowhere/`);
       assert.equal(missing.status, 404);
       assert.match(missing.headers.get('content-type') ?? '', /text\/html/);

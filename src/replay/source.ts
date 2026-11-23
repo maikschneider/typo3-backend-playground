@@ -1,6 +1,6 @@
 import { existsSync, readFileSync, realpathSync, statSync } from 'node:fs';
 import { join, resolve, sep } from 'node:path';
-import type { Major } from '../paths.ts';
+import { type Major, typo3Dir } from '../paths.ts';
 import { requestKey } from './key.ts';
 import { type AssetsManifest, type Manifest, readAssetsManifest, readManifest } from './manifest.ts';
 
@@ -61,6 +61,17 @@ export function servedText(text: string, prefix: string, frontend: readonly stri
     .replace(json, (_match, install?: string) => (install ? `${escaped}_assets\\/` : escaped));
 }
 
+/**
+ * A store's `index.json`. A body file is a plain name in `bodies/`: the manifest hash is written by whoever built the
+ * archive, so it proves integrity, not trust, and `../` would read any file of the machine.
+ */
+export function readStoreIndex(storeDir: string): StoreEntry[] {
+  const index = JSON.parse(readFileSync(join(storeDir, 'index.json'), 'utf8')) as StoreEntry[];
+  const bad = index.find((entry) => entry.file !== null && !/^[\w-]+(?:\.[\w-]+)*$/.test(entry.file));
+  if (bad) throw new Error(`${storeDir}: body file ${JSON.stringify(bad.file)} of ${bad.key} is not a plain name`);
+  return index;
+}
+
 interface ModuleLink {
   name: string;
   aliases: string[];
@@ -104,7 +115,18 @@ export class ReplaySource {
       throw new Error(`${this.storeDir} holds TYPO3 ${this.manifest.major}, not ${major}`);
     }
     this.assets = readAssetsManifest(this.publicDir, major, this.manifest.tag);
-    const index = JSON.parse(readFileSync(join(this.storeDir, 'index.json'), 'utf8')) as StoreEntry[];
+    // The prototype renders with the installed core (`dist/typo3/v<major>`): another patch level than the recording
+    // would mix two cores in one frame
+    const installed = join(typo3Dir(major), 'manifest.json');
+    if (existsSync(installed)) {
+      const { tag } = JSON.parse(readFileSync(installed, 'utf8')) as { tag: string };
+      if (tag !== this.manifest.tag) {
+        throw new Error(
+          `the replay of TYPO3 ${major} was recorded with ${this.manifest.tag}, the installed core is ${tag}: use a recording of ${tag} (replay.yml records one after each pin change, artifact replay-v${major})`,
+        );
+      }
+    }
+    const index = readStoreIndex(this.storeDir);
     this.entries = new Map(index.map((entry) => [entry.key, entry]));
     // Recorded frontend pages (outside `/typo3`, not the Install Tool): their URLs move below the prefix too
     this.frontend = [
@@ -166,7 +188,9 @@ export class ReplaySource {
     if (!pathname.startsWith('/_assets/')) return null;
     const file = resolve(this.publicDir, `.${sep}${pathname}`);
     if (!file.startsWith(resolve(this.publicDir) + sep) || !existsSync(file)) return null;
+    // A symlink inside the folder must not lead out of it
     const real = realpathSync(file);
+    if (!real.startsWith(realpathSync(this.publicDir) + sep)) return null;
     return statSync(real).isFile() ? real : null;
   }
 }

@@ -42,7 +42,7 @@ Screenshots, both normalized bodies on a difference and a browser trace of a fai
 
 `docs/port-trial.md` is the manual counterpart: a fresh agent with nothing but the companion skill ports the recipes.
 
-## Core module replay (phase 13, in progress)
+## Core module replay (phase 13)
 
 Recordings of every core module for a static demo backend (PLAN.md 13). `serve --replay` and `export --replay` answer from them.
 
@@ -51,13 +51,17 @@ node snapshot/replay/boot.ts 14 --docker   # demo instance (32 sysexts, stylegui
 node snapshot/replay/run.ts 14 --docker    # walk it, write .cache/replay/rec-v14/ (store, walk.json, shots, report.json)
 npm run sync:replay -- 14                  # public assets of every recorded sysext → .cache/replay-public/v14/ (G7 notices, SOURCE.md)
 node snapshot/replay/check.ts 14           # replay every step from the store and those assets alone (4 contexts, --shards), compare with the recording
-npm run replay:bundle -- 14                # store + assets side by side → .cache/replay-bundle/v14/ (what serve --replay reads)
+npm run replay:bundle -- 14 --archive .cache/replay-archives  # store + assets → .cache/replay-bundle/v14/, plus replay-v14.tar.gz
 node snapshot/replay/check.ts 14 --serve .cache/replay-bundle   # the same steps through tbp serve --replay, below /14/
 node snapshot/replay/check.ts 14 --export .cache/replay-bundle  # and through tbp export --replay on a static host, below /demo/14/
+node snapshot/replay/links.ts 14           # link closure: backend URLs in stored pages without a recorded answer, per module and route
+node snapshot/replay/budget.ts 14          # budget R2: gzip transfer of a cold frame, the largest screen and the whole export
 node snapshot/replay/boot.ts 14 stop --docker
 ```
 
-To look at it: `tbp serve --replay ~/Sites/typo3-backend-playground/.cache/replay-bundle` in a project, then `/14/typo3/`; static: `tbp export --replay <bundle> --base /demo/ --out site --serve`.
+To look at it: `tbp serve --replay ~/Sites/typo3-backend-playground/.cache/replay-bundle` in a project, then `/14/typo3/`; static: `tbp export --replay <bundle> --base /demo/ --out site --serve`. `--replay` also takes a `replay-v<major>.tar.gz` or a folder of them (the artifacts of `replay.yml`, downloaded side by side), and refuses a recording of another TYPO3 tag than the installed core. Archives come from elsewhere: links, entries outside `v<major>/store|public` and body names with a path are refused, never relaxed — they would let serve and export read any file of the machine.
+
+In CI, `.github/workflows/replay.yml` runs all of the above per major (`--docker`, ~45 min): weekly, by hand, from `sync.yml` after a pin change, and on PRs touching the replay code. Artifacts: `replay-v<major>` (the archive, 30 days) and `replay-results-v<major>` (reports, shots of the recording and of each replay mode — `check.ts` writes `replay-shots-<store|serve|export>/` and `check-<mode>.json` per mode). The archive artifact is uploaded only when serve and export replayed clean; the export check reads it from the archive folder, as a user would.
 
 - `boot.ts` writes URL, admin password and the walk's page uids to `.cache/replay/state-v<major>.json` (0600) and saves the admin's settings before the first login.
 - `run.ts` opens every navigable module, the page modules × the demo pages, in-module links breadth-first to depth 2 over an allow-list of read routes (`snapshot/replay/walk.ts`; view toggles such as `searchBox` or `clipBoard` count as actions), and 4 page tree clicks with the page and list module. Before every step it restores the admin's settings (module state such as sorting or the search box lives there) and checksums the database; a step that wrote fails the run, and the report names the changed rows and columns.

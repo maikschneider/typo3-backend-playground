@@ -5,7 +5,7 @@ import { escapeHtml } from '../html.ts';
 import type { Major } from '../paths.ts';
 import type { Project } from '../project/project.ts';
 import { keyScript } from '../replay/key.ts';
-import { ReplaySource, type StoreEntry } from '../replay/source.ts';
+import { ReplaySource, readStoreIndex, type StoreEntry } from '../replay/source.ts';
 import { type FrameModule, renderReplayFrame, replayFrameModel, withSitename } from '../server/frame.ts';
 import { type PageContext, scriptJson } from '../server/module-page.ts';
 import { rebase } from './rebase.ts';
@@ -80,7 +80,7 @@ export async function exportReplay(major: Major, options: ReplayExportContext): 
     if (existsSync(join(publicDir, file))) options.copy(join(publicDir, file), `${major}/_replay/${file}`);
   }
 
-  const index = JSON.parse(readFileSync(join(storeDir, 'index.json'), 'utf8')) as StoreEntry[];
+  const index = readStoreIndex(storeDir);
   const raw = (entry: StoreEntry) =>
     entry.file ? readFileSync(join(storeDir, 'bodies', entry.file)) : Buffer.alloc(0);
 
@@ -128,6 +128,12 @@ export async function exportReplay(major: Major, options: ReplayExportContext): 
   );
   write(`${major}/typo3/index.html`, frame);
   write(`${major}/typo3/main/index.html`, frame);
+  // Core's Persistent storage loads the user settings with a synchronous XMLHttpRequest (`?action=getAll`), which
+  // runtime.js can't answer; a file answers it with no settings, as the placeholder export and `tbp serve` do. When it
+  // fires depends on timing (a cold start on a slow runner), so the recording rarely has it.
+  const userSettings = /"usersettings_process":"([^"?]+)/.exec(frameHtml)?.[1]?.replaceAll('\\/', '/');
+  const below = `${base}${major}`;
+  if (userSettings?.startsWith(`${below}/typo3/ajax/`)) write(`${major}${userSettings.slice(below.length)}`, '{}');
   const model = await replayFrameModel(context, frameHtml);
   const prototypes = model.modules.filter((module) => module.prototype);
   const ownPaths = new Set(
