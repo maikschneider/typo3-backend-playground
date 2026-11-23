@@ -1,15 +1,14 @@
 import assert from 'node:assert/strict';
-import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdtempSync, readFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { after, before, describe, it } from 'node:test';
 import { createProject } from '../../src/cli/new.ts';
 import { Project } from '../../src/project/project.ts';
-import { requestKey } from '../../src/replay/key.ts';
-import { contentHash } from '../../src/replay/manifest.ts';
 import { servedText } from '../../src/replay/source.ts';
 import { recordedSitename, withSitename, withToken } from '../../src/server/frame.ts';
 import { type PlaygroundServer, startServer } from '../../src/server/server.ts';
+import { writeReplayBundle } from './replay-bundle.ts';
 
 describe('replay: served text', () => {
   it('moves root-relative backend URLs below the prefix, in every escaping', () => {
@@ -29,6 +28,19 @@ describe('replay: served text', () => {
       '"/14/?__typo3_install&install[controller]=x"',
     );
     assert.equal(servedText('entry-point="/typo3/"', '/14/'), 'entry-point="/14/typo3/"');
+    // the Install Tool's copy of the packages is the same files as `_assets/`
+    assert.equal(servedText('"/_assets_install/h/x.js"', '/14/'), '"/14/_assets/h/x.js"');
+    assert.equal(servedText('"\\/_assets_install\\/h\\/x.js"', '/14/'), '"\\/14\\/_assets\\/h\\/x.js"');
+    // recorded frontend pages move along, other paths don't
+    assert.equal(
+      servedText('[&quot;\\/styleguide-demo-192\\/menu&quot;] src="/styleguide-demo-192/"', '/13/', [
+        'styleguide-demo-192',
+      ]),
+      '[&quot;\\/13\\/styleguide-demo-192\\/menu&quot;] src="/13/styleguide-demo-192/"',
+    );
+    assert.equal(servedText('"/styleguide-demo-1920/"', '/13/', ['styleguide-demo-192']), '"/styleguide-demo-1920/"');
+    // a root ends at a delimiter: whitespace (srcset), not a letter
+    assert.equal(servedText('href="/design/x" srcset="/de 1x"', '/13/', ['de']), 'href="/design/x" srcset="/13/de 1x"');
   });
 
   it('leaves other paths and hosts alone', () => {
@@ -78,51 +90,6 @@ describe('replay: serve --replay', () => {
   let server: PlaygroundServer;
   let projectDir = '';
   const dirs: string[] = [];
-  const information = {
-    dashboard: {
-      name: 'dashboard',
-      aliases: [],
-      parent: '',
-      link: '/typo3/module/dashboard',
-      navigationComponentId: '',
-    },
-    web: {
-      name: 'web',
-      aliases: [],
-      parent: '',
-      link: '',
-      navigationComponentId: '@typo3/backend/tree/page-tree-element',
-    },
-    styleguide: {
-      name: 'styleguide',
-      aliases: [],
-      parent: '',
-      link: '/typo3/module/styleguide',
-      navigationComponentId: '',
-    },
-    web_layout: {
-      name: 'web_layout',
-      aliases: ['page'],
-      parent: 'web',
-      link: '/typo3/module/web/layout',
-      navigationComponentId: '@typo3/backend/tree/page-tree-element',
-    },
-  };
-  // Escaped as core's Fluid writes it: JSON with `\/`, then HTML-escaped
-  const attribute = JSON.stringify(information).replaceAll('/', '\\/').replaceAll('"', '&quot;');
-  const frame = `<html><head><title>TYPO3 playground snapshot</title>
-<script type="importmap" nonce="abc">{"imports":{"@typo3/core/":"/_assets/h/JavaScript/"}}</script></head><body>
-<nav data-modulemenu aria-label="Modules" data-modules-information="${attribute}"><ul>
-<li><a class="modulemenu-action" data-modulemenu-identifier="dashboard" href="/typo3/module/dashboard?token=playground" title="Dashboard"><span data-identifier="module-dashboard"></span></a></li>
-<li><a class="modulemenu-action" data-modulemenu-identifier="styleguide" href="/typo3/module/styleguide?token=playground" title="Styleguide"></a></li>
-<li class="modulemenu-group"><button class="modulemenu-action" data-modulemenu-identifier="web" title="Web"></button><ul>
-<li><a class="modulemenu-action" data-modulemenu-identifier="web_layout" href="/typo3/module/web/layout?token=playground" title="Page"></a></li>
-</ul></li></ul></nav>
-<typo3-backend-module-router
-  module="dashboard"
-  endpoint="/typo3/module/dashboard?token=playground"
-></typo3-backend-module-router></body></html>`;
-
   before(async () => {
     const bundle = mkdtempSync(join(tmpdir(), 'tbp-replay-bundle-'));
     const scratch = mkdtempSync(join(tmpdir(), 'tbp-replay-project-'));
@@ -130,63 +97,7 @@ describe('replay: serve --replay', () => {
     const project = join(scratch, 'project');
     projectDir = project;
     createProject({ target: project, recipe: 'module', extension: { vendor: 'tbp', extKey: 'replay_test' } });
-    const store = join(bundle, 'v14', 'store');
-    mkdirSync(join(store, 'bodies'), { recursive: true });
-    const get = (url: string) => {
-      const parsed = new URL(url, 'http://x');
-      return requestKey('GET', parsed.pathname, parsed.search, '', '');
-    };
-    const entries = [
-      { key: get('/typo3/main'), url: '/typo3/main', status: 200, type: 'text/html', file: 'main.html', step: 'a' },
-      {
-        key: get('/typo3/module/web/layout?id=1'),
-        url: '/typo3/module/web/layout?token=playground&id=1',
-        status: 200,
-        type: 'text/html; charset=utf-8',
-        file: 'layout.html',
-        step: 'a',
-      },
-      {
-        key: get('/typo3/ajax/page/tree/fetchData'),
-        url: '/typo3/ajax/page/tree/fetchData',
-        status: 200,
-        type: 'application/json; charset=utf-8',
-        file: 'tree.json',
-        step: 'a',
-      },
-      {
-        key: get('/typo3/module/old'),
-        url: '/typo3/module/old',
-        status: 303,
-        type: 'text/html',
-        location: '/typo3/module/web/layout?id=1',
-        file: null,
-        step: 'a',
-      },
-    ];
-    writeFileSync(join(store, 'bodies', 'main.html'), frame);
-    writeFileSync(join(store, 'bodies', 'layout.html'), '<img src="/_assets/h/icon.svg"><a href="/typo3/record/edit">');
-    writeFileSync(join(store, 'bodies', 'tree.json'), '[{"identifier":"0","name":"TYPO3 playground snapshot"}]');
-    writeFileSync(join(store, 'index.json'), JSON.stringify(entries));
-    const manifest = {
-      schema: 1,
-      major: 14,
-      tag: 'v14.3.12',
-      commit: 'c',
-      packages: [],
-      steps: { total: 1, opened: 1 },
-    };
-    writeFileSync(
-      join(store, 'manifest.json'),
-      JSON.stringify({ ...manifest, entries: entries.length, bytes: 0, contentHash: contentHash(store) }),
-    );
-    const assets = join(bundle, 'v14', 'public');
-    mkdirSync(join(assets, '_assets', 'h'), { recursive: true });
-    writeFileSync(join(assets, '_assets', 'h', 'icon.svg'), '<svg/>');
-    writeFileSync(
-      join(assets, 'manifest.json'),
-      JSON.stringify({ schema: 1, major: 14, tag: 'v14.3.12', commit: 'c', packages: {}, bytes: 6 }),
-    );
+    writeReplayBundle(bundle);
     // the recipe lists 13 and 14, the bundle holds 14 only: 13 keeps its placeholders
     server = await startServer(new Project(project), {
       port: 0,

@@ -103,6 +103,26 @@ describe('export: site', () => {
   });
   const read = (file: string) => readFileSync(join(site, file), 'utf8');
 
+  it('ships the same-origin embed: a homepage forwards its TYPO3 global to the demo frame', () => {
+    const page = read('embed.html');
+    assert.ok(page.indexOf('<script src="/sub/_playground/embed.js">') < page.indexOf('<iframe data-tbp-demo'));
+    assert.match(page, /const majors = \["13","14"\];/);
+    assert.match(read('index.html'), /href="\/sub\/embed\.html"/);
+
+    const run = (own: boolean) => {
+      const demo = { TYPO3: { version: 13 } } as { TYPO3: unknown };
+      const window: Record<string, unknown> = own ? { TYPO3: 'homepage' } : {};
+      const document = { querySelector: () => ({ contentWindow: demo }) };
+      new Function('window', 'document', 'console', read('_playground/embed.js'))(window, document, { warn() {} });
+      return { window, demo };
+    };
+    const { window, demo } = run(false);
+    assert.deepEqual(window.TYPO3, { version: 13 });
+    window.TYPO3 = { version: 'set' };
+    assert.deepEqual(demo.TYPO3, { version: 'set' });
+    assert.equal(run(true).window.TYPO3, 'homepage');
+  });
+
   it('writes the frame, every module page and the playground runtime', () => {
     for (const file of [
       'index.html',
@@ -119,6 +139,8 @@ describe('export: site', () => {
       '_ext/event_planner/JavaScript/event-list.js',
       '_t3/14/labels/event_planner.messages.js',
       '_t3/13/LICENSE.txt',
+      'embed.html',
+      '_playground/embed.js',
     ]) {
       assert.ok(files.includes(file), `${file} is missing`);
     }

@@ -1100,6 +1100,20 @@ one; `redirect` resolves prototype modules too. The recording's site name become
 answer (frame, page tree root, breadcrumbs); `check.ts --serve` keeps the recorded name so shots stay comparable.
 Core routes the prototype's own pages call on the playground (`/ajax/_core/<id>`) stay with the playground. The badge
 "Recorded TYPO3 backend · sample data" belongs to the export (11.2 badges exist only there): P13d.
+`[as-built]` P13d (`src/export/replay.ts`, `client/replay-layer.ts`, `src/export/embed.ts`): `tbp export --replay
+<bundle>` writes the recording below `<base><major>/` with the G12 dispatcher. Every recorded document path gets a stub
+(`index.html`, plus `404.html` for the rest, as GitHub Pages answers): `_playground/replay-stub.js` computes the key from
+`location` with `requestKey` shipped as source, writes the stored document (a `text/plain` answer as Chromium shows
+it), or sends a module URL opened outside the frame to the frame (`_replay/modules.json`). Fetches go through
+`runtime.js` (`data-replay`) in `serve --replay`'s order; a write shows core's notification "Not saved in this demo",
+forms don't post. Bodies are named by content hash and `index.json`/`modules.json` revalidate (`no-cache`); a frame
+open across a redeploy loads the index again once when a body is gone, else says "The demo was updated" (reload). The Install Tool's
+`_assets_install/` URLs point to the same files in `_assets/`, its per-domain label URLs to label files. `embed.html`
+and `_playground/embed.js` are the D13-5 pattern: a homepage on the export's origin loads the script before its
+`<iframe data-tbp-demo>`, and 13 reads `top.TYPO3` through it. Proof: `check.ts <major> --export <bundle>` walks the
+export on a static server below `/demo/`: 13: 222/222, 14: 272/272; framed in `embed.html` 13 and 14 open three
+modules and follow a page tree click, 13 without `embed.js` throws on `top.TYPO3` and its tree stays empty. A full
+export of both majors takes about 3 s (5013 files).
 
 ### 13.7 Tests
 
@@ -1121,7 +1135,7 @@ Core routes the prototype's own pages call on the playground (`/ajax/_core/<id>`
 | P13a | profile, recorder, allow-list, keys, normalization, store + manifest, DB checksum, secret scan, Install Tool first screens (D13-3) | 7–10 days |
 | P13b | `--replay` sync of more sysexts, G7 notices, SOURCE.md, pack check | 2–3 days |
 | P13c | `serve --replay`: recorded frame and tree, answer chain, miss pages | 3–4 days |
-| P13d | `export --replay` with the dispatcher (stubs, fetch shim, label modules, form submits), `embed.html`, update behaviour, honest writes | 3–4 days |
+| P13d | ~~`export --replay` with the dispatcher (stubs, fetch shim, label modules, form submits), `embed.html`, update behaviour, honest writes~~ **done** | 3–4 days |
 | P13e | replay contract + link closure in `snapshot.yml`, archives, R2 | 2–3 days |
 | P13f | curated demo site `.t3d` (D13-2) | 2–3 days |
 
