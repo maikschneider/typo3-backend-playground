@@ -90,7 +90,9 @@ const leaks: string[] = [];
 type Result = { key: string; ok: boolean; why: string[]; pixels: number | null; shots: [string, string] };
 const opened = walk.steps.filter((step) => step.opened);
 const results: Result[] = new Array(opened.length);
-const shots = join(dir, 'replay-shots');
+// One folder and result per mode: a later --serve run must not overwrite the shots of an --export failure
+const mode = values.serve ? '-serve' : values.export ? '-export' : '';
+const shots = join(dir, `replay-shots${mode}`);
 rmSync(shots, { recursive: true, force: true });
 mkdirSync(shots, { recursive: true });
 const browser = await launchChromium();
@@ -329,7 +331,7 @@ if (leaks.length > 0) {
   );
 }
 writeFileSync(
-  join(dir, 'check.json'),
+  join(dir, `check${mode}.json`),
   `${JSON.stringify({ passed, total: results.length, results, misses: [...new Set(misses)], leaks: [...new Set(leaks)] }, null, 1)}\n`,
 );
 // A leak fails the check even when every step passed: the live server may have answered what the store lacks

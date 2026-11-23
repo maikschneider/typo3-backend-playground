@@ -8,6 +8,7 @@ import { serveStatic } from '../export/static-server.ts';
 import { majors, parseMajors, typo3Dir } from '../paths.ts';
 import { portCheck, reportPortCheck } from '../port-check/index.ts';
 import { type ColorScheme, colorSchemes, Project } from '../project/project.ts';
+import { openReplayBundle } from '../replay/bundle.ts';
 import { startServer } from '../server/server.ts';
 import { NoBrowserError } from './browser.ts';
 import { reportCatalog } from './catalog.ts';
@@ -26,10 +27,11 @@ Usage: typo3-backend-playground <command> [options]   (alias: tbp)
 Commands:
   new <dir> --recipe <name> --ext <vendor/ext_key> [--typo3 13,14]
       Create a prototype project from a recipe (${listRecipes().join(', ')}).
-  serve [--port 8080] [--host 127.0.0.1] [--frame] [--replay <dir>]
+  serve [--port 8080] [--host 127.0.0.1] [--frame] [--replay <bundle>]
       Serve the project in the current directory; reloads the browser on file changes.
       --frame opens modules inside the backend frame at /<13|14>/typo3/. Standalone is the default.
-      --replay <dir> answers core modules, frame and page tree from a recorded TYPO3 backend
+      --replay <bundle> answers core modules, frame and page tree from a recorded TYPO3 backend
+      (a bundle directory, a replay-v<major>.tar.gz, or a directory of those archives)
       (<dir>/v<13|14>/store and public, see docs/maintaining.md) instead of placeholders; implies --frame.
   shot <module-id|path> [--typo3 13,14] [--frame] [--click <selector>]... [--fill <selector>=<value>]...
        [--check <selector>]... [--wait <selector>]... [--color-scheme light,dark] [--viewport 1400x900] [--out shots]
@@ -130,13 +132,17 @@ Only keys and identifiers were renamed: rewrite the recipe's labels (module titl
       },
     });
     const project = Project.find(process.cwd());
+    const bundle = values.replay ? openReplayBundle(resolve(values.replay)) : null;
     const server = await startServer(project, {
       port: Number(values.port),
       host: values.host,
       dev: true,
       frame: values.frame,
-      ...(values.replay ? { replay: resolve(values.replay) } : {}),
+      ...(bundle ? { replay: bundle.dir } : {}),
       log: (message) => console.log(message),
+    }).catch((error: unknown) => {
+      bundle?.dispose();
+      throw error;
     });
     const modules = await project.modules();
     console.log(`Serving ${project.root} at ${server.url}`);
@@ -149,6 +155,7 @@ Only keys and identifiers were renamed: rewrite the recipe's labels (module titl
       process.once('SIGTERM', done);
     });
     await server.close();
+    bundle?.dispose();
     return 0;
   }
 
@@ -229,12 +236,13 @@ Only keys and identifiers were renamed: rewrite the recipe's labels (module titl
     const project = Project.find(process.cwd());
     const majorList = values.typo3 ? parseMajors(values.typo3) : project.config().typo3;
     const base = normalizeBase(values.base);
+    const bundle = values.replay ? openReplayBundle(resolve(values.replay)) : null;
     const result = await exportSite(project, {
       out: resolve(values.out),
       base,
       majors: majorList,
-      replay: values.replay ? resolve(values.replay) : undefined,
-    });
+      replay: bundle?.dir,
+    }).finally(() => bundle?.dispose());
     for (const warning of result.warnings) console.log(`warning: ${warning}`);
     console.log(`Exported ${result.files} files to ${values.out} (base ${base})`);
     if (!values.serve) return 0;

@@ -1,6 +1,6 @@
 import { existsSync, readFileSync, realpathSync, statSync } from 'node:fs';
 import { join, resolve, sep } from 'node:path';
-import type { Major } from '../paths.ts';
+import { type Major, typo3Dir } from '../paths.ts';
 import { requestKey } from './key.ts';
 import { type AssetsManifest, type Manifest, readAssetsManifest, readManifest } from './manifest.ts';
 
@@ -104,6 +104,17 @@ export class ReplaySource {
       throw new Error(`${this.storeDir} holds TYPO3 ${this.manifest.major}, not ${major}`);
     }
     this.assets = readAssetsManifest(this.publicDir, major, this.manifest.tag);
+    // The prototype renders with the installed core (`dist/typo3/v<major>`): another patch level than the recording
+    // would mix two cores in one frame
+    const installed = join(typo3Dir(major), 'manifest.json');
+    if (existsSync(installed)) {
+      const { tag } = JSON.parse(readFileSync(installed, 'utf8')) as { tag: string };
+      if (tag !== this.manifest.tag) {
+        throw new Error(
+          `the replay of TYPO3 ${major} was recorded with ${this.manifest.tag}, the installed core is ${tag}: use a recording of ${tag}`,
+        );
+      }
+    }
     const index = JSON.parse(readFileSync(join(this.storeDir, 'index.json'), 'utf8')) as StoreEntry[];
     this.entries = new Map(index.map((entry) => [entry.key, entry]));
     // Recorded frontend pages (outside `/typo3`, not the Install Tool): their URLs move below the prefix too

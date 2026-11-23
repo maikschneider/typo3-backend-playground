@@ -1,5 +1,6 @@
-import { mkdirSync, writeFileSync } from 'node:fs';
+import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { typo3Dir } from '../../src/paths.ts';
 import { requestKey } from '../../src/replay/key.ts';
 import { contentHash } from '../../src/replay/manifest.ts';
 import type { StoreEntry } from '../../src/replay/source.ts';
@@ -58,10 +59,15 @@ module="dashboard"
 endpoint="/typo3/module/dashboard?token=playground"
 ></typo3-backend-module-router></body></html>`;
 
+/** The tag of the installed core (`dist/typo3/v14`): a recording of another tag is refused */
+export const installedTag = (JSON.parse(readFileSync(join(typo3Dir(14), 'manifest.json'), 'utf8')) as { tag: string })
+  .tag;
+
 export function writeReplayBundle(
   bundle: string,
   extra: StoreEntry[] = [],
   bodies: Record<string, string | Buffer> = {},
+  tag = installedTag,
 ): void {
   const store = join(bundle, 'v14', 'store');
   mkdirSync(join(store, 'bodies'), { recursive: true });
@@ -106,7 +112,7 @@ export function writeReplayBundle(
   const manifest = {
     schema: 1,
     major: 14,
-    tag: 'v14.3.12',
+    tag,
     commit: 'c',
     packages: [],
     steps: { total: 1, opened: 1 },
@@ -120,6 +126,6 @@ export function writeReplayBundle(
   writeFileSync(join(assets, '_assets', 'h', 'icon.svg'), '<svg/>');
   writeFileSync(
     join(assets, 'manifest.json'),
-    JSON.stringify({ schema: 1, major: 14, tag: 'v14.3.12', commit: 'c', packages: {}, bytes: 6 }),
+    JSON.stringify({ schema: 1, major: 14, tag, commit: 'c', packages: {}, bytes: 6 }),
   );
 }

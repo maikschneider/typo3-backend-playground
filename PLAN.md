@@ -1127,6 +1127,21 @@ export of both majors takes about 3 s (5013 files).
 - Unit: keys (PHP query semantics, tokens, `returnUrl`, multipart, body-insensitive list, `{hmac}` collisions), the
   allow-list, normalizer on recorded fixtures, manifest checks.
 
+`[as-built]` P13e: `.github/workflows/replay.yml` (its own workflow, not `snapshot.yml`: ~45 min per major is too much
+for every `src/` PR) records each major with host PHP and replays the walk from the store, through `serve --replay` and
+as a static export; weekly, by hand, from `sync.yml` when `typo3-versions.json` changed (`workflow_call` on the pin
+commit), and on PRs touching the replay code. `check.ts` keeps shots and results per mode (`replay-shots-<mode>/`,
+`check-<mode>.json`). Archives (D13-1): `replay:bundle --archive` writes `replay-v<major>.tar.gz` (store + public),
+uploaded as a 30-day artifact; `--replay` reads a bundle folder, one archive or a folder of archives (system `tar`,
+entries outside `v<major>/store|public` refused), and `ReplaySource` refuses a recording whose tag isn't the installed
+`dist/typo3/v<major>` (the prototype renders with that core). Sizes: 13: 8.1 MB, 14: 10.3 MB. Link closure
+(`links.ts`, a report): 13: 1078 of 4742 backend URLs in 217 stored documents lead to a recorded answer (23 %), 14:
+1376 of 5436 in 264 (25 %); most open ones are per-row edit, history and commit links of lists and the TypoScript
+editor. R2 (`budget.ts`, gzip as a static host sends text, fails over budget): cold frame 13: 0.91 MB / 14: 1.29 MB,
+largest screen (13 permissions, 14 `system/config?tree=tca`) 0.89 / 1.45–1.57 MB (load timing varies), whole export
+10.6 / 12.8 MB; budget frame 2 MB, screen 2.5 MB, total 20 MB (measured plus about half). Measured locally with
+`serveStatic`; the GitHub Pages measurement comes with the homepage.
+
 ### 13.8 Phases and effort
 
 | Step | Content | Estimate |
@@ -1136,7 +1151,7 @@ export of both majors takes about 3 s (5013 files).
 | P13b | `--replay` sync of more sysexts, G7 notices, SOURCE.md, pack check | 2–3 days |
 | P13c | `serve --replay`: recorded frame and tree, answer chain, miss pages | 3–4 days |
 | P13d | ~~`export --replay` with the dispatcher (stubs, fetch shim, label modules, form submits), `embed.html`, update behaviour, honest writes~~ **done** | 3–4 days |
-| P13e | replay contract + link closure in `snapshot.yml`, archives, R2 | 2–3 days |
+| P13e | ~~replay contract + link closure in `snapshot.yml`, archives, R2~~ **done** (`replay.yml`) | 2–3 days |
 | P13f | curated demo site `.t3d` (D13-2) | 2–3 days |
 
 `[review]` About **4–6 weeks** for A + B (first estimate 2.5–3.5 was optimistic: normalization, the answer chain and
