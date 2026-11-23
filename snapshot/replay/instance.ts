@@ -1,4 +1,4 @@
-import { chmodSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { chmodSync, existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import type { Major } from '../../src/paths.ts';
 import { Instance, repoRoot } from '../instance.ts';
@@ -35,9 +35,29 @@ export function replayInstance(major: Major, docker: boolean, log: (line: string
     port: 18300 + major,
     log,
     name: 'replay',
-    core: replayPackages(major),
     containerDir: servedRoot,
+    ...replayPackageOptions(major),
   });
+}
+
+/**
+ * What the replay instance installs: the demo profile and no contract fixture (a visitor would take its module,
+ * `web_tbpfixture`, for one of TYPO3's).
+ */
+export function replayPackageOptions(major: Major): {
+  core: string[];
+  packages: { repository: string; names: string[] };
+} {
+  return { core: replayPackages(major), packages: { repository: '', names: [] } };
+}
+
+/** Files of a recorded store that mention the contract fixture: a store recorded before the fixture was dropped. */
+export function fixtureTraces(store: string): string[] {
+  const bodies = join(store, 'bodies');
+  if (!existsSync(bodies)) return [];
+  return readdirSync(bodies)
+    .filter((file) => /tbp_?fixture|tbp-fixture/.test(readFileSync(join(bodies, file), 'latin1')))
+    .sort();
 }
 
 /** Installs the instance, generates the demo content and leaves it ready to record (not yet served). */

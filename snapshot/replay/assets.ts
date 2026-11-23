@@ -18,14 +18,11 @@ import { replayPackages } from './profile.ts';
  * Laid out as the recorded documents ask for them: `_assets/<hash>/…` holds a package's `Resources/Public/`, where
  * `<hash>` is `md5('/vendor/<package>/')`, as core computes it for a Composer instance
  * (`PathUtility::getAbsoluteWebPath()`). Taken from the TYPO3 checkout at the pinned tag (the instance installs the
- * same tag), plus the contract fixture from this repository. Next to it: `LICENSE.txt`, `THIRD-PARTY-NOTICES.md`
+ * same tag); the replay instance installs no extension of its own. Next to it: `LICENSE.txt`, `THIRD-PARTY-NOTICES.md`
  * (gate G7 over every recorded sysext), `SOURCE.md` and `manifest.json`.
  *
  * `node snapshot/replay/assets.ts <13|14>…` (`npm run sync:replay -- 13 14`)
  */
-
-/** The fixture the replay instance installs next to the sysexts (`snapshot/instance.ts`, `fixturePackages`). */
-const fixture = { name: 'tbp/fixture', dir: join(repoRoot, 'snapshot/fixture/packages/tbp_fixture') };
 
 export function replayPublicDir(major: Major): string {
   return join(repoRoot, '.cache', 'replay-public', `v${major}`);
@@ -66,7 +63,7 @@ export async function syncReplayAssets(major: Major, source: string, tag: string
   const out = replayPublicDir(major);
   rmSync(out, { recursive: true, force: true });
   const packages: Record<string, string> = {};
-  const copy = (packageName: string, from: string, ext: string | null) => {
+  const copy = (packageName: string, from: string, ext: string) => {
     const hash = assetsHash(packageName);
     packages[hash] = packageName;
     const rules = prune.filter((rule) => rule.ext === ext);
@@ -82,7 +79,6 @@ export async function syncReplayAssets(major: Major, source: string, tag: string
   for (const name of shipped) {
     copy(`typo3/cms-${name}`, join(sysextDir(source, name), 'Resources/Public'), name.replaceAll('-', '_'));
   }
-  copy(fixture.name, join(fixture.dir, 'Resources/Public'), null);
 
   const commit = git(['rev-parse', 'HEAD'], source);
   cpSync(join(source, 'LICENSE.txt'), join(out, 'LICENSE.txt'));
@@ -99,7 +95,6 @@ export async function syncReplayAssets(major: Major, source: string, tag: string
       '',
       `- https://github.com/TYPO3/typo3/tree/${tag} (commit ${commit})`,
       `- Sysexts: ${shipped.join(', ')}`,
-      `- \`${fixture.name}\`: the contract fixture of typo3-backend-playground (\`snapshot/fixture/\`, GPL-2.0-or-later)`,
       '',
     ].join('\n'),
   );
