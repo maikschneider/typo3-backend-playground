@@ -1,6 +1,7 @@
 import { createHash } from 'node:crypto';
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { escapeHtml } from '../html.ts';
 import type { Major } from '../paths.ts';
 import type { Project } from '../project/project.ts';
 import { keyScript } from '../replay/key.ts';
@@ -30,6 +31,8 @@ export interface ReplayExportContext {
   base: string;
   write: (path: string, content: string | Buffer) => void;
   copy: (from: string, to: string) => void;
+  /** The prototype's label modules (`~labels/<domain>` → URL): its scripts in the recorded frame import them too */
+  ownLabels?: Record<string, string>;
   /** The `<script>` of `runtime.js` for the recorded frame or a recorded document of this major */
   runtimeTag: (kind: 'frame' | 'document') => string;
 }
@@ -91,12 +94,12 @@ export async function exportReplay(major: Major, options: ReplayExportContext): 
     write(`${major}/${file}`, raw(entry));
     labels[label.kind][`~labels/${label.domain}`] = `${prefix}${file}`;
   }
-  const withLabels = (html: string) =>
+  const withLabels = (html: string, own: Record<string, string> = {}) =>
     html.replace(
       /(<script\b[^>]*\btype="importmap"[^>]*>)([\s\S]*?)(<\/script>)/,
       (match, open: string, json: string, close: string) => {
         const map = JSON.parse(json) as { imports: Record<string, string> } & Record<string, unknown>;
-        const imports = { ...map.imports };
+        const imports = { ...map.imports, ...own };
         const kind = (url: string) => (url.includes('__typo3_install') ? labels.install : labels.backend);
         for (const [specifier, url] of Object.entries(map.imports)) {
           if (!specifier.startsWith('~labels/')) continue;
@@ -117,7 +120,10 @@ export async function exportReplay(major: Major, options: ReplayExportContext): 
   if (!recordedFrame) throw new Error(`The TYPO3 ${major} recording has no backend frame`);
   const frameHtml = recordedFrame.body.toString('utf8');
   const frame = withRuntime(
-    withLabels(rebase(await renderReplayFrame(context, frameHtml, null, null, { dev: false }), base)),
+    withLabels(
+      rebase(await renderReplayFrame(context, frameHtml, null, null, { dev: false }), base),
+      options.ownLabels,
+    ),
     'frame',
   );
   write(`${major}/typo3/index.html`, frame);
@@ -169,7 +175,9 @@ export async function exportReplay(major: Major, options: ReplayExportContext): 
     const path = url.pathname.replace(/\/$/, '');
     const frontend = source.frontend.some((root) => path === `/${root}` || path.startsWith(`/${root}/`));
     if (
+      entry.key.startsWith('GET ') &&
       entry.type.includes('html') &&
+      !path.startsWith('/typo3/ajax/') &&
       (path === '' || path.startsWith('/typo3') || frontend) &&
       path !== '/typo3' &&
       path !== '/typo3/main' &&
@@ -179,14 +187,15 @@ export async function exportReplay(major: Major, options: ReplayExportContext): 
     }
   }
   write(`${major}/_replay/index.json`, JSON.stringify(out));
-  for (const path of documents) write(`${major}${path}/index.html`, stubPage(base));
-  if (!documents.has('')) write(`${major}/index.html`, stubPage(base));
+  for (const path of documents) write(`${major}${path}/index.html`, stubPage(base, [major]));
+  if (!documents.has('')) write(`${major}/index.html`, stubPage(base, [major]));
   return { prototypes, entries: Object.keys(out).length, documents: documents.size, bytes };
 }
 
 /** The file at every recorded document path and `404.html`: `_playground/replay-stub.js` does the rest. */
-export function stubPage(base: string): string {
-  return `<!DOCTYPE html>\n<meta charset="utf-8">\n<title>TYPO3</title>\n<script src="${base}_playground/replay-stub.js" data-base="${base}"></script>\n`;
+export function stubPage(base: string, majors: readonly Major[]): string {
+  const src = escapeHtml(`${base}_playground/replay-stub.js`);
+  return `<!DOCTYPE html>\n<meta charset="utf-8">\n<title>TYPO3</title>\n<script src="${src}" data-base="${escapeHtml(base)}" data-majors="${majors.join(',')}"></script>\n`;
 }
 
 /**
@@ -197,8 +206,11 @@ export function stubPage(base: string): string {
 export function replayStubScript(): string {
   return `${keyScript()}
 (() => {
-  const { base } = document.currentScript.dataset;
-  const scope = new RegExp('^' + base.replace(/[.*+?^\${}()|[\\]\\\\]/g, '\\\\$&') + '(1[34])(/.*|$)').exec(location.pathname);
+  const { base, majors } = document.currentScript.dataset;
+  // location.pathname is percent-encoded, a base with a space isn't
+  const scope = new RegExp(
+    '^' + encodeURI(base).replace(/[.*+?^\${}()|[\\]\\\\]/g, '\\\\$&') + '(' + majors.split(',').join('|') + ')(/.*|$)',
+  ).exec(location.pathname);
   const page = (title, text) => {
     document.open();
     document.write('<!DOCTYPE html><meta charset="utf-8"><title>' + title + '</title><body style="font:14px/1.5 system-ui,sans-serif;padding:2rem"><h1 style="font-size:1.25rem">' + title + '</h1><p>' + text + '</p>');
@@ -245,7 +257,15 @@ export function replayStubScript(): string {
     }
     const [file, , type, target] = entry;
     if (target) return location.replace(target);
-    const body = file ? await fetch(prefix + '/_replay/' + file).then((response) => response.text()) : '';
+    // Neither HTML nor text (an image, a download): the browser shows the file itself
+    if (file && !/html|text|json|javascript|xml/.test(type)) return location.replace(prefix + '/_replay/' + file);
+    // A missing body (a half-uploaded redeploy) is the host's 404.html, which loads this stub again: never write it
+    const body = file
+      ? await fetch(prefix + '/_replay/' + file).then((response) => {
+          if (!response.ok) throw new Error(file + ': ' + response.status);
+          return response.text();
+        })
+      : '';
     document.open();
     // A text answer (TSconfig sources) as Chromium shows text/plain: standards mode, and a newline for the one the parser drops after <pre>
     document.write(

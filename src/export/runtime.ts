@@ -10,7 +10,18 @@ export const runtimeScript = `(() => {
   const { base, major, module, replay } = document.currentScript.dataset;
   const lib = (file) => base + '_playground/lib/' + file;
 
-  if (module && window.top === window) {
+  // Outside the backend frame (the top window, or a homepage's iframe in embed.html): like the replay stub
+  const framed = () => {
+    try {
+      for (let win = window; win !== win.parent; win = win.parent) {
+        if (win.parent.document.querySelector('typo3-backend-module-router')) return true;
+      }
+    } catch {
+      // a cross-origin ancestor: not the backend frame
+    }
+    return false;
+  };
+  if (module && !framed()) {
     const params = new URLSearchParams(location.search);
     params.delete('token');
     const target = new URLSearchParams({ redirect: module });
@@ -37,23 +48,29 @@ export const runtimeScript = `(() => {
 
   if (replay !== undefined) {
     // A static host can't take a post: a form that would send one (FormEngine's save, a search with POST) stays put
-    const posts = (form) => (form.getAttribute('method') || 'get').toLowerCase() === 'post';
-    const refuse = () =>
-      import(lib('client/replay-layer.js')).then((layer) =>
+    // The submitter's formmethod wins over the form's method
+    const posts = (form, submitter) =>
+      ((submitter && submitter.getAttribute('formmethod')) || form.getAttribute('method') || 'get').toLowerCase() ===
+      'post';
+    const refuse = (form) => {
+      // the same line as a refused fetch: check.ts counts it as a miss
+      console.warn('[tbp replay] not saved: POST ' + new URL(form.action || location.href, location.href).pathname);
+      return import(lib('client/replay-layer.js')).then((layer) =>
         layer.notify('Not saved in this demo', 'This is a recorded TYPO3 backend: changes are not saved.'),
       );
+    };
     document.addEventListener(
       'submit',
       (event) => {
-        if (!posts(event.target)) return;
+        if (!posts(event.target, event.submitter)) return;
         event.preventDefault();
-        refuse();
+        refuse(event.target);
       },
       true,
     );
     const submit = HTMLFormElement.prototype.submit;
     HTMLFormElement.prototype.submit = function () {
-      if (posts(this)) return refuse();
+      if (posts(this)) return refuse(this);
       return submit.call(this);
     };
   }

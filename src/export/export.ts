@@ -6,6 +6,7 @@ import { type Major, typo3Dir } from '../paths.ts';
 import { findLabelDomains, labelModule } from '../project/label-domains.ts';
 import { type Project, ProjectError } from '../project/project.ts';
 import { readXlf } from '../project/xlf.ts';
+import { ReplaySource } from '../replay/source.ts';
 import { coreAjaxData, frameModel, renderFrame, startModule, systemInformationMenu } from '../server/frame.ts';
 import { initialState, mockFile } from '../server/mocks.ts';
 import { pageContext, renderModulePage, renderPlaceholderPage, scriptJson } from '../server/module-page.ts';
@@ -82,6 +83,20 @@ export async function exportSite(project: Project, options: ExportOptions): Prom
   const base = normalizeBase(options.base);
   const config = project.config();
   const out = resolve(options.out);
+  // A bundle may hold some of the majors (as with serve --replay); checked before --out is emptied
+  const replayed = new Set<Major>();
+  if (options.replay) {
+    for (const major of options.majors) {
+      if (!ReplaySource.exists(options.replay, major)) continue;
+      new ReplaySource(options.replay, major);
+      replayed.add(major);
+    }
+    if (replayed.size === 0) {
+      throw new ProjectError(
+        `${options.replay} holds no recording of TYPO3 ${options.majors.join(' or ')} (expected v<major>/store/manifest.json)`,
+      );
+    }
+  }
   prepareOut(out, project);
   let files = 0;
   const warnings: string[] = [];
@@ -103,7 +118,7 @@ export async function exportSite(project: Project, options: ExportOptions): Prom
   const page = (major: Major, html: string, module?: string) =>
     withLabelFiles(rebase(html, base), labelDomains.get(major) ?? []).replace(
       /<head\b[^>]*>/i,
-      (head) => `${head}\n${tag(major, module, options.replay && module ? 'document' : undefined)}`,
+      (head) => `${head}\n${tag(major, module, replayed.has(major) && module ? 'document' : undefined)}`,
     );
 
   const extensions = await project.extensions();
@@ -134,9 +149,11 @@ export async function exportSite(project: Project, options: ExportOptions): Prom
     for (const file of ['LICENSE.txt', 'THIRD-PARTY-NOTICES.md']) {
       if (existsSync(join(dist, file))) copy(join(dist, file), `_t3/${major}/${file}`);
     }
+    const ownLabels: Record<string, string> = {};
     for (const extension of extensions) {
       for (const [domain, file] of findLabelDomains(extension.dir, extension.extKey)) {
         write(`_t3/${major}/labels/${domain}.js`, labelModule(readXlf(join(extension.dir, file))));
+        ownLabels[`~labels/${domain}`] = `${base}_t3/${major}/labels/${domain}.js`;
       }
     }
     const labelsDir = join(out, `_t3/${major}/labels`);
@@ -149,7 +166,10 @@ export async function exportSite(project: Project, options: ExportOptions): Prom
       );
     }
 
-    if (options.replay) {
+    if (options.replay && !replayed.has(major)) {
+      warnings.push(`TYPO3 ${major}: ${options.replay} has no recording of it, its modules stay placeholders`);
+    }
+    if (options.replay && replayed.has(major)) {
       // The recorded backend: frame, core modules and their AJAX from the recording, the prototype's pages rendered
       const replayed = await exportReplay(major, {
         project,
@@ -158,6 +178,7 @@ export async function exportSite(project: Project, options: ExportOptions): Prom
         base,
         write,
         copy,
+        ownLabels,
         runtimeTag: (kind) => tag(major, undefined, kind),
       });
       for (const module of replayed.prototypes) {
@@ -221,16 +242,16 @@ export async function exportSite(project: Project, options: ExportOptions): Prom
   const site: SiteConfig = {
     name: config.name,
     majors: options.majors,
-    badge: config.badge ?? (options.replay ? replayBadge : defaultBadge),
+    badge: config.badge ?? (replayed.size > 0 ? replayBadge : defaultBadge),
     scenarios,
   };
   write('_playground/site.json', `${JSON.stringify(site, null, 2)}\n`);
   write('_playground/runtime.js', runtimeScript);
   const clients = ['client/mock-layer.js', 'client/presenter.js'];
-  if (options.replay) {
+  if (replayed.size > 0) {
     write('_playground/replay-stub.js', replayStubScript());
     // Every address the recording lacks (or a host without the stub's folder) lands on the dispatcher too
-    write('404.html', stubPage(base));
+    write('404.html', stubPage(base, [...replayed]));
     clients.push('client/replay-layer.js');
   }
   for (const [path, code] of browserModules(clients)) {
@@ -239,6 +260,8 @@ export async function exportSite(project: Project, options: ExportOptions): Prom
   write('_playground/embed.js', embedScript);
   write('embed.html', embedPage(site, base));
   write('index.html', landingPage(site, base));
+  // GitHub Pages' Jekyll drops folders starting with `_` (`_playground`, `_assets`, `_replay`)
+  write('.nojekyll', '');
   return { files, warnings };
 }
 

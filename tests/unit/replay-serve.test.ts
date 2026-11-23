@@ -39,6 +39,8 @@ describe('replay: served text', () => {
       '[&quot;\\/13\\/styleguide-demo-192\\/menu&quot;] src="/13/styleguide-demo-192/"',
     );
     assert.equal(servedText('"/styleguide-demo-1920/"', '/13/', ['styleguide-demo-192']), '"/styleguide-demo-1920/"');
+    // a root ends at a delimiter: whitespace (srcset), not a letter
+    assert.equal(servedText('href="/design/x" srcset="/de 1x"', '/13/', ['de']), 'href="/design/x" srcset="/13/de 1x"');
   });
 
   it('leaves other paths and hosts alone', () => {

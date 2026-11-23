@@ -42,7 +42,7 @@ const { values, positionals } = parseArgs({
   },
 });
 const major = Number(positionals[0]) as Major;
-if (major !== 13 && major !== 14)
+if ((major !== 13 && major !== 14) || (values.serve && values.export))
   throw new Error(
     'usage: check.ts <13|14> [--dir .cache/replay/rec-v<major>] [--shards n] [--serve <bundle> | --export <bundle>]',
   );

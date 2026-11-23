@@ -1106,8 +1106,8 @@ Core routes the prototype's own pages call on the playground (`/ajax/_core/<id>`
 `location` with `requestKey` shipped as source, writes the stored document (a `text/plain` answer as Chromium shows
 it), or sends a module URL opened outside the frame to the frame (`_replay/modules.json`). Fetches go through
 `runtime.js` (`data-replay`) in `serve --replay`'s order; a write shows core's notification "Not saved in this demo",
-forms don't post. Bodies are named by content hash and `index.json`/`modules.json` revalidate (`no-cache`), so a new
-export never mixes an old index with gone bodies while a host still caches (GitHub Pages: 10 min). The Install Tool's
+forms don't post. Bodies are named by content hash and `index.json`/`modules.json` revalidate (`no-cache`); a frame
+open across a redeploy loads the index again once when a body is gone, else says "The demo was updated" (reload). The Install Tool's
 `_assets_install/` URLs point to the same files in `_assets/`, its per-domain label URLs to label files. `embed.html`
 and `_playground/embed.js` are the D13-5 pattern: a homepage on the export's origin loads the script before its
 `<iframe data-tbp-demo>`, and 13 reads `top.TYPO3` through it. Proof: `check.ts <major> --export <bundle>` walks the

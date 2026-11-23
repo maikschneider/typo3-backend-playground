@@ -7,6 +7,7 @@ import { runInNewContext } from 'node:vm';
 import { createProject } from '../../src/cli/new.ts';
 import { exportSite } from '../../src/export/export.ts';
 import { replayStubScript } from '../../src/export/replay.ts';
+import { serveStatic } from '../../src/export/static-server.ts';
 import { Project } from '../../src/project/project.ts';
 import { requestKey } from '../../src/replay/key.ts';
 import { get, writeReplayBundle } from './replay-bundle.ts';
@@ -16,6 +17,8 @@ describe('replay: export --replay', () => {
   let site = '';
   let name = '';
   let own: { identifier: string; path: string } | undefined;
+  let projectDir = '';
+  let bundleDir = '';
 
   before(async () => {
     const bundle = mkdtempSync(join(tmpdir(), 'tbp-export-bundle-'));
@@ -66,6 +69,8 @@ describe('replay: export --replay', () => {
       },
     );
     const project = join(scratch, 'project');
+    projectDir = project;
+    bundleDir = bundle;
     createProject({ target: project, recipe: 'module', extension: { vendor: 'tbp', extKey: 'export_test' } });
     [own] = await new Project(project).modules();
     name = new Project(project).config().name;
@@ -91,6 +96,8 @@ describe('replay: export --replay', () => {
     assert.match(frame, /href="\/demo\/14\/typo3\/module\/web\/layout\?token=playground"/);
     assert.match(frame, new RegExp(`href="/demo/14/typo3${own?.path}/\\?token=playground"`));
     assert.doesNotMatch(frame, /TYPO3 playground snapshot/);
+    // the prototype's scripts run in the recorded frame too: its label domains resolve to their files
+    assert.match(frame, /"~labels\/export_test\.[\w.]+":"\/demo\/_t3\/14\/labels\/export_test\.[\w.]+\.js"/);
     const settings = JSON.parse(read('_playground/site.json')) as { badge: string };
     assert.equal(settings.badge, 'Recorded TYPO3 backend · sample data');
     // the prototype's page is rendered, the core module's comes from the recording
@@ -141,6 +148,13 @@ describe('replay: export --replay', () => {
     let replaced = '';
     const index: Record<string, [string, number, string]> = {
       [requestKey('GET', '/typo3/module/web/layout', '?id=1', '', '')]: ['bodies/x.html', 200, 'text/html'],
+      [requestKey('GET', '/typo3/module/pagetsconfig/includes/source', '?id=1', '', '')]: [
+        'bodies/t.txt',
+        200,
+        'text/plain; charset=utf-8',
+      ],
+      [requestKey('GET', '/typo3/module/file/show', '?id=1', '', '')]: ['bodies/i.bin', 200, 'image/png'],
+      [requestKey('GET', '/typo3/module/web/gone', '?id=1', '', '')]: ['bodies/gone.html', 200, 'text/html'],
     };
     const run = (pathname: string, search: string, top = true) =>
       new Promise<void>((done) => {
@@ -152,7 +166,7 @@ describe('replay: export --replay', () => {
           console: { warn: (line: string) => written.push(line) },
           window,
           document: {
-            currentScript: { dataset: { base: '/demo/' } },
+            currentScript: { dataset: { base: '/demo/', majors: '13,14' } },
             open: () => {},
             write: (html: string) => written.push(html),
             close: () => done(),
@@ -168,9 +182,11 @@ describe('replay: export --replay', () => {
           fetch: async (url: string, init?: RequestInit) => {
             fetched.push([url.replace(/^.*\/_replay\//, ''), init?.cache ?? 'default']);
             return {
-              ok: true,
+              // a body the host lacks: its 404.html, which would load this stub again
+              ok: !url.endsWith('gone.html'),
+              status: url.endsWith('gone.html') ? 404 : 200,
               json: async () => (url.endsWith('modules.json') ? { '/typo3/module/web/layout': 'web_layout' } : index),
-              text: async () => `<html>${url}</html>`,
+              text: async () => (url.endsWith('.txt') ? 'a = <b> & c\n' : `<html>${url}</html>`),
             };
           },
         });
@@ -186,12 +202,66 @@ describe('replay: export --replay', () => {
       assert.match(written.at(-1) ?? '', /Not in this demo/);
       await run('/demo/14/', '');
       assert.equal(replaced, '/demo/14/typo3/');
+      // text/plain as Chromium shows it, escaped, with the newline the parser drops after <pre>
+      await run('/demo/14/typo3/module/pagetsconfig/includes/source/', '?id=1', false);
+      assert.match(written.at(-1) ?? '', /^<!DOCTYPE html>.*<pre [^>]*>\na = &lt;b&gt; &amp; c\n<\/pre>/s);
+      // an image opens as the file itself
+      await run('/demo/14/typo3/module/file/show/', '?id=1', false);
+      assert.equal(replaced, '/demo/14/_replay/bodies/i.bin');
+      // a missing body never writes the host's 404 page (it would load this stub again, forever)
+      await run('/demo/14/typo3/module/web/gone/', '?id=1', false);
+      assert.match(written.at(-1) ?? '', /could not load.*gone\.html: 404/s);
+      // only the exported majors
+      await run('/demo/15/typo3/', '');
+      assert.match(written.at(-1) ?? '', /outside the demo/);
       // after a new export: the index revalidates, the hash-named bodies may come from the cache
       assert.deepEqual(Object.fromEntries(fetched), {
         'modules.json': 'no-cache',
         'index.json': 'no-cache',
         'bodies/x.html': 'default',
+        'bodies/t.txt': 'default',
+        'bodies/gone.html': 'default',
       });
     })();
+  });
+
+  it('exports the majors a bundle holds, keeps placeholders for the rest and checks before emptying --out', async () => {
+    const project = new Project(projectDir);
+    const out = join(dirs[1] ?? '', 'partial');
+    // the bundle holds 14 only (as serve --replay, 13 keeps its placeholder modules)
+    const result = await exportSite(project, { out, base: '/demo/', majors: [13, 14], replay: bundleDir });
+    assert.ok(
+      result.warnings.some((warning) => /TYPO3 13: .* has no recording of it/.test(warning)),
+      result.warnings.join('\n'),
+    );
+    assert.ok(existsSync(join(out, '14/_replay/index.json')));
+    assert.ok(!existsSync(join(out, '13/_replay')));
+    assert.doesNotMatch(readFileSync(join(out, '13/typo3/index.html'), 'utf8'), /data-replay/);
+    assert.match(readFileSync(join(out, '404.html'), 'utf8'), /data-majors="14"/);
+    assert.ok(existsSync(join(out, '.nojekyll')), 'GitHub Pages keeps the _ folders');
+
+    // no recording at all: an error before the earlier export is touched
+    const empty = mkdtempSync(join(tmpdir(), 'tbp-export-empty-'));
+    dirs.push(empty);
+    await assert.rejects(
+      exportSite(project, { out, base: '/demo/', majors: [13, 14], replay: empty }),
+      /holds no recording of TYPO3 13 or 14/,
+    );
+    assert.ok(existsSync(join(out, '14/_replay/index.json')), 'the earlier export is still there');
+  });
+
+  it('answers a missing file below the base with 404.html, as GitHub Pages does', async () => {
+    const server = await serveStatic(site, '/demo/', { port: 0, host: '127.0.0.1' });
+    try {
+      const missing = await fetch(`${server.url}/demo/14/typo3/module/nowhere/`);
+      assert.equal(missing.status, 404);
+      assert.match(missing.headers.get('content-type') ?? '', /text\/html/);
+      assert.match(await missing.text(), /replay-stub\.js/);
+      const outside = await fetch(`${server.url}/elsewhere`);
+      assert.equal(outside.status, 404);
+      assert.match(outside.headers.get('content-type') ?? '', /text\/plain/);
+    } finally {
+      await server.close();
+    }
   });
 });

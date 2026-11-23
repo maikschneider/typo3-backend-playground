@@ -49,7 +49,7 @@ export function servedText(text: string, prefix: string, frontend: readonly stri
   const escaped = prefix.replaceAll('/', '\\/');
   const roots = frontend.map((root) => root.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|');
   const plain = new RegExp(
-    String.raw`(?<=^|["'(=\s,;]|\\u0022|&quot;)\/(_assets_install\/|(?=typo3(?:[/?"'\s#&]|$)|(?:_assets|fileadmin|typo3temp)\/|\?__typo3_install${roots ? `|(?:${roots})(?:[/?"'s#&]|$)` : ''}))`,
+    String.raw`(?<=^|["'(=\s,;]|\\u0022|&quot;)\/(_assets_install\/|(?=typo3(?:[/?"'\s#&]|$)|(?:_assets|fileadmin|typo3temp)\/|\?__typo3_install${roots ? String.raw`|(?:${roots})(?:[/?"'\s#&]|$)` : ''}))`,
     'g',
   );
   const json = new RegExp(
