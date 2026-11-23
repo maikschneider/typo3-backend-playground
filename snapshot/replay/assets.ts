@@ -63,7 +63,7 @@ export async function syncReplayAssets(major: Major, source: string, tag: string
   const out = replayPublicDir(major);
   rmSync(out, { recursive: true, force: true });
   const packages: Record<string, string> = {};
-  const copy = (packageName: string, from: string, ext: string | null) => {
+  const copy = (packageName: string, from: string, ext: string) => {
     const hash = assetsHash(packageName);
     packages[hash] = packageName;
     const rules = prune.filter((rule) => rule.ext === ext);

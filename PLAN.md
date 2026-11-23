@@ -929,12 +929,13 @@ they are, core assets stay unpatched, 11.2 honesty applies unchanged):
 
 ### 13.2 Recording instance (`snapshot/replay/`)
 
-- Same `Instance` as 5.1 with a **demo profile**: 32 packages on 14 (32 sysexts including styleguide), 33 on 13
-  (+ `viewpage`). `[as-built]` Without the contract fixture: its module (`web_tbpfixture`, "Playground fixture")
-  would sit in the demo's menu as if it were part of TYPO3; the recordings and replay assets no longer carry it
-  (re-recorded: 13.4.40 332 answers, 222/222 steps; 14.3.12 547 answers, 272/272; one step less each, `--serve` the same).
-  Listed once in `snapshot/replay/profile.ts` (the spike mutates `corePackages`; the product must not). Done: `node snapshot/replay/boot.ts <13|14> [--docker]` leaves it running on port 18313/18314 and writes
-  URL, admin password and the walk's page uids to `.cache/replay/state-v<major>.json` (0600).
+- Same `Instance` as 5.1 with a **demo profile**: 32 packages on 14 (32 sysexts including styleguide), 33 on 13 (+
+  `viewpage`). `[as-built]` Without the contract fixture: its module (`web_tbpfixture`, "Playground fixture") would
+  sit in the demo's menu as if it were part of TYPO3; the recordings and replay assets no longer carry it
+  (re-recorded: 13.4.40 332 answers, 222/222 steps; 14.3.12 547 answers, 272/272; one step less each, `--serve` the
+  same). Listed once in `snapshot/replay/profile.ts` (the spike mutates `corePackages`; the product must not). Done:
+  `node snapshot/replay/boot.ts <13|14> [--docker]` leaves it running on port 18313/18314 and writes URL, admin
+  password and the walk's page uids to `.cache/replay/state-v<major>.json` (0600).
 - Demo content (D13-2): **both in v1**: styleguide's TCA and frontend demo trees (every field type, for the
   modules) and a curated site imported from a committed `.t3d` (impexp), so the homepage shows a website, not only test
   fixtures. The page list of the walk plan covers pages of both trees.
@@ -984,7 +985,7 @@ they are, core assets stay unpatched, 11.2 honesty applies unchanged):
 
 **Progress** (2026-11-22): steps 1–6 and the first screens of step 9 run on both majors (`snapshot/replay/run.ts`,
 `check.ts`): 14 records 280 steps (273 opened), 13 records 227 (223 opened), database unchanged; replayed from the
-store alone without a server, 14: 273/273, 13: 223/223 within 1 % of the recording. Both majors record and replay side
+store alone without a server, 14: 273/273, 13: 223/223 within 1 % of the recording (with the fixture; see 13.2). Both majors record and replay side
 by side in about 24 minutes (was about 50 one after the other).
 `[as-built]` Step 7 and 10 (`snapshot/replay/normalize.ts`, `manifest.ts`): the store is normalized when it is
 written, not served documents in catalog form. Origin out (plain, JSON-escaped, URL-encoded), instance directory →
@@ -1089,7 +1090,7 @@ recorded page builds itself (13's page preview → `/styleguide-demo-192/`) is a
 Misses: a write is 501 "Not saved in this demo" (JSON for AJAX, a module page for a form), a read 404 "Not in this
 demo"; core notifications for them come with the export runtime (P13d). Proof: `check.ts <major> --serve <bundle>`
 runs the walk through the real server below `/<major>/` (no route interception; every 404/501 is a miss, every request
-to another origin a leak): 13: 223/223, 14: 273/273.
+to another origin a leak): 13: 223/223, 14: 273/273 (with the fixture; 222/222 and 272/272 since, see 13.2).
 `[as-built]` P13c, part 2 (`renderReplayFrame()`): the recorded frame keeps every byte except three places. The menu
 is parsed from the recorded `<nav data-modulemenu>` into the same model as the catalog frame (`frameModel(context,
 nav)`, which keeps every recorded module, styleguide included), the prototype's `Modules.php` merges in (parent group,
