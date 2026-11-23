@@ -1128,17 +1128,23 @@ export of both majors takes about 3 s (5013 files).
   allow-list, normalizer on recorded fixtures, manifest checks.
 
 `[as-built]` P13e: `.github/workflows/replay.yml` (its own workflow, not `snapshot.yml`: ~45 min per major is too much
-for every `src/` PR) records each major with host PHP and replays the walk from the store, through `serve --replay` and
+for every `src/` PR) records each major with `--docker` (host PHP put the runner's long instance path into the
+recording, which the normalizer turns into `/var/www/html`: two modules then wrapped differently, 1–2 % pixels) and replays the walk from the store, through `serve --replay` and
 as a static export; weekly, by hand, from `sync.yml` when `typo3-versions.json` changed (`workflow_call` on the pin
 commit), and on PRs touching the replay code. `check.ts` keeps shots and results per mode (`replay-shots-<mode>/`,
 `check-<mode>.json`). Archives (D13-1): `replay:bundle --archive` writes `replay-v<major>.tar.gz` (store + public),
-uploaded as a 30-day artifact; `--replay` reads a bundle folder, one archive or a folder of archives (system `tar`,
-entries outside `v<major>/store|public` refused), and `ReplaySource` refuses a recording whose tag isn't the installed
-`dist/typo3/v<major>` (the prototype renders with that core). Sizes: 13: 8.1 MB, 14: 10.3 MB. Link closure
-(`links.ts`, a report): 13: 1078 of 4742 backend URLs in 217 stored documents lead to a recorded answer (23 %), 14:
-1376 of 5436 in 264 (25 %); most open ones are per-row edit, history and commit links of lists and the TypoScript
+uploaded as a 30-day artifact only when serve and export replayed it clean; `--replay` reads a bundle folder, one
+archive or a folder of archives (system `tar`). An archive is input from elsewhere: entries outside its own
+`v<major>/store|public` are refused, after unpacking anything but plain files and directories (symlinks, hard links)
+is refused, and every store refuses a body `file` that isn't a plain name (the manifest hash is the archive author's,
+so it proves integrity, not trust; `../` would read any file of the machine). `ReplaySource` refuses a recording
+whose tag isn't the installed `dist/typo3/v<major>` (the prototype renders with that core), so a pin change ships
+(sync.yml `publish` needs the `replay` job) only with a clean contract on the new tag. Sizes: 13: 8.1 MB, 14: 10.3 MB. Link closure
+(`links.ts`, a report; double-quoted attributes only, form actions excluded, so a rough measure): 13: 1076 of 4722
+distinct backend URLs per stored document (217 documents) lead to a recorded answer (23 %), 14: 1369 of 5399 in 264
+(25 %); most open ones are per-row edit, history and commit links of lists and the TypoScript
 editor. R2 (`budget.ts`, gzip as a static host sends text, fails over budget): cold frame 13: 0.91 MB / 14: 1.29 MB,
-largest screen (13 permissions, 14 `system/config?tree=tca`) 0.89 / 1.45–1.57 MB (load timing varies), whole export
+heaviest screen by gzip transfer (13 list, 14 `system/config?tree=tca`) 0.98 / 1.45–1.57 MB, whole export
 10.6 / 12.8 MB; budget frame 2 MB, screen 2.5 MB, total 20 MB (measured plus about half). Measured locally with
 `serveStatic`; the GitHub Pages measurement comes with the homepage.
 

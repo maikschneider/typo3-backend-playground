@@ -41,6 +41,9 @@ export const mimeTypes: Record<string, string> = {
   '.ttf': 'font/ttf',
   '.html': 'text/html; charset=utf-8',
   '.map': 'application/json',
+  // as GitHub Pages sends them (the replay's text bodies, notices)
+  '.txt': 'text/plain; charset=utf-8',
+  '.md': 'text/markdown; charset=utf-8',
 };
 
 export interface ServerOptions {

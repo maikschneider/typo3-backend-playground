@@ -9,6 +9,7 @@ import { exportSite } from '../../src/export/export.ts';
 import { serveStatic } from '../../src/export/static-server.ts';
 import type { Major } from '../../src/paths.ts';
 import { Project } from '../../src/project/project.ts';
+import { openReplayBundle } from '../../src/replay/bundle.ts';
 import { requestKey } from '../../src/replay/key.ts';
 import { readAssetsManifest, readManifest } from '../../src/replay/manifest.ts';
 import { recordedSitename } from '../../src/server/frame.ts';
@@ -91,7 +92,7 @@ type Result = { key: string; ok: boolean; why: string[]; pixels: number | null; 
 const opened = walk.steps.filter((step) => step.opened);
 const results: Result[] = new Array(opened.length);
 // One folder and result per mode: a later --serve run must not overwrite the shots of an --export failure
-const mode = values.serve ? '-serve' : values.export ? '-export' : '';
+const mode = values.serve ? '-serve' : values.export ? '-export' : '-store';
 const shots = join(dir, `replay-shots${mode}`);
 rmSync(shots, { recursive: true, force: true });
 mkdirSync(shots, { recursive: true });
@@ -114,6 +115,13 @@ try {
 }
 
 /** A project as `tbp new` creates it, for the checked major only, named as the recorded site. */
+/** A bundle folder, an archive or a folder of archives, as `tbp --replay` opens it; the unpacked copy goes at the end */
+function openBundle(path: string): string {
+  const bundle = openReplayBundle(resolve(path));
+  scratch.push(...(bundle.archives.length > 0 ? [bundle.dir] : []));
+  return bundle.dir;
+}
+
 function scratchProject(): string {
   const dir = mkdtempSync(join(tmpdir(), 'tbp-replay-check-'));
   scratch.push(dir);
@@ -135,7 +143,7 @@ async function startReplayServer(bundle: string) {
     port: 0,
     host: '127.0.0.1',
     dev: false,
-    replay: resolve(bundle),
+    replay: openBundle(bundle),
     log: () => {},
   });
 }
@@ -143,7 +151,7 @@ async function startReplayServer(bundle: string) {
 async function startReplayExport(bundle: string) {
   const project = scratchProject();
   const out = join(project, '..', 'site');
-  await exportSite(new Project(project), { out, base: '/demo/', majors: [major], replay: resolve(bundle) });
+  await exportSite(new Project(project), { out, base: '/demo/', majors: [major], replay: openBundle(bundle) });
   return serveStatic(out, '/demo/', { port: 0, host: '127.0.0.1' });
 }
 
@@ -292,7 +300,8 @@ async function replay(shard: number, first: number, steps: Step[]): Promise<void
     // A request the page cancelled itself (next navigation) is timing, not a gap, when the replay had the answer: an
     // asset from disk, or a stored answer
     const answerable = (line: string) =>
-      / \/_(?:assets|replay)\/\S+ net::ERR_ABORTED$/.test(line) ||
+      // files every export has: the next navigation cancelled them (the runtime's own modules included)
+      / \/_(?:assets|replay|playground)\/\S+ net::ERR_ABORTED$/.test(line) ||
       (line.endsWith(' net::ERR_ABORTED') && entries.has(keyOfFailed(line)));
     const failed = replayed.failed.map((line) => untoken(unbase(line))).filter((line) => !answerable(line));
     why.push(...extra(replayed.errors.map(unbase), recorded.errors), ...extra(failed, recorded.failed.map(untoken)));

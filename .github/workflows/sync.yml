@@ -133,8 +133,9 @@ jobs:
 
   publish:
     name: Publish patch to npm
-    needs: [sync, gate, ci]
-    if: needs.gate.outputs.publish == 'true'
+    # A new pin ships only with a clean replay contract: `--replay` refuses recordings of the old tag
+    needs: [sync, gate, ci, replay]
+    if: ${{ !cancelled() && needs.gate.outputs.publish == 'true' && needs.ci.result == 'success' && needs.replay.result == 'success' }}
     runs-on: ubuntu-24.04
     environment: npm-publish
     permissions:

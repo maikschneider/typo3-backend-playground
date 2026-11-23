@@ -27,7 +27,7 @@ const top = Number(values.top);
 const share = (part: number, whole: number) => (whole === 0 ? '–' : `${((part / whole) * 100).toFixed(0)} %`);
 
 console.log(
-  `TYPO3 ${major}: ${report.closed}/${report.links} backend URLs in ${report.documents} documents lead to a recorded answer (${share(report.closed, report.links)}); the export answers the other ${report.open} "Not in this demo" (or "Not saved" for writes like /record/commit)`,
+  `TYPO3 ${major}: ${report.closed}/${report.links} distinct backend URLs per document (${report.documents} documents) lead to a recorded answer (${share(report.closed, report.links)}); the export answers the other ${report.open} "Not in this demo" (or "Not saved" for writes like /record/commit)`,
 );
 const modules = Object.entries(report.modules)
   .filter(([, counts]) => counts.open > 0)

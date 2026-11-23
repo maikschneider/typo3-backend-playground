@@ -61,6 +61,17 @@ export function servedText(text: string, prefix: string, frontend: readonly stri
     .replace(json, (_match, install?: string) => (install ? `${escaped}_assets\\/` : escaped));
 }
 
+/**
+ * A store's `index.json`. A body file is a plain name in `bodies/`: the manifest hash is written by whoever built the
+ * archive, so it proves integrity, not trust, and `../` would read any file of the machine.
+ */
+export function readStoreIndex(storeDir: string): StoreEntry[] {
+  const index = JSON.parse(readFileSync(join(storeDir, 'index.json'), 'utf8')) as StoreEntry[];
+  const bad = index.find((entry) => entry.file !== null && !/^[\w-]+(?:\.[\w-]+)*$/.test(entry.file));
+  if (bad) throw new Error(`${storeDir}: body file ${JSON.stringify(bad.file)} of ${bad.key} is not a plain name`);
+  return index;
+}
+
 interface ModuleLink {
   name: string;
   aliases: string[];
@@ -111,11 +122,11 @@ export class ReplaySource {
       const { tag } = JSON.parse(readFileSync(installed, 'utf8')) as { tag: string };
       if (tag !== this.manifest.tag) {
         throw new Error(
-          `the replay of TYPO3 ${major} was recorded with ${this.manifest.tag}, the installed core is ${tag}: use a recording of ${tag}`,
+          `the replay of TYPO3 ${major} was recorded with ${this.manifest.tag}, the installed core is ${tag}: use a recording of ${tag} (replay.yml records one after each pin change, artifact replay-v${major})`,
         );
       }
     }
-    const index = JSON.parse(readFileSync(join(this.storeDir, 'index.json'), 'utf8')) as StoreEntry[];
+    const index = readStoreIndex(this.storeDir);
     this.entries = new Map(index.map((entry) => [entry.key, entry]));
     // Recorded frontend pages (outside `/typo3`, not the Install Tool): their URLs move below the prefix too
     this.frontend = [
@@ -177,7 +188,9 @@ export class ReplaySource {
     if (!pathname.startsWith('/_assets/')) return null;
     const file = resolve(this.publicDir, `.${sep}${pathname}`);
     if (!file.startsWith(resolve(this.publicDir) + sep) || !existsSync(file)) return null;
+    // A symlink inside the folder must not lead out of it
     const real = realpathSync(file);
+    if (!real.startsWith(realpathSync(this.publicDir) + sep)) return null;
     return statSync(real).isFile() ? real : null;
   }
 }

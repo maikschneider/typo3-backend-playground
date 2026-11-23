@@ -15,6 +15,7 @@ export interface ModuleClosure {
 
 export interface LinkClosure {
   documents: number;
+  /** Distinct backend URLs per document, summed over the documents */
   links: number;
   closed: number;
   open: number;
@@ -23,8 +24,12 @@ export interface LinkClosure {
   routes: [string, number][];
 }
 
-/** Attribute values that are root-relative backend URLs; `/typo3/ajax/` is AJAX, not a link a visitor follows */
-const attribute = /\s[\w:-]+="(\/typo3\/[^"]*)"/g;
+/**
+ * Double-quoted attribute values that are root-relative backend URLs (what core's Fluid writes), not `action` (a form
+ * posts there) and not `/typo3/ajax/` (AJAX, not a link a visitor follows). URLs core puts into JSON or builds at
+ * runtime aren't seen: the share is a rough measure, not a bound.
+ */
+const attribute = /\s(?!action=)[\w:-]+="(\/typo3\/[^"]*)"/g;
 
 const decode = (value: string) =>
   value.replace(/&(amp|quot|#0?39|lt|gt);/g, (_match, name: string) =>

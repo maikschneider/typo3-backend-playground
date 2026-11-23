@@ -32,7 +32,7 @@ Commands:
       --frame opens modules inside the backend frame at /<13|14>/typo3/. Standalone is the default.
       --replay <bundle> answers core modules, frame and page tree from a recorded TYPO3 backend
       (a bundle directory, a replay-v<major>.tar.gz, or a directory of those archives)
-      (<dir>/v<13|14>/store and public, see docs/maintaining.md) instead of placeholders; implies --frame.
+      (<bundle>/v<13|14>/store and public, see docs/maintaining.md) instead of placeholders; implies --frame.
   shot <module-id|path> [--typo3 13,14] [--frame] [--click <selector>]... [--fill <selector>=<value>]...
        [--check <selector>]... [--wait <selector>]... [--color-scheme light,dark] [--viewport 1400x900] [--out shots]
       One screenshot per TYPO3 version. Exits non-zero on console errors or a missing --wait selector.
@@ -133,6 +133,8 @@ Only keys and identifiers were renamed: rewrite the recipe's labels (module titl
     });
     const project = Project.find(process.cwd());
     const bundle = values.replay ? openReplayBundle(resolve(values.replay)) : null;
+    // The unpacked copy of an archive goes with the process, however it ends
+    if (bundle) process.once('exit', bundle.dispose);
     const server = await startServer(project, {
       port: Number(values.port),
       host: values.host,
@@ -153,6 +155,7 @@ Only keys and identifiers were renamed: rewrite the recipe's labels (module titl
     await new Promise<void>((done) => {
       process.once('SIGINT', done);
       process.once('SIGTERM', done);
+      process.once('SIGHUP', done);
     });
     await server.close();
     bundle?.dispose();

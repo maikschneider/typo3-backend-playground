@@ -29,7 +29,12 @@ const { values, positionals } = parseArgs({
     json: { type: 'string', default: join(repoRoot, '.cache', 'replay', 'budget.json') },
   },
 });
-const majors = (positionals.length > 0 ? positionals.map(Number) : [13, 14]).filter(isMajor) as Major[];
+const requested = positionals.length > 0 ? positionals.map(Number) : [13, 14];
+if (!requested.every(isMajor)) {
+  console.error('usage: node snapshot/replay/budget.ts [13 14] [--bundle dir|archive] [--json file]');
+  process.exit(2);
+}
+const majors = requested as Major[];
 
 /** R2 in bytes, gzipped: measured 13 / 14 frame 0.91 / 1.29, screen 0.89 / 1.45, total 10.6 / 12.8 MB, plus ~50 % */
 export const budget = { frame: 2_000_000, screen: 2_500_000, total: 20_000_000 };
@@ -95,7 +100,8 @@ try {
       const store = join(bundle.dir, `v${major}`, 'store', 'bodies');
       const largest = index
         .filter((entry) => entry.file && entry.type.includes('html') && entry.url.startsWith('/typo3/module/'))
-        .map((entry) => ({ entry, size: statSync(join(store, entry.file ?? '')).size }))
+        // the heaviest transfer, as a host sends it (gzip), not the largest file
+        .map((entry) => ({ entry, size: gz(readFileSync(join(store, entry.file ?? ''))) }))
         .sort((a, b) => b.size - a.size)[0]?.entry;
       if (!largest) throw new Error(`TYPO3 ${major}: no module document in the recording`);
       const url = new URL(largest.url, 'http://recording');

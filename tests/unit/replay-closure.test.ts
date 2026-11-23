@@ -21,6 +21,7 @@ describe('replay: link closure', () => {
     const entries = [
       layout,
       entry('/typo3/module/web/layout?token=playground&id=2', 'web_layout@id=2'),
+      entry("/typo3/module/web/layout?id=2&title='x'", 'web_layout@id=2'),
       // not documents: AJAX, a JSON answer
       entry('/typo3/ajax/icons?icon=x', 'web_layout', 'text/html'),
       entry('/typo3/module/web/list?id=1', 'records', 'application/json'),
@@ -34,6 +35,10 @@ describe('replay: link closure', () => {
         '<button data-edit-url="/typo3/record/edit?token=playground&amp;edit%5Bpages%5D%5B1%5D=edit">',
         '<a href="/typo3/record/edit?edit%5Bpages%5D%5B1%5D=edit">',
         '<a href="/typo3/record/commit?cmd=1">',
+        // a form posts: not a link
+        '<form action="/typo3/module/web/layout?id=9">',
+        // &#039; decodes like the recorder keyed it
+        `<a href="/typo3/module/web/layout?token=playground&amp;id=2&amp;title=&#039;x&#039;">`,
         // not counted: AJAX, another origin, a path that only contains /typo3/
         '<a href="/typo3/ajax/record/process">',
         '<a href="https://docs.typo3.org/typo3/x">',
@@ -41,9 +46,9 @@ describe('replay: link closure', () => {
       ].join('\n'),
     };
     const report = linkClosure(entries, (item) => bodies[item.key] ?? '');
-    assert.equal(report.documents, 2);
-    assert.deepEqual([report.links, report.closed, report.open], [3, 1, 2]);
-    assert.deepEqual(report.modules.web_layout, { links: 3, closed: 1, open: 2 });
+    assert.equal(report.documents, 3);
+    assert.deepEqual([report.links, report.closed, report.open], [4, 2, 2]);
+    assert.deepEqual(report.modules.web_layout, { links: 4, closed: 2, open: 2 });
     assert.deepEqual(report.routes, [
       ['/record/commit', 1],
       ['/record/edit', 1],
