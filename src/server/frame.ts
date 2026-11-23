@@ -39,7 +39,9 @@ function snapshotOnly(identifier: string): boolean {
  * one (`updateBrowserState()` in `module/router.ts`), and core JS appends `&…` to tree URLs.
  */
 export function withToken(url: string): string {
-  if (/[?&]token=/.test(url)) return url;
+  // Only the URL's own query counts: not a fragment, not a nested `returnUrl`'s (that one is encoded)
+  const query = (url.split('#')[0] ?? '').split('?')[1] ?? '';
+  if (new URLSearchParams(query).has('token')) return url;
   return `${url}${url.includes('?') ? '&' : '?'}token=playground`;
 }
 
@@ -464,12 +466,10 @@ export async function renderReplayFrame(
   html: string,
   redirect: string | null,
   redirectParams: string | null,
+  options: { dev: boolean } = { dev: false },
 ): Promise<string> {
   const { major } = context;
-  const navStart = html.search(/<nav\b[^>]*\sdata-modulemenu\b/);
-  const navEnd = navStart < 0 ? -1 : html.indexOf('</nav>', navStart);
-  if (navEnd < 0) throw new Error(`The TYPO3 ${major} recording's frame has no <nav data-modulemenu>`);
-  const nav = menuNav(parseHtml(html.slice(navStart, navEnd + '</nav>'.length)));
+  const { start, end, nav } = recordedNav(html, major);
   const model = await frameModel(context, nav);
   const information = Object.fromEntries(
     Object.entries(model.information).map(([id, entry]) => [
@@ -482,13 +482,16 @@ export async function renderReplayFrame(
     icon: (identifier) =>
       model.icons.get(identifier) ?? context.icons.markup(identifier, 'medium', null, 'default', null, true),
   });
-  let page = html.slice(0, navStart) + menu + html.slice(navEnd + '</nav>'.length);
+  let page = html.slice(0, start) + menu + html.slice(end);
 
-  page = page.replace(
-    /(<script\b[^>]*\btype="importmap"[^>]*>)([\s\S]*?)(<\/script>)/,
-    (_match, open: string, json: string, close: string) =>
-      open + scriptJson(mergeImportMaps(JSON.parse(json) as ImportMap, prototypeImportMap(context))) + close,
-  );
+  const importMapTag = /(<script\b[^>]*\btype="importmap"[^>]*>)([\s\S]*?)(<\/script>)/;
+  if (!importMapTag.test(page)) throw new Error(`The TYPO3 ${major} recording's frame has no import map`);
+  page = page.replace(importMapTag, (_match, open: string, json: string, close: string) => {
+    const recorded = JSON.parse(json) as ImportMap & Record<string, unknown>;
+    // `scopes` or `integrity` of a future recording stay as they are
+    const merged = { ...recorded, imports: mergeImportMaps(recorded, prototypeImportMap(context)).imports };
+    return open + scriptJson(merged) + close;
+  });
 
   const target = redirect
     ? (model.information[redirect] ??
@@ -498,21 +501,60 @@ export async function renderReplayFrame(
     const parameters = new URLSearchParams(redirectParams ?? '');
     parameters.delete('token');
     const endpoint = withToken(`${target.link.split('?')[0]}${parameters.size > 0 ? `?${parameters}` : ''}`);
+    // Function replacers: identifiers and paths come from the project's `Modules.php`, `$&` must stay literal
     page = page.replace(/<typo3-backend-module-router\b[^>]*>/, (tag) =>
       tag
-        .replace(/(\smodule=")[^"]*"/, `$1${escapeHtml(target.name)}"`)
-        .replace(/(\sendpoint=")[^"]*"/, `$1${escapeHtml(endpoint)}"`),
+        .replace(/(\smodule=")[^"]*"/, (_match, attribute: string) => `${attribute}${escapeHtml(target.name)}"`)
+        .replace(/(\sendpoint=")[^"]*"/, (_match, attribute: string) => `${attribute}${escapeHtml(endpoint)}"`),
     );
+  }
+  if (options.dev) {
+    page = page.replace(/<\/body>/i, () => '<script type="module" src="/_playground/reload.js"></script></body>');
   }
   return withSitename(page, 'text/html', context.project.config().name);
 }
 
+/** The recorded `<nav data-modulemenu>`: where it sits in the document, and parsed. */
+function recordedNav(html: string, major: Major): { start: number; end: number; nav: ElementNode } {
+  const start = html.search(/<nav\b[^>]*\sdata-modulemenu(?=[\s>=])/);
+  const close = start < 0 ? -1 : html.indexOf('</nav>', start);
+  if (close < 0) throw new Error(`The TYPO3 ${major} recording's frame has no <nav data-modulemenu>`);
+  const end = close + '</nav>'.length;
+  return { start, end, nav: menuNav(parseHtml(html.slice(start, end))) };
+}
+
+/** The frame model of a replay frame: every recorded module plus the prototype's (`moduleRoute` finds them there). */
+export async function replayFrameModel(context: PageContext, html: string): Promise<FrameModel> {
+  return frameModel(context, recordedNav(html, context.major).nav);
+}
+
 /**
- * The recording's site name (frame title, page tree root, breadcrumbs) → the project's, escaped for the answer's
- * type: TYPO3 shows `$GLOBALS['TYPO3_CONF_VARS']['SYS']['sitename']` wherever the backend names the installation.
+ * The recording's site name (frame title, page tree root, breadcrumbs) → the project's: TYPO3 shows
+ * `$GLOBALS['TYPO3_CONF_VARS']['SYS']['sitename']` wherever the backend names the installation. Escaped for where it
+ * stands: JSON answers and inline scripts get a JSON string body (`<` as `\u003c`), an HTML attribute holding JSON
+ * (`data-modules-information`, `&quot;…&quot;`) that body HTML-escaped, any other HTML the name HTML-escaped.
+ * Function replacers keep `$&` and friends in a name literal.
  */
 export function withSitename(text: string, type: string, name: string): string {
-  if (name === recordedSitename) return text;
-  const value = type.includes('json') ? JSON.stringify(name).slice(1, -1) : escapeHtml(name);
-  return text.replaceAll(recordedSitename, value);
+  if (name === recordedSitename || !text.includes(recordedSitename)) return text;
+  const json = JSON.stringify(name).slice(1, -1).replaceAll('<', '\\u003c');
+  if (type.includes('json')) return text.replaceAll(recordedSitename, () => json);
+  if (!type.includes('html')) return text;
+  const html = escapeHtml(name);
+  const htmlJson = escapeHtml(json);
+  const pattern = new RegExp(
+    `(<script\\b[^>]*>)([\\s\\S]*?)(</script>)|(=")([^"]*)(")|${recordedSitename.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}`,
+    'g',
+  );
+  return text.replace(
+    pattern,
+    (match, open?: string, script?: string, close?: string, eq?: string, value?: string, quote?: string) => {
+      if (open !== undefined) return open + (script ?? '').replaceAll(recordedSitename, () => json) + close;
+      if (eq !== undefined) {
+        const replacement = /^\s*[[{]/.test(value ?? '') ? htmlJson : html;
+        return eq + (value ?? '').replaceAll(recordedSitename, () => replacement) + quote;
+      }
+      return match === recordedSitename ? html : match;
+    },
+  );
 }

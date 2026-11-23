@@ -8,6 +8,7 @@ import { Project } from '../../src/project/project.ts';
 import { requestKey } from '../../src/replay/key.ts';
 import { contentHash } from '../../src/replay/manifest.ts';
 import { servedText } from '../../src/replay/source.ts';
+import { recordedSitename, withSitename, withToken } from '../../src/server/frame.ts';
 import { type PlaygroundServer, startServer } from '../../src/server/server.ts';
 
 describe('replay: served text', () => {
@@ -37,6 +38,42 @@ describe('replay: served text', () => {
   });
 });
 
+describe('replay: site name', () => {
+  const names = ["Shop $' X", 'A $$ B $& C', 'Acme "Demo" C:\\x', '<b>&co</b>'];
+  const decode = (value: string) =>
+    value
+      .replaceAll('&quot;', '"')
+      .replaceAll('&lt;', '<')
+      .replaceAll('&gt;', '>')
+      .replaceAll('&#039;', "'")
+      .replaceAll('&amp;', '&');
+
+  it('writes any name literally, escaped for where it stands', () => {
+    const html = `<title>${recordedSitename}</title><nav data-x="{&quot;label&quot;:&quot;${recordedSitename}&quot;}" title="${recordedSitename}"></nav><script>TYPO3.settings = {"sitename":"${recordedSitename}"};</script>`;
+    for (const name of names) {
+      const out = withSitename(html, 'text/html', name);
+      assert.ok(!out.includes(recordedSitename), out);
+      assert.equal(decode(/<title>(.*)<\/title>/.exec(out)?.[1] ?? ''), name);
+      assert.equal(decode(/ title="([^"]*)"/.exec(out)?.[1] ?? ''), name);
+      assert.deepEqual(JSON.parse(decode(/data-x="([^"]*)"/.exec(out)?.[1] ?? '')), { label: name });
+      const script = /TYPO3\.settings = (.*);<\/script>/.exec(out)?.[1] ?? '';
+      assert.deepEqual(JSON.parse(script), { sitename: name });
+      assert.doesNotMatch(script, /<\/?b>/);
+      assert.deepEqual(JSON.parse(withSitename(`[{"name":"${recordedSitename}"}]`, 'application/json', name)), [
+        { name },
+      ]);
+    }
+  });
+});
+
+describe('replay: tokens', () => {
+  it("adds the token unless the URL's own query has one", () => {
+    assert.equal(withToken('/a?id=1'), '/a?id=1&token=playground');
+    assert.equal(withToken('/a?token=x'), '/a?token=x');
+    assert.equal(withToken('/a?returnUrl=%2Fb%3Ftoken%3Dx'), '/a?returnUrl=%2Fb%3Ftoken%3Dx&token=playground');
+  });
+});
+
 describe('replay: serve --replay', () => {
   let server: PlaygroundServer;
   let projectDir = '';
@@ -56,6 +93,13 @@ describe('replay: serve --replay', () => {
       link: '',
       navigationComponentId: '@typo3/backend/tree/page-tree-element',
     },
+    styleguide: {
+      name: 'styleguide',
+      aliases: [],
+      parent: '',
+      link: '/typo3/module/styleguide',
+      navigationComponentId: '',
+    },
     web_layout: {
       name: 'web_layout',
       aliases: ['page'],
@@ -67,9 +111,10 @@ describe('replay: serve --replay', () => {
   // Escaped as core's Fluid writes it: JSON with `\/`, then HTML-escaped
   const attribute = JSON.stringify(information).replaceAll('/', '\\/').replaceAll('"', '&quot;');
   const frame = `<html><head><title>TYPO3 playground snapshot</title>
-<script type="importmap">{"imports":{"@typo3/core/":"/_assets/h/JavaScript/"}}</script></head><body>
+<script type="importmap" nonce="abc">{"imports":{"@typo3/core/":"/_assets/h/JavaScript/"}}</script></head><body>
 <nav data-modulemenu aria-label="Modules" data-modules-information="${attribute}"><ul>
 <li><a class="modulemenu-action" data-modulemenu-identifier="dashboard" href="/typo3/module/dashboard?token=playground" title="Dashboard"><span data-identifier="module-dashboard"></span></a></li>
+<li><a class="modulemenu-action" data-modulemenu-identifier="styleguide" href="/typo3/module/styleguide?token=playground" title="Styleguide"></a></li>
 <li class="modulemenu-group"><button class="modulemenu-action" data-modulemenu-identifier="web" title="Web"></button><ul>
 <li><a class="modulemenu-action" data-modulemenu-identifier="web_layout" href="/typo3/module/web/layout?token=playground" title="Page"></a></li>
 </ul></li></ul></nav>
@@ -212,17 +257,16 @@ describe('replay: serve --replay', () => {
     const [own] = await new Project(projectDir).modules();
     assert.ok(own);
     const page = await fetchText('/14/typo3/main');
-    // the recorded modules stay, below /14/, the prototype's joins its parent group
-    assert.match(
-      page.text,
-      /data-modulemenu-identifier="web_layout"[^>]*>|href="\/14\/typo3\/module\/web\/layout\?token=playground"/,
-    );
+    // the recorded modules stay below /14/ with the token, snapshot-only ones included (they answer from the
+    // recording); the prototype's joins its parent group
+    assert.match(page.text, /href="\/14\/typo3\/module\/web\/layout\?token=playground"/);
+    assert.match(page.text, /data-modulemenu-identifier="styleguide"/);
     const web = page.text.slice(page.text.indexOf('id="modulemenu-group-web"'));
     assert.match(
       web,
       new RegExp(`href="/14/typo3${own.path}\\?token=playground" data-moduleroute-identifier="${own.identifier}"`),
     );
-    const map = JSON.parse(/<script type="importmap">(.*?)<\/script>/s.exec(page.text)?.[1] ?? '{}') as {
+    const map = JSON.parse(/<script type="importmap" nonce="abc">(.*?)<\/script>/s.exec(page.text)?.[1] ?? '{}') as {
       imports: Record<string, string>;
     };
     assert.equal(map.imports['@typo3/core/'], '/14/_assets/h/JavaScript/');
@@ -239,6 +283,18 @@ describe('replay: serve --replay', () => {
       deep.text,
       new RegExp(`module="${own.identifier}"\\s+endpoint="/14/typo3${own.path}\\?token=playground"`),
     );
+  });
+
+  it('opens a redirect by alias with escaped parameters, and the recorded start for an unknown module', async () => {
+    const alias = await fetchText(
+      `/14/typo3/main?redirect=page&redirectParams=${encodeURIComponent('id=1&token=x&q=a b')}`,
+    );
+    assert.match(
+      alias.text,
+      /module="web_layout"\s+endpoint="\/14\/typo3\/module\/web\/layout\?id=1&amp;q=a\+b&amp;token=playground"/,
+    );
+    const unknown = await fetchText('/14/typo3/main?redirect=nope');
+    assert.match(unknown.text, /module="dashboard"\s+endpoint="\/14\/typo3\/module\/dashboard\?token=playground"/);
   });
 
   it('sends a module opened as a document to the frame', async () => {

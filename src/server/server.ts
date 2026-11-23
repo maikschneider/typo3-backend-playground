@@ -13,9 +13,11 @@ import { iconRequest } from '../shell/icon-registry.ts';
 import { localUrl, parseEditRequest, type RecordValues, recordsOf, renderEditForm } from './edit-form.ts';
 import {
   coreAjaxResponse,
+  type FrameModel,
   frameModel,
   renderFrame,
   renderReplayFrame,
+  replayFrameModel,
   startModule,
   systemInformationMenu,
   withSitename,
@@ -153,9 +155,16 @@ export async function startServer(project: Project, options: ServerOptions): Pro
       })
     : null;
 
-  async function moduleRoute(major: Major, path: string, request: IncomingMessage, response: ServerResponse) {
+  async function moduleRoute(
+    major: Major,
+    path: string,
+    request: IncomingMessage,
+    response: ServerResponse,
+    /** The replay frame's model: a prototype module may sit below a recorded module the catalog frame drops */
+    frame?: FrameModel,
+  ) {
     const context = await pageContext(project, major);
-    const model = await frameModel(context);
+    const model = frame ?? (await frameModel(context));
     const module = model.modules.find((candidate) => candidate.path.replace(/\/$/, '') === path.replace(/\/$/, ''));
     if (!module) throw new HttpError(404, `No module with path ${path} in Configuration/Backend/Modules.php`);
     if (options.frame && request.headers['sec-fetch-dest'] === 'document') {
@@ -371,7 +380,13 @@ export async function startServer(project: Project, options: ServerOptions): Pro
       const own = (await project.modules()).find(
         (module) => module.path.replace(/\/$/, '') === route.replace(/\/$/, ''),
       );
-      if (own) return moduleRoute(major, route, request, response);
+      if (own) {
+        const recorded = source.frame(prefix);
+        const model = recorded
+          ? await replayFrameModel(await pageContext(project, major), recorded.body.toString('utf8'))
+          : undefined;
+        return moduleRoute(major, route, request, response, model);
+      }
     }
     if (path === '/' && url.search === '') {
       response.writeHead(303, { location: `${prefix}typo3/` });
@@ -386,6 +401,7 @@ export async function startServer(project: Project, options: ServerOptions): Pro
         frame.body.toString('utf8'),
         url.searchParams.get('redirect'),
         url.searchParams.get('redirectParams'),
+        { dev: options.dev },
       );
       return send(response, 200, 'text/html; charset=utf-8', html);
     }
