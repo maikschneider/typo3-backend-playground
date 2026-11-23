@@ -99,7 +99,8 @@ export class Instance {
         ...Object.fromEntries(core.map((name) => [`typo3/cms-${name}`, version])),
         ...Object.fromEntries(packages.names.map((name) => [name, '@dev'])),
       },
-      repositories: [{ type: 'path', url: packages.repository, options: { symlink: false } }],
+      repositories:
+        packages.names.length > 0 ? [{ type: 'path', url: packages.repository, options: { symlink: false } }] : [],
       config: {
         'allow-plugins': { 'typo3/class-alias-loader': true, 'typo3/cms-composer-installers': true },
         // The pins match the synced assets; a throwaway local instance must install them even after a security

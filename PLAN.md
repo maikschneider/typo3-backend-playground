@@ -929,9 +929,11 @@ they are, core assets stay unpatched, 11.2 honesty applies unchanged):
 
 ### 13.2 Recording instance (`snapshot/replay/`)
 
-- Same `Instance` as 5.1 with a **demo profile**: 33 packages on 14 (32 sysexts including styleguide, + the fixture),
-  34 on 13 (+ `viewpage`), listed once in `snapshot/replay/profile.ts` (the spike mutates `corePackages`; the product
-  must not). Done: `node snapshot/replay/boot.ts <13|14> [--docker]` leaves it running on port 18313/18314 and writes
+- Same `Instance` as 5.1 with a **demo profile**: 32 packages on 14 (32 sysexts including styleguide), 33 on 13
+  (+ `viewpage`). `[as-built]` Without the contract fixture: its module (`web_tbpfixture`, "Playground fixture")
+  would sit in the demo's menu as if it were part of TYPO3; the recordings and replay assets no longer carry it
+  (re-recorded: 13.4.40 332 answers, 222/222 steps; 14.3.12 547 answers, 272/272; one step less each, `--serve` the same).
+  Listed once in `snapshot/replay/profile.ts` (the spike mutates `corePackages`; the product must not). Done: `node snapshot/replay/boot.ts <13|14> [--docker]` leaves it running on port 18313/18314 and writes
   URL, admin password and the walk's page uids to `.cache/replay/state-v<major>.json` (0600).
 - Demo content (D13-2): **both in v1**: styleguide's TCA and frontend demo trees (every field type, for the
   modules) and a curated site imported from a committed `.t3d` (impexp), so the homepage shows a website, not only test

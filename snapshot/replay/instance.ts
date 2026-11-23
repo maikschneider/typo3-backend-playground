@@ -36,6 +36,8 @@ export function replayInstance(major: Major, docker: boolean, log: (line: string
     log,
     name: 'replay',
     core: replayPackages(major),
+    // No contract fixture: the demo shows core's modules only, a visitor would take `web_tbpfixture` for one of them
+    packages: { repository: '', names: [] },
     containerDir: servedRoot,
   });
 }
