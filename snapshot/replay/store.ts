@@ -10,12 +10,13 @@ export type { StoreEntry };
 
 /**
  * Response store of the replay recorder (PLAN.md 13.3, steps 4–5): every completed response of the recording
- * instance's origin (top frame, module iframe, AJAX), keyed by `requestKey`. The first completed response per key
- * wins: later ones can carry state an earlier step left behind (module settings in `be_users.uc`), the first is what a
- * first visit shows. A step's own target beats that: the recorder restores the settings and starts cold before a
- * module step, while an earlier step can request the same URL incidentally after its own clicks changed the module
- * state (a TypoScript module entry URL opening the last used submodule). A step that has to open again (sudo mode passed, unsaved-changes dialog, frame reload) calls
- * `forget` first, so the sudo dialog never stays in the store. Cancelled requests are never stored. `/_assets/` is
+ * instance's origin (top frame, module iframe, AJAX), keyed by `requestKey`. Which response a key keeps
+ * (`replaces()`): a step's own target document first, then the earliest. Later responses can carry state an earlier
+ * step left behind (module settings in `be_users.uc`), the first is what a first visit shows; but an earlier step can
+ * request a URL incidentally after its own clicks changed the module state (the TypoScript module's entry URL opening
+ * the last used submodule), while the step that targets it restores the settings and starts cold. A step that has to
+ * open again (sudo mode passed, unsaved-changes dialog, frame reload) calls `forget` first, so the sudo dialog never
+ * stays in the store, and gets back what its own target had displaced. Cancelled requests are never stored. `/_assets/` is
  * skipped: assets come from the synced sysexts (13.5), which also covers lazy imports.
  */
 
@@ -69,6 +70,11 @@ export class Store {
   private readonly order = new Map<string, number>();
   /** Keys whose entry is the target document of the step that stored it */
   private readonly owned = new Set<string>();
+  /** What an own target replaced, per key: `forget` puts it back */
+  private readonly displaced = new Map<
+    string,
+    { entry: StoreEntry; raw: RawRequest; arrival: number; document: boolean }
+  >();
   /** Keys answered as a frame document (not AJAX: `/typo3/ajax/icons` is `text/html` too) */
   private readonly documents = new Set<string>();
   private readonly requests = new Map<string, RawRequest>();
@@ -88,12 +94,7 @@ export class Store {
     });
   }
 
-  private async capture(
-    response: Response,
-    step: string,
-    arrival: number,
-    target: string | null = this.target,
-  ): Promise<void> {
+  private async capture(response: Response, step: string, arrival: number, target: string | null): Promise<void> {
     const request = response.request();
     const url = new URL(response.url());
     const status = response.status();
@@ -125,10 +126,21 @@ export class Store {
     const before = this.stable.get(key);
     if (before !== undefined && request.method() === 'GET' && before !== stable) this.drifted.add(key);
     this.stable.set(key, stable);
-    const own = key === target && request.resourceType() === 'document';
+    // An error answer is never the target's screen (a 4xx stays below what another step showed)
+    const own = key === target && request.resourceType() === 'document' && status < 400;
     const earlier = this.order.get(key);
     if (!replaces({ arrival, own }, earlier === undefined ? null : { arrival: earlier, own: this.owned.has(key) })) {
       return;
+    }
+    const previous = this.entries.get(key);
+    const previousRaw = this.requests.get(key);
+    if (own && earlier !== undefined && previous && previousRaw && !this.owned.has(key)) {
+      this.displaced.set(key, {
+        entry: previous,
+        raw: previousRaw,
+        arrival: earlier,
+        document: this.documents.has(key),
+      });
     }
     this.order.set(key, arrival);
     if (own) this.owned.add(key);
@@ -152,6 +164,13 @@ export class Store {
       this.entries.delete(key);
       this.order.delete(key);
       this.owned.delete(key);
+      const back = this.displaced.get(key);
+      if (!back) continue;
+      this.displaced.delete(key);
+      this.entries.set(key, back.entry);
+      this.requests.set(key, back.raw);
+      this.order.set(key, back.arrival);
+      if (back.document) this.documents.add(key);
     }
   }
 

@@ -7,8 +7,8 @@
   },
   "template": {
     "title": "Riverside Cycles",
-    "constants": "site.brand = Riverside Cycles",
-    "config": "page = PAGE\npage {\n  meta.viewport = width=device-width, initial-scale=1\n  cssInline.10 = TEXT\n  cssInline.10.value (\n    body { margin: 0; font: 17px/1.6 system-ui, sans-serif; color: #1f2a44; background: #f7f3ec; }\n    header, main, footer { max-width: 60rem; margin: 0 auto; padding: 1.5rem; }\n    header { display: flex; gap: 2rem; align-items: baseline; flex-wrap: wrap; }\n    header strong { font-size: 1.4rem; }\n    nav a { margin-right: 1rem; color: inherit; }\n    img { max-width: 100%; height: auto; border-radius: 6px; }\n    table { border-collapse: collapse; } td, th { border-bottom: 1px solid #d8cfc0; padding: .4rem .8rem; text-align: left; }\n    footer { color: #6b6b6b; font-size: .9rem; }\n  )\n  10 = COA\n  10 {\n    10 = TEXT\n    10.value = <header><strong>{$site.brand}</strong>\n    20 = HMENU\n    20.wrap = <nav>|</nav></header><main>\n    20.1 = TMENU\n    20.1.NO.allWrap = |\n    30 < styles.content.get\n    40 = TEXT\n    40.value = </main><footer>Riverside Cycles · a fictional workshop for the TYPO3 backend demo</footer>\n  }\n}\nconfig.pageTitleSeparator = ·\nconfig.pageTitleSeparator.noTrimWrap = | | |"
+    "constants": "site.brand = Riverside Cycles\nsite.imprint = /riverside-cycles/imprint",
+    "config": "page = PAGE\npage {\n  meta.viewport = width=device-width, initial-scale=1\n  cssInline.10 = TEXT\n  cssInline.10.value (\n    body { margin: 0; font: 17px/1.6 system-ui, sans-serif; color: #1f2a44; background: #f7f3ec; }\n    header, main, footer { max-width: 60rem; margin: 0 auto; padding: 1.5rem; }\n    header { display: flex; gap: 2rem; align-items: baseline; flex-wrap: wrap; }\n    header strong { font-size: 1.4rem; }\n    nav a { margin-right: 1rem; color: inherit; }\n    img { max-width: 100%; height: auto; border-radius: 6px; }\n    table { border-collapse: collapse; } td, th { border-bottom: 1px solid #d8cfc0; padding: .4rem .8rem; text-align: left; }\n    footer { color: #6b6b6b; font-size: .9rem; }\n  )\n  10 = COA\n  10 {\n    10 = TEXT\n    10.value = {$site.brand}\n    10.typolink.parameter.data = leveluid:0\n    10.wrap = <header><strong>|</strong>\n    20 = HMENU\n    20.wrap = <nav>|</nav></header><main>\n    20.1 = TMENU\n    20.1.NO.allWrap = |\n    30 < styles.content.get\n    40 = COA\n    40.wrap = </main><footer>|</footer>\n    40.10 = TEXT\n    40.10.value = Riverside Cycles · a fictional workshop for the TYPO3 backend demo ·&nbsp;\n    40.20 = TEXT\n    40.20.value = Imprint\n    40.20.typolink.parameter = {$site.imprint}\n  }\n}\nconfig.pageTitleSeparator = ·\nconfig.pageTitleSeparator.noTrimWrap = | | |"
   },
   "pages": [
     {
@@ -42,14 +42,20 @@
       "children": [
         {
           "title": "Workshop",
-          "fields": { "description": "Repairs and bike fitting at Riverside Cycles." },
+          "fields": {
+            "description": "Repairs and bike fitting at Riverside Cycles."
+          },
           "content": [
             {
               "CType": "text",
               "header": "Our workshop",
               "bodytext": "<p>Two mechanics, four repair stands and a coffee machine. Most repairs are done the same day; for larger jobs we call you with a fixed price first.</p>"
             },
-            { "CType": "menu_subpages", "header": "Services", "pages": "self" }
+            {
+              "CType": "menu_subpages",
+              "header": "Services",
+              "pages": "self"
+            }
           ],
           "children": [
             {
@@ -93,7 +99,11 @@
               "header": "Bikes we sell",
               "bodytext": "<p>A small range we ride ourselves. Every bike leaves the shop fitted to its rider.</p>"
             },
-            { "CType": "menu_subpages", "header": "Our range", "pages": "self" }
+            {
+              "CType": "menu_subpages",
+              "header": "Our range",
+              "pages": "self"
+            }
           ],
           "children": [
             {
@@ -139,7 +149,9 @@
           "children": [
             {
               "title": "Spring tune-up checklist",
-              "fields": { "abstract": "Five things to check before the first long ride of the year." },
+              "fields": {
+                "abstract": "Five things to check before the first long ride of the year."
+              },
               "content": [
                 {
                   "CType": "bullets",
@@ -151,7 +163,9 @@
             },
             {
               "title": "Riding the river path",
-              "fields": { "abstract": "Our favourite after-work loop, 24 km and flat." },
+              "fields": {
+                "abstract": "Our favourite after-work loop, 24 km and flat."
+              },
               "content": [
                 {
                   "CType": "textmedia",
@@ -191,7 +205,9 @@
         },
         {
           "title": "Imprint",
-          "fields": { "nav_hide": 1 },
+          "fields": {
+            "nav_hide": 1
+          },
           "content": [
             {
               "CType": "text",
@@ -204,14 +220,23 @@
     }
   ],
   "redirects": [
-    { "source_path": "/riverside-cycles/shop", "target": "/riverside-cycles/bikes", "target_statuscode": 301 },
+    {
+      "source_path": "/riverside-cycles/shop",
+      "target": "/riverside-cycles/bikes",
+      "target_statuscode": 301
+    },
     {
       "source_path": "/riverside-cycles/service",
       "target": "/riverside-cycles/workshop/repairs",
       "target_statuscode": 301
     }
   ],
-  "groups": [{ "title": "Editors", "description": "Edit pages and content of Riverside Cycles" }],
+  "groups": [
+    {
+      "title": "Editors",
+      "description": "Edit pages and content of Riverside Cycles"
+    }
+  ],
   "users": [
     {
       "username": "alex.editor",
@@ -219,6 +244,11 @@
       "email": "alex@riverside-cycles.example",
       "group": "Editors"
     },
-    { "username": "sam.writer", "realName": "Sam Writer", "email": "sam@riverside-cycles.example", "group": "Editors" }
+    {
+      "username": "sam.writer",
+      "realName": "Sam Writer",
+      "email": "sam@riverside-cycles.example",
+      "group": "Editors"
+    }
   ]
 }

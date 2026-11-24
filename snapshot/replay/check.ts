@@ -106,6 +106,10 @@ const served = values.serve
     ? await startReplayExport(values.export)
     : null;
 const base = values.serve ? `/${major}` : values.export ? `/demo/${major}` : '';
+/** A cancelled request for a file every replay has: below the major, or the export's shared `_playground/` */
+const cancelledFile = new RegExp(
+  String.raw` (?:${values.export ? '/demo' : ''})?/_(?:assets|replay|playground)/\S+ net::ERR_ABORTED$`,
+);
 try {
   await Promise.all(shards(opened, shardCount).map(([first, steps], shard) => replay(shard, first, steps)));
 } finally {
@@ -302,8 +306,7 @@ async function replay(shard: number, first: number, steps: Step[]): Promise<void
     const answerable = (line: string) =>
       // files every export has: the next navigation cancelled them (the runtime's own modules included). `_playground/`
       // sits at the export's base, above `<base><major>`, so its path keeps the base after `unbase()`
-      / (?:\/[^\s/]+)*\/_(?:assets|replay|playground)\/\S+ net::ERR_ABORTED$/.test(line) ||
-      (line.endsWith(' net::ERR_ABORTED') && entries.has(keyOfFailed(line)));
+      cancelledFile.test(line) || (line.endsWith(' net::ERR_ABORTED') && entries.has(keyOfFailed(line)));
     const failed = replayed.failed.map((line) => untoken(unbase(line))).filter((line) => !answerable(line));
     why.push(...extra(replayed.errors.map(unbase), recorded.errors), ...extra(failed, recorded.failed.map(untoken)));
     // A miss counts unless the same request failed in the recording too (core aborts some icon requests itself)

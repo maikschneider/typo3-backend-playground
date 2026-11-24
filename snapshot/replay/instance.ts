@@ -102,7 +102,7 @@ export function demoPages(instance: Instance): number[] {
   const curated = [pageTitles.curatedRoot, ...pageTitles.curated].map((title) => {
     const uids = sql(
       instance,
-      `SELECT uid FROM pages WHERE deleted = 0 AND sys_language_uid = 0 AND title = '${title}'`,
+      `SELECT uid FROM pages WHERE deleted = 0 AND sys_language_uid = 0 AND title = '${title.replaceAll("'", "''")}'`,
     );
     if (uids.length !== 1) throw new Error(`curated page '${title}' found ${uids.length}×`);
     return Number(uids[0]);
