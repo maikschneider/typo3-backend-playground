@@ -41,6 +41,16 @@ if (major !== 13 && major !== 14) throw new Error('usage: run.ts <13|14> [--dock
 const out = values.out ?? join(repoRoot, '.cache', 'replay', `rec-v${major}`);
 const linkBudget = Number(values.links);
 const state = readState(major);
+/** The request key of the document an action asks for (a tree click asks the module for a page: no own URL) */
+function targetKey(action: Action): string | null {
+  if (action.kind === 'module') return requestKey('GET', action.path, action.params ? `?${action.params}` : '', '', '');
+  if (action.kind === 'link') {
+    const url = new URL(action.href, 'http://recording');
+    return requestKey('GET', url.pathname, url.search, '', '');
+  }
+  return null;
+}
+
 const instance = replayInstance(major, values.docker, (line) => console.log(line));
 const origin = new URL(state.url).origin;
 
@@ -69,8 +79,9 @@ try {
   const writes: string[] = [];
 
   const walker = new Walker(page, mainUrl, join(out, 'shots'), state.password);
-  walker.onStep = (key) => {
+  walker.onStep = (key, action) => {
     store.step = key;
+    store.target = targetKey(action);
   };
   walker.onReopen = () => store.forget(store.step);
   // A checksum after every step names the step that wrote (about 0.3 s each). It is taken after the settings are

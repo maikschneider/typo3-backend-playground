@@ -140,7 +140,7 @@ export class Walker {
   /** Actions that opened only after a frame reload */
   readonly retries: string[] = [];
   /** Called with the key of each step before it starts (the store files responses under it) */
-  onStep: (key: string) => void = () => {};
+  onStep: (key: string, action: Action) => void = () => {};
   /** Called when the current step opens its target again: what it recorded so far isn't the answer */
   onReopen: () => Promise<void> = async () => {};
   private errors: string[] = [];
@@ -180,7 +180,7 @@ export class Walker {
   /** Runs one action and records its step; a module that doesn't open gets one frame reload and a retry. */
   async run(action: Action): Promise<Step> {
     const key = actionKey(action);
-    this.onStep(key);
+    this.onStep(key, action);
     if (action.kind === 'module') await this.coldStart();
     let opened = await this.perform(action);
     if (!opened) {

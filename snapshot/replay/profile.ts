@@ -38,10 +38,16 @@ export function replayPackages(major: Major): string[] {
 }
 
 /**
- * Pages of the walk plan (13.3): styleguide's frontend demo root, its first five subpages and the TCA demo page
- * `elements basic`. Uids differ per instance, so they are looked up by title after the content is generated.
+ * Pages of the walk plan (13.3): styleguide's frontend demo root, its first five subpages, the TCA demo page
+ * `elements basic`, and the curated site's root with three pages that show its content types (`snapshot/replay/demo/
+ * site.json`). Uids differ per instance, so they are looked up by title after the content is generated.
  */
-export const pageTitles = { frontendRoot: 'styleguide frontend demo', tca: 'elements basic' } as const;
+export const pageTitles = {
+  frontendRoot: 'styleguide frontend demo',
+  tca: 'elements basic',
+  curatedRoot: 'Riverside Cycles',
+  curated: ['Repairs', 'City bikes', 'Journal'],
+} as const;
 
 /**
  * Tables and columns that change by logging in and looking, not by writing: excluded from the database checksum

@@ -1,0 +1,254 @@
+{
+  "$comment": "Curated demo site of the replay recording instance (PLAN.md 13.2, D13-2): imported by snapshot/replay/demo.php with DataHandler after styleguide's trees. A fictional bicycle workshop; images are generated (snapshot/replay/demo/images, no third-party rights). Edit here, re-record (boot.ts + run.ts).",
+  "site": {
+    "identifier": "riverside-cycles",
+    "base": "/riverside-cycles/",
+    "websiteTitle": "Riverside Cycles"
+  },
+  "template": {
+    "title": "Riverside Cycles",
+    "constants": "site.brand = Riverside Cycles\nsite.imprint = /riverside-cycles/imprint",
+    "config": "page = PAGE\npage {\n  meta.viewport = width=device-width, initial-scale=1\n  cssInline.10 = TEXT\n  cssInline.10.value (\n    body { margin: 0; font: 17px/1.6 system-ui, sans-serif; color: #1f2a44; background: #f7f3ec; }\n    header, main, footer { max-width: 60rem; margin: 0 auto; padding: 1.5rem; }\n    header { display: flex; gap: 2rem; align-items: baseline; flex-wrap: wrap; }\n    header strong { font-size: 1.4rem; }\n    nav a { margin-right: 1rem; color: inherit; }\n    img { max-width: 100%; height: auto; border-radius: 6px; }\n    table { border-collapse: collapse; } td, th { border-bottom: 1px solid #d8cfc0; padding: .4rem .8rem; text-align: left; }\n    footer { color: #6b6b6b; font-size: .9rem; }\n  )\n  10 = COA\n  10 {\n    10 = TEXT\n    10.value = {$site.brand}\n    10.typolink.parameter.data = leveluid:0\n    10.wrap = <header><strong>|</strong>\n    20 = HMENU\n    20.wrap = <nav>|</nav></header><main>\n    20.1 = TMENU\n    20.1.NO.allWrap = |\n    30 < styles.content.get\n    40 = COA\n    40.wrap = </main><footer>|</footer>\n    40.10 = TEXT\n    40.10.value = Riverside Cycles · a fictional workshop for the TYPO3 backend demo ·&nbsp;\n    40.20 = TEXT\n    40.20.value = Imprint\n    40.20.typolink.parameter = {$site.imprint}\n  }\n}\nconfig.pageTitleSeparator = ·\nconfig.pageTitleSeparator.noTrimWrap = | | |"
+  },
+  "pages": [
+    {
+      "title": "Riverside Cycles",
+      "fields": {
+        "is_siteroot": 1,
+        "nav_title": "Home",
+        "seo_title": "Riverside Cycles – bicycle workshop by the river",
+        "description": "Repairs, bike fitting and hand-picked city and gravel bikes, two minutes from the river path."
+      },
+      "content": [
+        {
+          "CType": "textmedia",
+          "header": "Bikes that keep rolling",
+          "header_layout": 1,
+          "bodytext": "<p>We repair, fit and sell bicycles for everyday riding. Bring your bike in the morning, ride home in the evening.</p>",
+          "imageorient": 25,
+          "images": ["workshop.jpg"]
+        },
+        {
+          "CType": "bullets",
+          "header": "Why riders come back",
+          "bodytext": "Same-day repairs for most jobs\nFixed prices, agreed before we start\nA free check-up three months after every purchase"
+        },
+        {
+          "CType": "menu_subpages",
+          "header": "Find your way around",
+          "pages": "self"
+        }
+      ],
+      "children": [
+        {
+          "title": "Workshop",
+          "fields": {
+            "description": "Repairs and bike fitting at Riverside Cycles."
+          },
+          "content": [
+            {
+              "CType": "text",
+              "header": "Our workshop",
+              "bodytext": "<p>Two mechanics, four repair stands and a coffee machine. Most repairs are done the same day; for larger jobs we call you with a fixed price first.</p>"
+            },
+            {
+              "CType": "menu_subpages",
+              "header": "Services",
+              "pages": "self"
+            }
+          ],
+          "children": [
+            {
+              "title": "Repairs",
+              "content": [
+                {
+                  "CType": "textpic",
+                  "header": "Repairs",
+                  "bodytext": "<p>From a flat tyre to a full drivetrain overhaul. We use parts that fit your bike and your budget, and we show you what we replaced.</p>",
+                  "imageorient": 17,
+                  "images": ["repairs.jpg"]
+                },
+                {
+                  "CType": "table",
+                  "header": "Prices",
+                  "bodytext": "Service|Price|Time\nPuncture repair|€ 15|20 min\nBrake service|€ 35|45 min\nDrivetrain clean and adjust|€ 49|1 h\nFull service|€ 119|half a day",
+                  "table_delimiter": 124,
+                  "table_header_position": 1
+                }
+              ]
+            },
+            {
+              "title": "Bike fitting",
+              "content": [
+                {
+                  "CType": "textmedia",
+                  "header": "Bike fitting",
+                  "bodytext": "<p>Saddle height, reach and handlebar position decide whether a ride is a pleasure. A fitting takes an hour and comes with notes you can take to any bike.</p>",
+                  "imageorient": 0,
+                  "images": ["fitting.jpg"]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "title": "Bikes",
+          "content": [
+            {
+              "CType": "text",
+              "header": "Bikes we sell",
+              "bodytext": "<p>A small range we ride ourselves. Every bike leaves the shop fitted to its rider.</p>"
+            },
+            {
+              "CType": "menu_subpages",
+              "header": "Our range",
+              "pages": "self"
+            }
+          ],
+          "children": [
+            {
+              "title": "City bikes",
+              "content": [
+                {
+                  "CType": "textmedia",
+                  "header": "City bikes",
+                  "bodytext": "<p>Upright position, hub gears, lights and mudguards. Built for the commute in any weather.</p>",
+                  "imageorient": 25,
+                  "images": ["city-bike.jpg"]
+                },
+                {
+                  "CType": "bullets",
+                  "header": "Included",
+                  "bodytext": "Dynamo lights\nFull mudguards and a rear rack\nA lock that fits the frame"
+                }
+              ]
+            },
+            {
+              "title": "Gravel bikes",
+              "content": [
+                {
+                  "CType": "textmedia",
+                  "header": "Gravel bikes",
+                  "bodytext": "<p>Wide tyres, relaxed geometry and room for bags: for gravel roads, forest tracks and the long way home.</p>",
+                  "imageorient": 26,
+                  "images": ["gravel-bike.jpg"]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "title": "Journal",
+          "content": [
+            {
+              "CType": "menu_subpages",
+              "header": "From the journal",
+              "pages": "self"
+            }
+          ],
+          "children": [
+            {
+              "title": "Spring tune-up checklist",
+              "fields": {
+                "abstract": "Five things to check before the first long ride of the year."
+              },
+              "content": [
+                {
+                  "CType": "bullets",
+                  "header": "Spring tune-up checklist",
+                  "bullets_type": 1,
+                  "bodytext": "Pump the tyres to the pressure printed on the sidewall\nSqueeze both brakes: the lever must stop well before the handlebar\nClean and oil the chain\nCheck that the lights work\nTighten the bolts of stem, saddle and rack"
+                }
+              ]
+            },
+            {
+              "title": "Riding the river path",
+              "fields": {
+                "abstract": "Our favourite after-work loop, 24 km and flat."
+              },
+              "content": [
+                {
+                  "CType": "textmedia",
+                  "header": "Riding the river path",
+                  "bodytext": "<p>Start at the shop, follow the river downstream to the old ferry, cross the bridge and come back on the other bank. 24 km, no hills, two cafés on the way.</p>",
+                  "imageorient": 0,
+                  "images": ["river-path.jpg"]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "title": "About us",
+          "content": [
+            {
+              "CType": "text",
+              "header": "About us",
+              "bodytext": "<p>Riverside Cycles opened in a former boat house. We are a team of four who like bicycles that work and riders who use them.</p>"
+            },
+            {
+              "CType": "header",
+              "header": "Opening hours",
+              "subheader": "Monday to Friday 8–18, Saturday 9–14"
+            }
+          ]
+        },
+        {
+          "title": "Contact",
+          "content": [
+            {
+              "CType": "text",
+              "header": "Contact",
+              "bodytext": "<p>Riverside Cycles<br>1 Boat House Lane<br>Riverside</p><p>Phone 000 123 456 · hello@riverside-cycles.example</p>"
+            }
+          ]
+        },
+        {
+          "title": "Imprint",
+          "fields": {
+            "nav_hide": 1
+          },
+          "content": [
+            {
+              "CType": "text",
+              "header": "Imprint",
+              "bodytext": "<p>Riverside Cycles is fictional: a demo site for the TYPO3 backend playground.</p>"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "redirects": [
+    {
+      "source_path": "/riverside-cycles/shop",
+      "target": "/riverside-cycles/bikes",
+      "target_statuscode": 301
+    },
+    {
+      "source_path": "/riverside-cycles/service",
+      "target": "/riverside-cycles/workshop/repairs",
+      "target_statuscode": 301
+    }
+  ],
+  "groups": [
+    {
+      "title": "Editors",
+      "description": "Edit pages and content of Riverside Cycles"
+    }
+  ],
+  "users": [
+    {
+      "username": "alex.editor",
+      "realName": "Alex Editor",
+      "email": "alex@riverside-cycles.example",
+      "group": "Editors"
+    },
+    {
+      "username": "sam.writer",
+      "realName": "Sam Writer",
+      "email": "sam@riverside-cycles.example",
+      "group": "Editors"
+    }
+  ]
+}
