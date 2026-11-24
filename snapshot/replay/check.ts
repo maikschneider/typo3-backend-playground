@@ -300,8 +300,9 @@ async function replay(shard: number, first: number, steps: Step[]): Promise<void
     // A request the page cancelled itself (next navigation) is timing, not a gap, when the replay had the answer: an
     // asset from disk, or a stored answer
     const answerable = (line: string) =>
-      // files every export has: the next navigation cancelled them (the runtime's own modules included)
-      / \/_(?:assets|replay|playground)\/\S+ net::ERR_ABORTED$/.test(line) ||
+      // files every export has: the next navigation cancelled them (the runtime's own modules included). `_playground/`
+      // sits at the export's base, above `<base><major>`, so its path keeps the base after `unbase()`
+      / (?:\/[^\s/]+)*\/_(?:assets|replay|playground)\/\S+ net::ERR_ABORTED$/.test(line) ||
       (line.endsWith(' net::ERR_ABORTED') && entries.has(keyOfFailed(line)));
     const failed = replayed.failed.map((line) => untoken(unbase(line))).filter((line) => !answerable(line));
     why.push(...extra(replayed.errors.map(unbase), recorded.errors), ...extra(failed, recorded.failed.map(untoken)));

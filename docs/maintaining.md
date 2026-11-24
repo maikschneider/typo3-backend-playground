@@ -47,7 +47,7 @@ Screenshots, both normalized bodies on a difference and a browser trace of a fai
 Recordings of every core module for a static demo backend (PLAN.md 13). `serve --replay` and `export --replay` answer from them.
 
 ```sh
-node snapshot/replay/boot.ts 14 --docker   # demo instance (32 sysexts, styleguide trees), left running on :18314
+node snapshot/replay/boot.ts 14 --docker   # demo instance (32 sysexts, styleguide trees, the Riverside Cycles site), left running on :18314
 node snapshot/replay/run.ts 14 --docker    # walk it, write .cache/replay/rec-v14/ (store, walk.json, shots, report.json)
 npm run sync:replay -- 14                  # public assets of every recorded sysext → .cache/replay-public/v14/ (G7 notices, SOURCE.md)
 node snapshot/replay/check.ts 14           # replay every step from the store and those assets alone (4 contexts, --shards), compare with the recording
@@ -58,6 +58,8 @@ node snapshot/replay/links.ts 14           # link closure: backend URLs in store
 node snapshot/replay/budget.ts 14          # budget R2: gzip transfer of a cold frame, the largest screen and the whole export
 node snapshot/replay/boot.ts 14 stop --docker
 ```
+
+The curated demo site lives in `snapshot/replay/demo/site.json` (pages with content, TypoScript, redirects, editors) and `demo/images/`; `boot.ts` imports it with `snapshot/replay/demo.php` (DataHandler). Edit the JSON, then boot and record again; `tests/unit/replay-demo.test.ts` checks titles, content types and images before a long run. Page titles are lookup keys (`pageTitles` in `profile.ts`): keep them unique. Record with the Mac awake: `caffeinate -is` (on AC power); a closed lid on battery still sleeps.
 
 To look at it: `tbp serve --replay ~/Sites/typo3-backend-playground/.cache/replay-bundle` in a project, then `/14/typo3/`; static: `tbp export --replay <bundle> --base /demo/ --out site --serve`. `--replay` also takes a `replay-v<major>.tar.gz` or a folder of them (the artifacts of `replay.yml`, downloaded side by side), and refuses a recording of another TYPO3 tag than the installed core. Archives come from elsewhere: links, entries outside `v<major>/store|public` and body names with a path are refused, never relaxed — they would let serve and export read any file of the machine.
 

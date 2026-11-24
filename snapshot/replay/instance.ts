@@ -65,6 +65,11 @@ export function installReplayInstance(instance: Instance): number[] {
   instance.install();
   // styleguide's frontend generator: pages with content for the page modules
   instance.output(`${instance.typo3} styleguide:generate frontend --create`);
+  // The curated site (D13-2): a website beside the test fixtures, so the homepage demo shows real content
+  const demo = join(repoRoot, 'snapshot', 'replay', 'demo');
+  instance.output(
+    `${instance.php} ${join(repoRoot, 'snapshot', 'replay', 'demo.php')} ${join(demo, 'site.json')} ${join(demo, 'images')}`,
+  );
   instance.output(`${instance.typo3} cache:flush`);
   clearLog(instance);
   return demoPages(instance);
@@ -94,7 +99,15 @@ export function demoPages(instance: Instance): number[] {
     instance,
     `SELECT uid FROM pages WHERE pid = ${root[0]} AND deleted = 0 AND sys_language_uid = 0 ORDER BY sorting LIMIT 5`,
   );
-  return [Number(root[0]), ...children.map(Number), Number(tca[0])];
+  const curated = [pageTitles.curatedRoot, ...pageTitles.curated].map((title) => {
+    const uids = sql(
+      instance,
+      `SELECT uid FROM pages WHERE deleted = 0 AND sys_language_uid = 0 AND title = '${title}'`,
+    );
+    if (uids.length !== 1) throw new Error(`curated page '${title}' found ${uids.length}×`);
+    return Number(uids[0]);
+  });
+  return [Number(root[0]), ...children.map(Number), Number(tca[0]), ...curated];
 }
 
 /**
