@@ -87,8 +87,8 @@ describe('project website', () => {
       assert.ok(local.some((url) => url.includes(`/demo/v${major}/`)));
       assert.equal(
         local.some((url) => url.includes(`/backend/${major}/typo3/`)),
-        Boolean(replay) && majors.length === 2,
-        'the backend section follows the recording',
+        Boolean(replay),
+        'the backend section links exactly the exported versions',
       );
       for (const url of local) {
         const response = await fetch(url);

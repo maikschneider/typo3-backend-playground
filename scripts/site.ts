@@ -15,7 +15,7 @@ import { ReplaySource } from '../src/replay/source.ts';
  * `--replay` (a bundle, `replay-v<major>.tar.gz` or a folder of them, PLAN.md 13.6) the recorded TYPO3 backend joins
  * it below `backend/<major>/typo3/` (`examples/backend`, a project without modules): a second export, so the tour
  * keeps its own page tree and the recording answers exactly what the replay contract checks. Without a recording of
- * every major, the landing page's backend section (`<!-- backend -->…<!-- /backend -->`) is left out.
+ * a version (or one of another core than the synced one), the landing page links only the others.
  *
  *   npm run site -- [--base /typo3-backend-playground/] [--out .cache/site] [--typo3 13,14] [--replay <bundle>]
  *                   [--serve] [--port 8080]
@@ -42,13 +42,22 @@ function prepareOut(out: string): void {
   mkdirSync(out, { recursive: true });
 }
 
-/** Keeps or drops the landing page's backend section (`<!-- backend -->…<!-- /backend -->`). */
-function landing(file: string, backend: boolean): void {
+/**
+ * The landing page's backend section (`<!-- backend -->…<!-- /backend -->`): its `<!-- backend-links -->` become a
+ * link per exported version (newest first), or the section goes when none was exported.
+ */
+function landing(file: string, majors: Major[]): void {
   const html = readFileSync(file, 'utf8');
   const section = /<!-- backend -->([\s\S]*?)<!-- \/backend -->\n?/g;
+  const links = [...majors]
+    .sort((a, b) => b - a)
+    .map((major) => `<a href="backend/${major}/typo3/">TYPO3 ${major}</a>`)
+    .join(' · ');
   writeFileSync(
     file,
-    html.replace(section, (_, inner: string) => (backend ? inner : '')),
+    html.replace(section, (_, inner: string) =>
+      majors.length > 0 ? inner.replace('<!-- backend-links -->', links) : '',
+    ),
   );
 }
 
@@ -67,7 +76,16 @@ export async function buildSite(options: SiteOptions): Promise<void> {
       majors: options.majors,
     });
     for (const warning of result.warnings) console.warn(`warning: ${warning}`);
-    const recorded = bundle ? options.majors.filter((major) => ReplaySource.exists(bundle.dir, major)) : [];
+    // An optional part: a recording of another core than the synced one (a pin change before its replay contract
+    // ran) leaves that version's backend out instead of failing the site
+    const recorded = bundle
+      ? options.majors.filter((major) => {
+          if (!ReplaySource.exists(bundle.dir, major)) return false;
+          const mismatch = ReplaySource.mismatch(bundle.dir, major);
+          if (mismatch) console.warn(`warning: ${mismatch}; the site leaves it out`);
+          return mismatch === null;
+        })
+      : [];
     if (bundle && recorded.length > 0) {
       const backend = await exportSite(new Project(join(packageRoot, 'examples/backend')), {
         out: join(out, 'backend'),
@@ -77,13 +95,13 @@ export async function buildSite(options: SiteOptions): Promise<void> {
       });
       for (const warning of backend.warnings) console.warn(`warning: ${warning}`);
     }
-    const complete = recorded.length === options.majors.length;
-    if (bundle && !complete) {
+    if (bundle && recorded.length < options.majors.length) {
+      const missing = options.majors.filter((major) => !recorded.includes(major));
       console.warn(
-        `warning: ${options.replay} has no recording of every TYPO3 version; the landing page leaves the backend out`,
+        `warning: no usable recording of TYPO3 ${missing.join(', ')}: the landing page links only the others`,
       );
     }
-    landing(join(out, 'index.html'), complete);
+    landing(join(out, 'index.html'), recorded);
   } finally {
     bundle?.dispose();
   }
