@@ -1,0 +1,5 @@
+{
+  "name": "TYPO3 backend demo",
+  "typo3": [13, 14],
+  "extensions": ["packages/backend_demo"]
+}

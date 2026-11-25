@@ -243,3 +243,14 @@ footer {
 footer a {
   color: var(--chrome-text);
 }
+
+/* The recorded backend (only in a site built with --replay) */
+.hero .backend {
+  margin: -1rem 0 2rem;
+  color: #d9d5ea;
+}
+
+.hero .backend a {
+  color: var(--accent);
+  font-weight: 600;
+}

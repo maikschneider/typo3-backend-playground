@@ -1175,6 +1175,18 @@ heaviest screen by gzip transfer (13 list, 14 `system/config?tree=tca`) 0.98 / 1
 | P13d | ~~`export --replay` with the dispatcher (stubs, fetch shim, label modules, form submits), `embed.html`, update behaviour, honest writes~~ **done** | 3–4 days |
 | P13e | ~~replay contract + link closure in `snapshot.yml`, archives, R2~~ **done** (`replay.yml`) | 2–3 days |
 | P13f | ~~curated demo site `.t3d` (D13-2)~~ **done** (`site.json` + DataHandler, see 13.2) | 2–3 days |
+| P13g | ~~the recorded backend on the website (`site --replay`, `pages.yml`)~~ **done**, see below | 1 day |
+
+`[as-built]` P13g: `npm run site -- --replay <bundle>` adds the recorded backend as a **second export** below
+`backend/<major>/typo3/` (`examples/backend`, a project whose one extension has no modules), next to the showcase in
+`demo/` (Maik, 2026-11-24: two demos side by side). One export with both would put the showcase into the recorded
+frame, whose page tree isn't the tour's (its steps 6–7 click the showcase's mocked pages); the second export is also
+exactly what `check.ts --export` proves. Cost: the core assets twice on the host. The landing page links the backend
+(`<!-- backend -->` section) only when every version has a recording; `pages.yml` fetches the newest `replay-v<major>`
+artifacts built on `main` and builds without the backend (warning) when there are none. `tests/e2e/site/` with
+`TBP_SITE_REPLAY` opens `backend/<major>/typo3/` (recorded dashboard, badge, the record list of the styleguide root,
+console clean). R2 budget confirmed by Maik (2026-11-24): frame 2 MB, screen 2.5 MB, total 20 MB. The GitHub Pages
+measurement waits for the deploy (`PAGES_ENABLED`, Maik's decision).
 
 `[review]` About **4–6 weeks** for A + B (first estimate 2.5–3.5 was optimistic: normalization, the answer chain and
 update behaviour were under-counted), plus 1–2 days for the Install Tool first screens (D13-3) and the curated site
