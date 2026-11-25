@@ -361,13 +361,18 @@ export class Walker {
 
   /**
    * Waits until the step is done: network idle and a fixed 800 ms (the navigation reaches the module iframe after the
-   * network went quiet once), then the iframe's DOM unchanged for 500 ms (at most 5 s: components that load more,
+   * network went quiet once), then the iframe's own load event (`page`'s network idle is the top frame's, long reached:
+   * a module document that was committed but not loaded yet gave a blank shot on a slow runner), then the iframe's DOM
+   * unchanged for 500 ms (at most 5 s: components that load more,
    * such as CodeMirror replacing textareas, finish later), then network idle again for what that started. The DOM
    * check alone is not enough: it can watch the previous document and finish before the new one loads.
    */
   private async settle(): Promise<void> {
     await this.page.waitForLoadState('networkidle', { timeout: 15_000 }).catch(() => {});
     await this.page.waitForTimeout(800);
+    await this.frame()
+      ?.waitForLoadState('load', { timeout: 15_000 })
+      .catch(() => {});
     await (this.frame() ?? this.page.mainFrame())
       .evaluate(
         () =>
