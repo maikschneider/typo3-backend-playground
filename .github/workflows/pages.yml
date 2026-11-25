@@ -1,6 +1,7 @@
 name: Pages
 
-# Builds the project website (landing page + showcase demo for TYPO3 13 and 14) as a Pages artifact.
+# Builds the project website (landing page + showcase demo for TYPO3 13 and 14, plus the recorded backend from the
+# newest replay archives of main) as a Pages artifact.
 # Deploying is switched off: it needs the repository variable PAGES_ENABLED=true (docs/maintaining.md, "Website").
 on:
   push:
@@ -12,6 +13,7 @@ on:
       - "docs/assets/**"
       - "scripts/site.ts"
       - "examples/showcase/**"
+      - "examples/backend/**"
       - "src/**"
       - "package.json"
       - ".github/workflows/pages.yml"
@@ -28,6 +30,10 @@ jobs:
   build:
     name: Build site
     runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+      # the replay archives are artifacts of other runs
+      actions: read
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -38,8 +44,29 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm run sync 13 14
+      # The recorded backend (PLAN.md 13.6): the newest replay-v<major> archives built on main. replay.yml uploads one
+      # only from a clean contract (its own runs and sync.yml's). Without both, the site leaves the backend out.
+      - name: Fetch the replay archives
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p .cache/replay-archives
+          for major in 13 14; do
+            id=$(gh api "repos/$GITHUB_REPOSITORY/actions/artifacts?name=replay-v$major&per_page=50" \
+              -q '[.artifacts[] | select((.expired | not) and .workflow_run.head_branch == "main")][0].id // empty')
+            if [ -z "$id" ]; then
+              echo "::warning::no replay-v$major archive from main: the site leaves the recorded backend out"
+              continue
+            fi
+            gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/$id/zip" > "$RUNNER_TEMP/replay-v$major.zip"
+            unzip -o -q "$RUNNER_TEMP/replay-v$major.zip" -d .cache/replay-archives
+          done
+          ls -l .cache/replay-archives
       # SITE_BASE: the URL path the site is served from; defaults to GitHub Pages of this repository.
-      - run: npm run site -- --out _site --base "$SITE_BASE"
+      - run: |
+          replay=()
+          if compgen -G '.cache/replay-archives/replay-v*.tar.gz' > /dev/null; then replay=(--replay .cache/replay-archives); fi
+          npm run site -- --out _site --base "$SITE_BASE" "${replay[@]}"
         env:
           SITE_BASE: ${{ vars.SITE_BASE || format('/{0}/', github.event.repository.name) }}
       - uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0

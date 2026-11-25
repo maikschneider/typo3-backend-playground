@@ -12,17 +12,20 @@ import type { PlaygroundServer } from '../../../src/server/server.ts';
 
 /**
  * The project website (`npm run site`, `.github/workflows/pages.yml`) served below the GitHub Pages sub-path:
- * the landing page, its links and the live demo of every synced TYPO3 version.
+ * the landing page, its links and the live demo of every synced TYPO3 version. With `TBP_SITE_REPLAY=<bundle or
+ * folder of replay-v<major>.tar.gz>` the site carries the recorded backend too (`backend/<major>/typo3/`), and its
+ * frame and a core module are checked; without it those tests are skipped.
  */
 const base = '/typo3-backend-playground/';
 const steps = 7;
 // CI syncs one major per recipe job (`test:recipes:<major>`)
 const majors = ([13, 14] as Major[]).filter((major) => existsSync(join(typo3Dir(major), 'manifest.json')));
+const replay = process.env.TBP_SITE_REPLAY;
 const state = {} as { server: PlaygroundServer; browser: Browser; site: string };
 
 before(async () => {
   state.site = mkdtempSync(join(tmpdir(), 'tbp-e2e-site-'));
-  await buildSite({ out: state.site, base, majors });
+  await buildSite({ out: state.site, base, majors, ...(replay ? { replay } : {}) });
   state.server = await serveStatic(state.site, base, { port: 0, host: '127.0.0.1' });
   state.browser = await launchChromium();
 });
@@ -82,6 +85,11 @@ describe('project website', () => {
           !missing.some((other) => url.includes(`/demo/v${other}/`) || url.includes(`/demo/_t3/${other}/`)),
       );
       assert.ok(local.some((url) => url.includes(`/demo/v${major}/`)));
+      assert.equal(
+        local.some((url) => url.includes(`/backend/${major}/typo3/`)),
+        Boolean(replay),
+        'the backend section links exactly the exported versions',
+      );
       for (const url of local) {
         const response = await fetch(url);
         await response.arrayBuffer();
@@ -103,6 +111,40 @@ describe('project website', () => {
       }
       const url = new URL(page.url());
       assert.ok(url.pathname.startsWith(`${base}demo/${major}/typo3/`), url.pathname);
+      assert.deepEqual(errors, []);
+      await close();
+    });
+
+    it(`TYPO3 ${major}: site: backend/${major}/typo3/ is the recorded backend`, {
+      skip: replay ? false : 'TBP_SITE_REPLAY not set',
+    }, async () => {
+      const { page, errors, close } = await open(`${base}backend/${major}/typo3/`);
+      const settled = (identifier: string) =>
+        page.waitForFunction(
+          (name) => {
+            const doc = document.querySelector<HTMLIFrameElement>('iframe[name="list_frame"]')?.contentDocument;
+            return doc?.readyState === 'complete' && doc.querySelector(`[data-module-name="${name}"]`) !== null;
+          },
+          identifier,
+          { timeout: 30_000 },
+        );
+      // The recorded start module, under the recording's badge; idle first: navigating away cancels its requests
+      await settled('dashboard');
+      await page.waitForLoadState('networkidle');
+      assert.equal(await page.getByText('Recorded TYPO3 backend').count(), 1);
+      // A core module the playground alone can't show: the record list of the styleguide root, recorded
+      const list = major === 13 ? 'web_list' : 'records';
+      await page.evaluate(
+        (identifier) =>
+          (
+            window as unknown as { TYPO3: { ModuleMenu: { App: { showModule: (i: string, p: string) => unknown } } } }
+          ).TYPO3.ModuleMenu.App.showModule(identifier, 'id=1'),
+        list,
+      );
+      await settled(list);
+      const frame = page.frameLocator('iframe[name="list_frame"]');
+      assert.equal(await frame.getByText('Not in this demo').count(), 0);
+      assert.ok((await frame.locator('table').count()) > 0, 'the record list has tables');
       assert.deepEqual(errors, []);
       await close();
     });

@@ -70,6 +70,12 @@ describe('replay: archives and the installed tag', () => {
     const bundle = scratch('old-tag');
     writeReplayBundle(bundle, [], {}, 'v14.0.0');
     assert.throws(() => new ReplaySource(bundle, 14), /recorded with v14\.0\.0, the installed core is v14\./);
+    // what the website asks first, to leave the version out instead of failing (scripts/site.ts)
+    assert.match(ReplaySource.mismatch(bundle, 14) ?? '', /recorded with v14\.0\.0/);
+    assert.equal(ReplaySource.mismatch(bundle, 13), null, 'no recording of 13: nothing to mismatch');
+    const current = scratch('current-tag');
+    writeReplayBundle(current, []);
+    assert.equal(ReplaySource.mismatch(current, 14), null);
   });
 
   /** A bundle turned into `replay-v14.tar.gz` after `change` edited it */

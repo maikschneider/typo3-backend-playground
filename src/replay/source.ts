@@ -88,6 +88,18 @@ function modulesInformation(html: string): Record<string, ModuleLink> {
   return JSON.parse(json) as Record<string, ModuleLink>;
 }
 
+/**
+ * Why a recording of `tag` can't serve the installed core (`dist/typo3/v<major>`), or null: the prototype renders with
+ * the installed core, another patch level than the recording would mix two cores in one frame.
+ */
+function tagMismatch(major: Major, tag: string): string | null {
+  const installed = join(typo3Dir(major), 'manifest.json');
+  if (!existsSync(installed)) return null;
+  const current = (JSON.parse(readFileSync(installed, 'utf8')) as { tag: string }).tag;
+  if (current === tag) return null;
+  return `the replay of TYPO3 ${major} was recorded with ${tag}, the installed core is ${current}: use a recording of ${current} (replay.yml records one after each pin change, artifact replay-v${major})`;
+}
+
 export class ReplaySource {
   readonly major: Major;
   readonly manifest: Manifest;
@@ -103,6 +115,12 @@ export class ReplaySource {
     return existsSync(join(dir, `v${major}`, 'store', 'manifest.json'));
   }
 
+  /** Why the recording of `major` in `dir` can't serve the installed core, or null (also when there is none) */
+  static mismatch(dir: string, major: Major): string | null {
+    if (!ReplaySource.exists(dir, major)) return null;
+    return tagMismatch(major, readManifest(join(dir, `v${major}`, 'store')).tag);
+  }
+
   constructor(dir: string, major: Major) {
     this.major = major;
     this.storeDir = join(dir, `v${major}`, 'store');
@@ -115,17 +133,8 @@ export class ReplaySource {
       throw new Error(`${this.storeDir} holds TYPO3 ${this.manifest.major}, not ${major}`);
     }
     this.assets = readAssetsManifest(this.publicDir, major, this.manifest.tag);
-    // The prototype renders with the installed core (`dist/typo3/v<major>`): another patch level than the recording
-    // would mix two cores in one frame
-    const installed = join(typo3Dir(major), 'manifest.json');
-    if (existsSync(installed)) {
-      const { tag } = JSON.parse(readFileSync(installed, 'utf8')) as { tag: string };
-      if (tag !== this.manifest.tag) {
-        throw new Error(
-          `the replay of TYPO3 ${major} was recorded with ${this.manifest.tag}, the installed core is ${tag}: use a recording of ${tag} (replay.yml records one after each pin change, artifact replay-v${major})`,
-        );
-      }
-    }
+    const mismatch = tagMismatch(major, this.manifest.tag);
+    if (mismatch) throw new Error(mismatch);
     const index = readStoreIndex(this.storeDir);
     this.entries = new Map(index.map((entry) => [entry.key, entry]));
     // Recorded frontend pages (outside `/typo3`, not the Install Tool): their URLs move below the prefix too
