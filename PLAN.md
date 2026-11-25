@@ -1184,7 +1184,7 @@ frame, whose page tree isn't the tour's (its steps 6–7 click the showcase's mo
 exactly what `check.ts --export` proves. Cost: the core assets twice on the host. The landing page links the backend
 (`<!-- backend -->` section) only when every version has a recording; `pages.yml` fetches the newest `replay-v<major>`
 artifacts built on `main` and builds without the backend (warning) when there are none. `tests/e2e/site/` with
-`TBP_SITE_REPLAY` opens `backend/<major>/typo3/` (recorded dashboard, badge, the record list of the styleguide root,
+`TBP_REPLAY` opens `backend/<major>/typo3/` (recorded dashboard, badge, the record list of the styleguide root,
 console clean). R2 budget confirmed by Maik (2026-11-24): frame 2 MB, screen 2.5 MB, total 20 MB. The GitHub Pages
 measurement waits for the deploy (`PAGES_ENABLED`, Maik's decision).
 

@@ -12,7 +12,7 @@ import type { PlaygroundServer } from '../../../src/server/server.ts';
 
 /**
  * The project website (`npm run site`, `.github/workflows/pages.yml`) served below the GitHub Pages sub-path:
- * the landing page, its links and the live demo of every synced TYPO3 version. With `TBP_SITE_REPLAY=<bundle or
+ * the landing page, its links and the live demo of every synced TYPO3 version. With `TBP_REPLAY=<bundle or
  * folder of replay-v<major>.tar.gz>` the site carries the recorded backend too (`backend/<major>/typo3/`), and its
  * frame and a core module are checked; without it those tests are skipped.
  */
@@ -20,7 +20,7 @@ const base = '/typo3-backend-playground/';
 const steps = 7;
 // CI syncs one major per recipe job (`test:recipes:<major>`)
 const majors = ([13, 14] as Major[]).filter((major) => existsSync(join(typo3Dir(major), 'manifest.json')));
-const replay = process.env.TBP_SITE_REPLAY;
+const replay = process.env.TBP_REPLAY;
 const state = {} as { server: PlaygroundServer; browser: Browser; site: string };
 
 before(async () => {
@@ -116,7 +116,7 @@ describe('project website', () => {
     });
 
     it(`TYPO3 ${major}: site: backend/${major}/typo3/ is the recorded backend`, {
-      skip: replay ? false : 'TBP_SITE_REPLAY not set',
+      skip: replay ? false : 'TBP_REPLAY not set',
     }, async () => {
       const { page, errors, close } = await open(`${base}backend/${major}/typo3/`);
       const settled = (identifier: string) =>
