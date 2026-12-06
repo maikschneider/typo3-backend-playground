@@ -96,7 +96,9 @@ export const runtimeScript = `(() => {
     observer.observe(document, { childList: true, subtree: true });
   }
   document.addEventListener('DOMContentLoaded', () => {
-    import(lib('client/presenter.js')).then((presenter) => presenter.start({ base, major: Number(major) }));
+    import(lib('client/presenter.js')).then((presenter) =>
+      presenter.start({ base, major: Number(major), search: query.toString() }),
+    );
   });
 })();
 `;

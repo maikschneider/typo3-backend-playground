@@ -10,6 +10,8 @@ import { resetState } from './mock-layer.ts';
 interface Options {
   base: string;
   major: number;
+  /** The frame's query as it was loaded: a recorded frame rewrites the URL (`history`) before the presenter starts */
+  search?: string;
 }
 
 interface SiteConfig {
@@ -137,7 +139,7 @@ class Presenter {
     document.body.append(this.host);
     this.follow();
 
-    const query = new URLSearchParams(location.search);
+    const query = new URLSearchParams(this.options.search ?? location.search);
     const requested = query.get('tour');
     const stored = sessionStorage.getItem(this.tourKey);
     const tour: Tour | null = requested
@@ -345,6 +347,12 @@ async function openModule(identifier: string, params: string): Promise<void> {
     () => (window as unknown as { TYPO3?: { ModuleMenu?: { App?: ModuleMenuApp } } }).TYPO3?.ModuleMenu?.App,
     'The module menu did not start',
   );
+  // The frame's own start module may still be loading (the recorded dashboard of a replay export): a navigation
+  // started now would be overtaken by it. Wait until a module document stands, then navigate.
+  await until(() => {
+    const doc = moduleFrame()?.contentDocument;
+    return doc?.readyState === 'complete' && doc.querySelector('[data-module-name]') !== null;
+  }, 'The start module did not load').catch(() => {});
   const before = moduleFrame()?.contentDocument;
   await app.showModule(identifier, params);
   const expected = new URLSearchParams(params);
