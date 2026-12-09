@@ -1,6 +1,7 @@
 {
   "settings": {},
   "lang": {
+    "label.sorting.moved": "Moved to position %s of %s",
     "deleteItem": "Delete",
     "deleteWarning": "Are you sure you want to delete this record",
     "undoLastChange": "Undo/Redo last change (%s ago)",

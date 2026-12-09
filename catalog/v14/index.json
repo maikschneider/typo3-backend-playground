@@ -1,5 +1,5 @@
 {
-  "typo3": "14.3.12",
+  "typo3": "14.3.13",
   "fragments": [
     {
       "id": "components/avatar/default",

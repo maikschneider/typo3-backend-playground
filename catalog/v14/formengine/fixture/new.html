@@ -17,7 +17,7 @@
     <div aria-busy="true" class="module-docheader module-docheader-buttons t3js-module-docheader-buttons" inert>
       <div class="module-docheader-column module-docheader-column-grow">
         <div aria-label class="btn-toolbar" role="toolbar">
-          <a class="btn btn-sm btn-default t3js-editform-close" href="#" role="button" title="Close">
+          <button class="btn btn-sm btn-default t3js-editform-close" title="Close" type="button">
             <span aria-hidden="true" class="t3js-icon icon icon-size-small icon-state-default icon-actions-close" data-identifier="actions-close">
               <span class="icon-markup">
                 <svg class="icon-color">
@@ -27,7 +27,7 @@
               </span>
             </span>
             Close
-          </a>
+          </button>
           <button class="btn btn-sm btn-default " form="EditDocumentController" name="_savedok" title="Save" value="1">
             <span aria-hidden="true" class="t3js-icon icon icon-size-small icon-state-default icon-actions-document-save" data-identifier="actions-document-save">
               <span class="icon-markup">
@@ -43,7 +43,7 @@
       </div>
       <div class="module-docheader-column">
         <div aria-label class="btn-toolbar" role="toolbar">
-          <a class="btn btn-sm btn-default " data-dispatch-action="TYPO3.WindowManager.localOpen" data-dispatch-args="[&amp;quot;\/typo3\/record\/edit?edit%5Btx_tbpfixture_item%5D%5B0%5D=new\u0026returnUrl=\/_t3\/14\/public\/backend\/Html\/Close.html&amp;quot;,true,&amp;quot;{md5}&amp;quot;,&amp;quot;width=670,height=500,status=0,menubar=0,scrollbars=1,resizable=1&amp;quot;]" href="#" role="button" title="Open in new window">
+          <button class="btn btn-sm btn-default" data-dispatch-action="TYPO3.WindowManager.localOpen" data-dispatch-args="[&amp;quot;\/typo3\/record\/edit?edit%5Btx_tbpfixture_item%5D%5B0%5D=new\u0026returnUrl=\/_t3\/14\/public\/backend\/Html\/Close.html&amp;quot;,true,&amp;quot;{md5}&amp;quot;,&amp;quot;width=670,height=500,status=0,menubar=0,scrollbars=1,resizable=1&amp;quot;]" title="Open in new window" type="button">
             <span aria-hidden="true" class="t3js-icon icon icon-size-small icon-state-default icon-actions-window-open" data-identifier="actions-window-open">
               <span class="icon-markup">
                 <svg class="icon-color">
@@ -52,17 +52,7 @@
                 </svg>
               </span>
             </span>
-          </a>
-          <a class="btn btn-sm btn-default " href="/14/typo3/record/edit?edit%5Btx_tbpfixture_item%5D%5B0%5D=new" role="button" title="Reload">
-            <span aria-hidden="true" class="t3js-icon icon icon-size-small icon-state-default icon-actions-refresh" data-identifier="actions-refresh">
-              <span class="icon-markup">
-                <svg class="icon-color">
-                  <use xlink:href="/_t3/14/public/core/Icons/T3Icons/sprites/actions.svg#actions-refresh">
-                  </use>
-                </svg>
-              </span>
-            </span>
-          </a>
+          </button>
           <div class="btn-group">
             <button aria-expanded="false" aria-label="Share" class="btn btn-sm btn-default dropdown-toggle" data-bs-toggle="dropdown" title="Share" type="button">
               <span aria-hidden="true" class="t3js-icon icon icon-size-small icon-state-default icon-actions-share-alt" data-identifier="actions-share-alt">
@@ -118,18 +108,20 @@
         </h1>
         <div class="typo3-TCEforms is-new">
           <div class="tab-wrapper">
-            <ul class="nav nav-tabs" data-store-last-tab="1" id="tabs-DTM-{md5}" role="tablist">
-              <li class="nav-item" role="presentation">
-                <button aria-controls="DTM-{md5}-1" class="nav-link active" data-typo3-tab="#DTM-{md5}-1" role="tab" title type="button">
-                  General
-                </button>
-              </li>
-              <li class="nav-item" role="presentation">
-                <button aria-controls="DTM-{md5}-2" class="nav-link " data-typo3-tab="#DTM-{md5}-2" role="tab" title type="button">
-                  Details
-                </button>
-              </li>
-            </ul>
+            <typo3-backend-tab-scroller>
+              <ul class="nav nav-tabs" data-store-last-tab="1" id="tabs-DTM-{md5}" role="tablist">
+                <li class="nav-item" role="presentation">
+                  <button aria-controls="DTM-{md5}-1" class="nav-link active" data-typo3-tab="#DTM-{md5}-1" role="tab" title type="button">
+                    General
+                  </button>
+                </li>
+                <li class="nav-item" role="presentation">
+                  <button aria-controls="DTM-{md5}-2" class="nav-link " data-typo3-tab="#DTM-{md5}-2" role="tab" title type="button">
+                    Details
+                  </button>
+                </li>
+              </ul>
+            </typo3-backend-tab-scroller>
             <div class="tab-content">
               <div class="tab-pane active" id="DTM-{md5}-1" role="tabpanel">
                 <h2 class="visually-hidden">
